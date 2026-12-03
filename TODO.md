@@ -10,7 +10,19 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-Nothing.
+- [T-0002](tasks/T-0002.md) · CI compiles PDF and HTML (Pandoc + headless browser; LaTeX optional) · needs data · raised in 0.1.0
+- [T-0003](tasks/T-0003.md) · Several documents from one set of records · needs data · raised in 0.1.0
+- [T-0004](tasks/T-0004.md) · Bibliography: render references.bib and check citations · needs data · raised in 0.1.0
+- [T-0005](tasks/T-0005.md) · Numbers in prose come from records or CSV tables · needs data · raised in 0.1.0
+- [T-0006](tasks/T-0006.md) · Two editions, page previews, DRAFT stamp · needs data · raised in 0.1.0
+- [T-0007](tasks/T-0007.md) · Draft on every pull request, OS and Python matrix · needs data · raised in 0.1.0
+- [T-0008](tasks/T-0008.md) · Release rehearsal and release by merge · needs data · raised in 0.1.0
+- [T-0009](tasks/T-0009.md) · Rebuild generated files on next after a merge; scheduled checks · needs data · raised in 0.1.0
+- [T-0010](tasks/T-0010.md) · Versioning: release.py --suggest, status history, research.py diff · needs data · raised in 0.1.0
+- [T-0011](tasks/T-0011.md) · Framework version and tools/sync.py · needs data · raised in 0.1.0
+- [T-0012](tasks/T-0012.md) · Migrate recurrent-abiogenesis-supplement as the real test · needs data · raised in 0.1.0
+- [T-0013](tasks/T-0013.md) · Review as a pipeline stage · needs data · raised in 0.1.0
+- [T-0014](tasks/T-0014.md) · Cross-repository references · needs data · raised in 0.1.0
 
 ## Work that needs someone or something outside
 
