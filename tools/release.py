@@ -280,42 +280,45 @@ def self_test():
         rel = lambda *a, **env: _run(copy, env, "tools/release.py", *a)
         on = lambda branch: {"RESEARCH_BRANCH": branch}
 
+        cur = _version_of(copy)
+        a = R.minor_of(cur)
+        b = "0.%d" % (int(a.split(".")[1]) + 1)
         git("init", "-q", "-b", "main")
         git("add", "-A")
         git("commit", "-q", "-m", "base")
-        git("switch", "-q", "-c", "version/0.1")
-        assert rel("--close", **on("version/0.1")).returncode == 0, "0.1 was not closed"
-        r = _run(copy, on("version/0.1"), "tools/check.py")
+        git("switch", "-q", "-c", "version/" + a)
+        assert rel("--close", **on("version/" + a)).returncode == 0, "0.1 was not closed"
+        r = _run(copy, on("version/" + a), "tools/check.py")
         assert r.returncode == 0, "after closing a version the validator refuses the repository:\n" + r.stdout
-        assert rel("--close", **on("version/0.1")).returncode != 0, "a released version was closed again"
+        assert rel("--close", **on("version/" + a)).returncode != 0, "a released version was closed again"
         git("add", "-A")
         git("commit", "-q", "-m", "close 0.1")
         git("switch", "-q", "main")
-        git("merge", "-q", "--no-ff", "-m", "merge version/0.1", "version/0.1")
+        git("merge", "-q", "--no-ff", "-m", "merge version/0.1", "version/" + a)
         r = _run(copy, on("main"), "tools/check.py")
         assert r.returncode == 0, "main refuses its own released version:\n" + r.stdout
         answer = rel("--decide", **on("main"))
-        assert answer.stdout.strip() == "release v0.1.0", answer.stdout + answer.stderr
-        git("tag", "v0.1.0")
+        assert answer.stdout.strip() == "release v" + cur, answer.stdout + answer.stderr
+        git("tag", "v" + cur)
 
         question = "Q-9001"
-        assert rel("--open", "0.3", "--question", question, **on("main")).returncode != 0, "a number was skipped"
-        assert rel("--open", "0.2", "--question", "Q-9999", **on("main")).returncode != 0, "a question that is not there"
-        done = rel("--open", "0.2", "--question", question, **on("main"))
+        assert rel("--open", "0.%d" % (int(b.split(".")[1]) + 1), "--question", question, **on("main")).returncode != 0, "a number was skipped"
+        assert rel("--open", b, "--question", "Q-9999", **on("main")).returncode != 0, "a question that is not there"
+        done = rel("--open", b, "--question", question, **on("main"))
         assert done.returncode == 0, done.stdout + done.stderr
-        assert git("branch", "--show-current").stdout.strip() == "version/0.2"
-        assert _version_of(copy) == "0.2.0"
+        assert git("branch", "--show-current").stdout.strip() == "version/" + b
+        assert _version_of(copy) == b + ".0"
         iteration = [n for n in os.listdir(os.path.join(copy, "iterations")) if n.startswith("I-") and
-                     "version: 0.2" in R.read_text(os.path.join(copy, "iterations", n))][0]
+                     ("version: " + b) in R.read_text(os.path.join(copy, "iterations", n))][0]
         p = os.path.join(copy, "iterations", iteration)
         fill = lambda text, names: re.sub(r"(## (?:%s)\n\n)<!--.*?-->" % "|".join(names),
                                           lambda m: m.group(1) + "Written by the self-test.", text, flags=re.S)
         R.write_text(p, fill(R.read_text(p), ["Question", "Prediction, written before the result", "Method"]))
         r = _run(copy, on("main"), "tools/check.py")
         assert "[branch]" in r.stdout, "main holding a version in progress went unremarked"
-        r = _run(copy, on("version/0.2"), "tools/check.py")
+        r = _run(copy, on("version/" + b), "tools/check.py")
         assert r.returncode == 0, "a freshly opened version is refused:\n" + r.stdout
-        assert rel("--close", **on("version/0.2")).returncode != 0, "a version was closed with no closed iteration"
+        assert rel("--close", **on("version/" + b)).returncode != 0, "a version was closed with no closed iteration"
         git("add", "-A")
         git("commit", "-q", "-m", "open 0.2")
 
@@ -323,18 +326,18 @@ def self_test():
         R.write_text(p, fill(text, ["Result", "Decision"]))
         log = os.path.join(copy, "CHANGELOG.md")
         R.write_text(log, R.read_text(log).replace("## Unreleased", "## Unreleased\n\n- [neutral] A change made by the self-test.", 1))
-        assert rel("--close", **on("version/0.2")).returncode == 0, "0.2 was not closed"
+        assert rel("--close", **on("version/" + b)).returncode == 0, "0.2 was not closed"
         git("add", "-A")
         git("commit", "-q", "-m", "close 0.2")
         git("switch", "-q", "main")
-        git("merge", "-q", "--no-ff", "-m", "merge version/0.2", "version/0.2")
+        git("merge", "-q", "--no-ff", "-m", "merge version/0.2", "version/" + b)
         r = _run(copy, on("main"), "tools/check.py")
         assert r.returncode == 0, "main refuses the released 0.2:\n" + r.stdout
         answer = rel("--decide", **on("main"))
-        assert answer.stdout.strip() == "release v0.2.0", answer.stdout + answer.stderr
-        git("tag", "v0.2.0")
+        assert answer.stdout.strip() == "release v" + b + ".0", answer.stdout + answer.stderr
+        git("tag", "v" + b + ".0")
         versions = R.read_text(os.path.join(copy, "VERSIONS.md"))
-        assert "| 0.2.0 |" in versions and "| 0.1.0 |" in versions, "the index of versions lacks a released version"
+        assert ("| " + b + ".0 |") in versions and ("| " + cur + " |") in versions, "the index of versions lacks a released version"
         R.write_text(os.path.join(copy, "tools", "extra.py"), "pass\n")
         git("add", "-A")
         git("commit", "-q", "-m", "tooling")
