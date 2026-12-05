@@ -91,7 +91,7 @@ def convert(md):
 def body_html(path):
     text = R.read_text(path)
     if shutil.which("pandoc"):
-        r = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=text, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        r = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=text, capture_output=True, text=True,
                            encoding="utf-8")
         if r.returncode == 0:
             return r.stdout
