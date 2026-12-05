@@ -245,7 +245,7 @@ def branch():
         if os.environ.get(name):
             return os.environ[name].strip()
     try:
-        r = subprocess.run(["git", "branch", "--show-current"], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(["git", "branch", "--show-current"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError:
         return ""
     return r.stdout.strip() if r.returncode == 0 else ""
