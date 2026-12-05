@@ -40,7 +40,7 @@ READER = ["HYPOTHESIS.md", "manuscript", "claims", "questions", "decisions", "so
 
 def _git(root, *args):
     return subprocess.run(["git", "-c", "user.name=release", "-c", "user.email=release@example.invalid"] + list(args),
-                          cwd=root, capture_output=True, text=True)
+                          cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def _version_in(pyproject):
@@ -229,7 +229,7 @@ Nothing.
 
 def _run(copy, env, *args):
     e = dict(os.environ, **env)
-    return subprocess.run([sys.executable] + list(args), cwd=copy, capture_output=True, text=True, env=e)
+    return subprocess.run([sys.executable] + list(args), cwd=copy, capture_output=True, text=True, encoding="utf-8", errors="replace", env=e)
 
 
 def self_test():

@@ -34,7 +34,7 @@ CSS = ("body{font:11pt/1.5 Georgia,serif;max-width:42em;margin:2em auto;padding:
 
 
 def commit():
-    r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=R.ROOT, capture_output=True, text=True)
+    r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=R.ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else "no commit"
 
 
@@ -91,7 +91,7 @@ def convert(md):
 def body_html(path):
     text = R.read_text(path)
     if shutil.which("pandoc"):
-        r = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=text, capture_output=True, text=True,
+        r = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=text, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            encoding="utf-8")
         if r.returncode == 0:
             return r.stdout
@@ -121,7 +121,7 @@ def render(src, release=False):
         r = subprocess.run([exe, "--headless", "--disable-gpu", "--no-sandbox", "--user-data-dir=" + profile,
                             "--no-pdf-header-footer", "--print-to-pdf=" + os.path.abspath(stem + ".pdf"),
                             "file:///" + os.path.abspath(stem + ".html").replace("\\", "/").lstrip("/")],
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     finally:
         shutil.rmtree(profile, ignore_errors=True)
     if not os.path.isfile(stem + ".pdf") or r.returncode != 0 and os.path.getsize(stem + ".pdf") == 0:
