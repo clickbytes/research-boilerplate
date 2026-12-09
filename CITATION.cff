@@ -9,6 +9,6 @@ abstract: >-
 authors:
   - name: "AUTHOR NAME"
 repository-code: "https://github.com/OWNER/REPO"
-license: CC-BY-4.0
+license: CC0-1.0
 version: "0.1.0"
 date-released: "2026-12-03"
