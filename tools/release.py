@@ -63,8 +63,13 @@ def _is_released(root):
 
 def decide(root):
     tag = "v" + _version_of(root)
-    if tag not in _git(root, "tag", "--list").stdout.split():
-        return "release " + tag if _is_released(root) else "refuse"
+    tags = _git(root, "tag", "--list").stdout.split()
+    if tag not in tags:
+        if _is_released(root):
+            return "release " + tag
+        # The bootstrap push of a new project: no tag has ever been set and the first version is in progress. That is
+        # the state `init.py` leaves, not an error; once any tag exists, an untagged version in progress is refused.
+        return "refuse" if tags else "nothing"
     present = [p for p in READER if os.path.exists(os.path.join(root, p))]
     changed = _git(root, "diff", "--quiet", tag, "HEAD", "--", *present).returncode != 0
     return "refuse" if changed else "nothing"
@@ -247,7 +252,10 @@ def self_test():
         _git(repo, "init", "-q")
         _git(repo, "add", "-A")
         _git(repo, "commit", "-q", "-m", "one")
-        assert decide(repo) == "refuse", "a version in progress was released: " + decide(repo)
+        assert decide(repo) == "nothing", "the bootstrap push of a new project is not a release and not an error: " + decide(repo)
+        _git(repo, "tag", "v0.0.9")
+        assert decide(repo) == "refuse", "a version in progress, with an earlier tag, was released: " + decide(repo)
+        _git(repo, "tag", "-d", "v0.0.9")
         R.write_text(os.path.join(repo, "CHANGELOG.md"), released("0.1.0"))
         _git(repo, "commit", "-q", "-am", "closed")
         assert decide(repo) == "release v0.1.0", decide(repo)

@@ -2,8 +2,8 @@
 #
 # tools/release.py --decide answers one of three things:
 #   release vX.Y.Z   the version is released (the changelog has its section) and has no tag yet: check, tag, publish
-#   nothing          the reader's files are as they were at the tag (tooling takes no number)
-#   refuse           the reader's files changed under a number already tagged, or main holds a version still in progress: the job fails
+#   nothing          the reader's files are as they were at the tag (tooling takes no number), or no tag has ever been set and the first version is in progress (the bootstrap push of a new project)
+#   refuse           the reader's files changed under a number already tagged, or main holds a version still in progress after an earlier tag: the job fails
 #
 # NOT YET EXERCISED ON A RUNNER. The decision is tested by `python tools/release.py
 # --self-test`; the steps below that tag and publish have not run anywhere. Watch
