@@ -368,7 +368,7 @@ def check_readme(s):
     for name in README_MARKERS:
         if "<!-- %s -->" % name not in text:
             s.warn("readme", rel, "marker '%s' is missing: that part of the README has no source" % name)
-    prose = _prose(text)
+    prose = re.sub(r"CC0( 1\.0)?|<3", "", _prose(text))  # the licence name and the heart of the licence note
     digit = re.search(r"\S*\d\S*", prose)
     if digit:
         s.warn("readme", rel, "'%s' is a number or a date typed into the template; it comes from the records" % digit.group(0))
