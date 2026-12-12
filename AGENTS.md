@@ -13,6 +13,12 @@ Whoever you are, a person or an agent, read this before changing anything. Why e
 
 **When a new thread opens while something is unresolved, write the unresolved thing down before going further.** A thing owed is a task (`python research.py new task "TITLE"`); a fork in the thinking is a question. Record it even when it looks trivially resumable.
 
+## Record significant findings before handoff
+
+Before handing off research, including a review, side investigation or interrupted iteration, record any result that changes a conclusion, assumption, method or next experiment. Include informative failures, negative outcomes and inconclusive results. Use the existing iteration or review record for observations and methods, a claim for a checkable statement the evidence supports, a question for remaining uncertainty, and a decision for a changed approach.
+
+Record why the finding matters, its evidence and limitations, the input and code revisions, and the command or method needed to reproduce it. Link related records. Keep predictions and preliminary observations identifiable. Before handing off, give the reader the key record IDs and next question, or state that the work produced no significant findings.
+
 ## What each kind of record is
 
 | Kind | Folder | What it holds | What may change |
@@ -97,6 +103,8 @@ python build.py --test      # before a version: every suite, each seen to pass o
 This project is one of several compiled into the README of [clickbytes/clickbytes](https://github.com/clickbytes/clickbytes). The index runs `python tools/findings.py` on a clone of `main` and ranks what it prints; it reads nothing else. So what reaches the index is what the records say: a claim's title, type, status, novelty and the start of its *Statement*.
 
 - **Write a claim's title so that it stands alone**, outside this repository: it is what the index shows.
+- For a claim intended for publication, run `python tools/findings.py`. Check the exported ID, path, title, status, novelty and statement. Put the scope and decisive limitations early in the statement so they survive truncation. Preserve the evidence status in the public record.
+- The Labs highlight ranking accepts `derived`, `reproduced`, `refuted`, `computed`, `checked` and `supported` claims other than assumptions. Use the status justified by the evidence. Keep preliminary claims in the records and export so readers can trace the research.
 - **Keep `tools/findings.py` when updating the tooling.** Its shape, `clickbytes-findings/1`, is a contract with the index: a key is never removed or renamed under that number. `tests/test_findings.py` holds it.
 - On a push to `main`, `.github/workflows/findings.yml` tells the index to compile again. Without the secret `CLICKBYTES_DISPATCH_TOKEN` it does nothing, and the index picks the change up on its daily run.
 
