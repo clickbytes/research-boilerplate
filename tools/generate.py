@@ -32,9 +32,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
 import timeline  # noqa: E402
+import workqueue  # noqa: E402
 
 NOTE = R.GENERATED_NOTE
-AWAY = ["access", "laboratory", "field", "author", "person"]
 
 MARKERS = ["version", "status", "latest", "statement", "state", "now", "overturned", "standing", "open",
            "versions", "timeline", "itinerary", "table: claims", "table: questions", "table: decisions"]
@@ -45,6 +45,11 @@ RECENT = 5
 
 def _by_kind():
     return {kind: [r for r in R.load(kind) if r["fields"] is not None] for kind in R.KINDS}
+
+
+def _queue(k):
+    return workqueue.classify({r["id"]: r for kind in ("task", "question", "iteration")
+                               for r in k.get(kind, ())})
 
 
 def _link(rec, base):
@@ -127,8 +132,7 @@ def status_rows(k):
         k["claim"], k["question"], k["decision"], k["task"], k["iteration"])
     unsettled = [q for q in questions if q["fields"].get("status") in ("proposed", "open")]
     open_tasks = [t for t in tasks if t["fields"].get("status") == "open"]
-    away = [t for t in open_tasks
-            if t["fields"].get("sort") == "decide" or set(R.aslist(t, "needs")) & set(AWAY)]
+    waiting = [i for i in _queue(k) if i.rec["kind"] == "task" and i.state == "blocked"]
     d = directions()
     rows = [
         ("Claims", "%d: %s" % (len(claims), _spell(_counts(claims, "status"), R.KINDS["claim"]["enums"]["status"]))),
@@ -140,7 +144,7 @@ def status_rows(k):
                                                        R.KINDS["iteration"]["enums"]["status"]))),
         ("Sources", "%d: %s" % (len(k["source"]), _spell(_counts(k["source"], "reading_level"),
                                                     R.KINDS["source"]["enums"]["reading_level"]))),
-        ("Open tasks", "%d, of which %d wait for a decision or for someone outside" % (len(open_tasks), len(away))),
+        ("Open tasks", "%d, of which %d are blocked or need outside input" % (len(open_tasks), len(waiting))),
         ("Changes, by the way each cut", "%d against, %d for, %d neutral" % (d["against"], d["for"], d["neutral"])),
     ]
     return rows
@@ -172,13 +176,15 @@ def table_claims(k, base):
 
 
 def table_questions(k, base):
-    out = ["| Id | Question | Status | Needs | What would close it |", "| --- | --- | --- | --- | --- |"]
-    for r in k["question"]:
+    out = ["| Id | Question | Status | Needs or iteration | What would close it |", "| --- | --- | --- | --- | --- |"]
+    for item in _queue(k):
+        r = item.rec
         f = r["fields"]
-        if f.get("status") in ("proposed", "open"):
+        if r["kind"] == "question":
             out.append("| %s | %s | %s | %s | %s |" % (
                 _link(r, base), _cell(f.get("title", "")), f.get("status", ""),
-                ", ".join(R.aslist(r, "needs")), _cell(_plain(R.section(r["body"], "What would close it"), 220))))
+                _cell(item.state + " · " + workqueue.detail(item)),
+                _cell(_plain(R.section(r["body"], "What would close it"), 220))))
     if len(out) == 2:
         out.append("| | No question is open. | | | |")
     return "\n".join(out)
@@ -238,16 +244,16 @@ def now_block(k, base=""):
     for i in busy:
         out.append("- Under way: %s · %s · on the branch `version/%s`" % (
             _titled(i, base), i["fields"].get("status"), i["fields"].get("version", "")))
-    taken = {i["fields"].get("question") for i in busy}
-    live = [q for q in k["question"] if q["fields"].get("status") in ("proposed", "open") and q["id"] not in taken]
-    order = [m.group(0) for m in R.ID_RE.finditer(R.section(R.read_text(R.path("HYPOTHESIS.md")), "What remains") or "")
-             if m.group(0).startswith("Q-")]
-    pick = next((questions[i] for i in order if questions.get(i) in live), live[0] if live else None)
-    if pick is None:
-        out.append("- No question is open to be taken next.")
+    live = [i for i in _queue(k) if i.rec["kind"] == "question" and i.state == "actionable"]
+    order = workqueue.programme_order(R.read_text(R.path("HYPOTHESIS.md")))
+    fresh = R.state() == "in progress" and not any(i["fields"].get("version") == minor for i in iterations)
+    if not live:
+        out.append("- No additional question is ready for the project to take up unaided.")
+        if fresh:
+            out.append("- Choose the first question for the branch `version/%s` with the author." % minor)
     else:
+        pick = min(live, key=lambda item: workqueue.priority(item, order)).rec
         y = int(minor.split(".")[1])
-        fresh = R.state() == "in progress" and not any(i["fields"].get("version") == minor for i in iterations)
         out.append("- Recommended next: %s" % _titled(pick, base))
         out.append("  - Needs: %s" % ", ".join(R.aslist(pick, "needs")))
         out.append("  - To be worked on the branch `version/%s.%d`" % (minor.split(".")[0], y if fresh else y + 1))
@@ -266,8 +272,9 @@ def overturned_block(k, base=""):
 def standing_block(k, base=""):
     order = R.KINDS["claim"]["enums"]["status"]
     standing = [c for c in k["claim"] if c["fields"].get("status") not in ("refuted", "withdrawn")]
+    empty = "No claims remain standing." if k["claim"] else "No claim is recorded yet."
     out = ["%d claims stand: %s." % (len(standing), _spell(_counts(standing, "status"), order))
-           if standing else "No claim is recorded yet.", ""]
+           if standing else empty, ""]
     if standing and not any(c["fields"].get("status") == "derived" for c in k["claim"]):
         out += ["No claim is derived yet.", ""]
     out += ["- %s · %s, %s · %s" % (_link(c, base), c["fields"].get("type"), c["fields"].get("status"),
@@ -276,14 +283,18 @@ def standing_block(k, base=""):
 
 
 def open_block(k, base=""):
-    live = [q for q in k["question"] if q["fields"].get("status") in ("proposed", "open")]
-    live += [t for t in k["task"] if t["fields"].get("status") == "open"]
+    groups = {}
+    for item in _queue(k):
+        if item.state == "actionable":
+            who = "data (the project can do these unaided)"
+        elif item.state == "active":
+            who = "active " + workqueue.detail(item)
+        else:
+            who = workqueue.detail(item)
+        groups.setdefault(who, []).append(_cell(_titled(item.rec, base)))
     out = ["| Needs | Open |", "| --- | --- |"]
-    for need in R.NEEDS:
-        group = sorted((r for r in live if need in R.aslist(r, "needs")), key=lambda r: r["id"])
-        if group:
-            who = need + (" (the project can do these unaided)" if need == "data" else "")
-            out.append("| %s | %s |" % (who, "<br>".join(_cell(_titled(r, base)) for r in group)))
+    for who in sorted(groups, key=lambda name: (not name.startswith("data "), name)):
+        out.append("| %s | %s |" % (_cell(who), "<br>".join(groups[who])))
     if len(out) == 2:
         return "No question or task is open."
     return "\n".join(out)
@@ -396,28 +407,28 @@ def paper(k):
 
 def todo(k):
     tasks = k["task"]
-    open_tasks = [t for t in tasks if t["fields"].get("status") == "open"]
+    open_tasks = [i for i in _queue(k) if i.rec["kind"] == "task"]
     out = [NOTE, "", "# Outstanding work", "",
            "Generated from the task records in `tasks/`. A task is made with `python research.py new task "
            "\"TITLE\"` and closed with `python research.py set T-NNNN status done`, with a line in its file "
            "saying by what. A task is never deleted.", ""]
     groups = [
-        ("Needs a decision", [t for t in open_tasks if t["fields"].get("sort") == "decide"]),
-        ("Work the project can do unaided", [t for t in open_tasks if t["fields"].get("sort") == "work"
-                                             and not set(R.aslist(t, "needs")) & set(AWAY)]),
-        ("Work that needs someone or something outside", [t for t in open_tasks if t["fields"].get("sort") == "work"
-                                                          and set(R.aslist(t, "needs")) & set(AWAY)]),
-        ("Blocked", [t for t in open_tasks if t["fields"].get("sort") == "blocked"]),
+        ("Needs a decision", [i for i in open_tasks if i.rec["fields"].get("sort") == "decide"]),
+        ("Work the project can do unaided", [i for i in open_tasks if i.state == "actionable"]),
+        ("Work that needs someone or something outside", [i for i in open_tasks
+            if i.rec["fields"].get("sort") == "work" and i.state == "blocked"]),
+        ("Blocked", [i for i in open_tasks if i.rec["fields"].get("sort") == "blocked"]),
     ]
     for title, group in groups:
         out += ["## %s" % title, ""]
         if not group:
             out += ["Nothing.", ""]
             continue
-        for t in group:
+        for item in group:
+            t = item.rec
             out.append("- %s · %s · needs %s · raised in %s" % (
                 _link(t, ""), R.one_line(t["fields"].get("title", "")),
-                ", ".join(R.aslist(t, "needs")), t["fields"].get("raised", "")))
+                workqueue.detail(item), t["fields"].get("raised", "")))
         out.append("")
     closed = _counts([t for t in tasks if t["fields"].get("status") != "open"], "status")
     out += ["## Closed", "", "%s." % _spell(closed, ["done", "dropped", "superseded"]).capitalize(), ""]
@@ -428,16 +439,20 @@ def open_questions(k):
     out = [NOTE, "", "# Open questions", "",
            "Generated from the question records in `questions/`: where the thinking forks, what would close "
            "each fork, and what it needs.", ""]
-    unsettled = [q for q in k["question"] if q["fields"].get("status") in ("proposed", "open")]
+    unsettled = [i for i in _queue(k) if i.rec["kind"] == "question"]
     if not unsettled:
         out += ["No question is open.", ""]
-    for q in unsettled:
+    for item in unsettled:
+        q = item.rec
         f = q["fields"]
         out += ["## %s · %s" % (q["id"], R.one_line(f.get("title", ""))), "",
                 "**Status:** %s · **Needs:** %s · [record](%s)" % (
                     f.get("status", ""), ", ".join(R.aslist(q, "needs")), q["path"]), ""]
-        if R.aslist(q, "blocked_by"):
-            out += ["**Blocked by:** %s" % ", ".join(R.aslist(q, "blocked_by")), ""]
+        if item.iterations:
+            out += ["**Under way in:** %s" % ", ".join(item.iterations), ""]
+        blockers = [i for i in item.reasons if i.startswith("Q-")]
+        if blockers:
+            out += ["**Blocked by:** %s" % ", ".join(blockers), ""]
         if R.aslist(q, "blocks"):
             out += ["**Blocks:** %s" % ", ".join(R.aslist(q, "blocks")), ""]
         out += ["**What would close it.** %s" % _plain(R.section(q["body"], "What would close it")), ""]
@@ -481,11 +496,10 @@ def brief(k):
                                           R.one_line(i["fields"].get("title", "")), i["fields"].get("question", ""))
                for i in k["iteration"] if i["fields"].get("status") in ("planned", "running")]
     out += running or ["None."]
-    out += ["", "## What waits for a decision or for someone outside", ""]
-    waiting = ["- %s · %s · needs %s · %s" % (_link(t, base), t["fields"].get("sort"),
-                                             ", ".join(R.aslist(t, "needs")), R.one_line(t["fields"].get("title", "")))
-               for t in k["task"] if t["fields"].get("status") == "open"
-               and (t["fields"].get("sort") == "decide" or set(R.aslist(t, "needs")) & set(AWAY))]
+    out += ["", "## Blocked tasks and tasks needing outside input", ""]
+    waiting = ["- %s · %s · needs %s · %s" % (_link(i.rec, base), i.rec["fields"].get("sort"),
+                                             workqueue.detail(i), R.one_line(i.rec["fields"].get("title", "")))
+               for i in _queue(k) if i.rec["kind"] == "task" and i.state == "blocked"]
     out += waiting or ["Nothing."]
     out += ["", "## Latest released changes", "", latest_block(), ""]
     return "\n".join(out)

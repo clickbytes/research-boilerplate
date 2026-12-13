@@ -1,7 +1,6 @@
 """Read-only retrieval. A passage is an address and its rendered, attributable text."""
 from dataclasses import dataclass, field
 import re
-import subprocess
 
 import records as R
 import timeline
@@ -190,66 +189,6 @@ def context(g, ident):
     if selected.more:
         selected.omitted["method"] = 1
     return selected
-
-
-def working_state():
-    try:
-        proc = subprocess.run(["git", "status", "--porcelain=v1", "--branch"],
-                              cwd=R.ROOT, capture_output=True, encoding="utf-8", errors="replace")
-        if not proc.returncode:
-            branch, *paths = proc.stdout.splitlines()
-            return f"{branch.removeprefix('## ')} | {len(paths)} changed paths"
-    except (OSError, ValueError):
-        pass
-    return "unknown | changes unknown"
-
-
-def start(g, focus):
-    out = Selection()
-    out.add("project", f"branch {working_state()} | {len(g.records)} records")
-    scores = {i: -score for score, i, _, _ in rank(g, focus)} if focus else {}
-    work, blocked, decisions, reversals = [], [], [], []
-    for ident, rec in g.records.items():
-        f = rec["fields"]
-        status = f.get("status")
-        if status in ("withdrawn", "refuted", "superseded"):
-            reversals.append(label(rec))
-        if rec["kind"] == "iteration" and status == "running":
-            out.add(ident, f"running {ident} | {f.get('question')} | {f.get('title')}")
-        if rec["kind"] == "decision" and status == "accepted":
-            decisions.append(ident)
-        if rec["kind"] in ("task", "question") and status in ("open", "proposed"):
-            (work if R.aslist(rec, "needs") == ["data"] and not R.aslist(rec, "blocked_by")
-             else blocked).append(ident)
-    out.add("reversals", "overturned " + (", ".join(reversals) or "none"))
-    if decisions:
-        current = max(decisions, key=lambda i: (scores.get(i, 0), i))
-        rec = g.records[current]
-        out.add(current, current + " scope | " + rec["fields"]["title"])
-    else:
-        out.add("scope", "scope undecided")
-    for group, items in (("blocked", blocked), ("next", work)):
-        if group == "next" and focus:
-            scoped = [i for i in items if i in scores]
-            if len(scoped) < len(items):
-                out.omitted["outside focus"] = len(items) - len(scoped)
-            items = scoped
-        if not items:
-            out.add(group, group + (" none in focus" if group == "next" and focus else " none"))
-            continue
-        def priority(i):
-            rec = g.records[i]
-            return (-scores.get(i, 0), rec["kind"] != "task", rec["fields"]["status"] != "open", i)
-        for n, ident in enumerate(sorted(items, key=priority)):
-            rec = g.records[ident]
-            needs = R.aslist(rec, "needs") + R.aslist(rec, "blocked_by")
-            if n < 3:
-                out.add(ident, f"{group} {label(rec)} {','.join(needs)} | {rec['fields']['title']}",
-                        optional=n > 0)
-        if len(items) > 3:
-            out.omitted[group] = len(items) - 3
-    out.add("work", f"{len(work)} actionable, {len(blocked)} blocked | more: work or context ID")
-    return out
 
 
 def events(g, first=None, last=None, cutoff=None):

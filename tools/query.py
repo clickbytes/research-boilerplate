@@ -10,9 +10,10 @@ import tempfile
 import delta
 from graph import Graph
 import retrieve
+import session_state
 
 SCHEMA = "researchgraph/1"
-READS = ("get", "context", "find", "start", "impact", "timeline", "changes", "status", "sync", "validate")
+READS = ("get", "context", "find", "start", "work", "impact", "timeline", "changes", "status", "sync", "validate")
 
 
 def dumps(value):
@@ -68,6 +69,8 @@ def parser(command):
         p.add_argument("--offset", type=nonnegative, default=0, help="skip already seen matches")
     elif command == "start":
         p.add_argument("--focus", default="")
+    elif command == "work":
+        p.add_argument("--state", choices=("actionable", "blocked", "active"))
     elif command in ("context", "impact"):
         p.add_argument("ident")
         if command == "impact":
@@ -115,7 +118,9 @@ def select(g, command, a):
     elif command == "find":
         return retrieve.find(g, a.query, a.limit, a.offset)
     elif command == "start":
-        return retrieve.start(g, a.focus)
+        return session_state.start(g, a.focus)
+    elif command == "work":
+        return session_state.work(g, a.state)
     elif command == "context":
         return retrieve.context(g, a.ident)
     elif command == "impact":

@@ -37,9 +37,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
   - Question: [Q-0002](questions/Q-0002.md) Example: does the estimator reproduce its saved table from the seed?
   - Decision: C-0001 is recorded as `computed` and Q-0002 as `answered`.
   - Direction of its changes: neutral
-- Recommended next: [Q-0001](questions/Q-0001.md) What is the hypothesis, stated so that an observation could refute it?
-  - Needs: author
-  - To be worked on the branch `version/0.2`
+- No additional question is ready for the project to take up unaided.
 
 ## What has been overturned
 
@@ -71,7 +69,7 @@ No claim is derived yet.
 | File | What it is |
 | --- | --- |
 | [`HYPOTHESIS.md`](HYPOTHESIS.md) | the current formulation |
-| [`build/BRIEF.md`](build/BRIEF.md) | the whole state on one page, leading with what was overturned. Start here to review or to resume |
+| [`build/BRIEF.md`](build/BRIEF.md) | full review, leading with what was overturned. Resume with `python research.py start` |
 | [`build/paper.md`](build/paper.md) | the paper, assembled from `manuscript/` and the records |
 | [`claims/`](claims/README.md) | every claim with its type, status and evidence |
 | [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) | where the thinking forks, and what would close each fork |

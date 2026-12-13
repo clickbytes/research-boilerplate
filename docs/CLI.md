@@ -4,7 +4,7 @@ Start with `python init.py --fork` once in a clean clone of the [template](FORK.
 
 ```sh
 python research.py start
-python research.py work
+python research.py work --state blocked
 python research.py find "hypothesis" --limit 3
 python research.py context Q-0001
 python research.py get Q-0001#the-question T-0001@status
@@ -15,11 +15,20 @@ python research.py validate
 
 These example addresses refer to the template. Use the IDs returned by your checkout. With a known ID, skip search. If the task is a quotation, skip the summary and use `get`. Stop when the requested evidence is present. Use `--help` after a read command to list its options.
 
+## Resuming a session
+
+Use `start` with `git status --short --branch` as described in [AGENTS.md](../AGENTS.md). `start` lists up to three suggestions and three blockers. It reports the total queue even when a focus or budget hides other candidates. Use the full [brief](../build/BRIEF.md) for a review of every reversal and decision.
+
+Each open task or unsettled question appears once in `work`. A planned or running iteration makes its question active, with any blockers still shown. Otherwise a record qualifies for unaided work only if it needs just data, is free of unresolved prerequisites and, for tasks, has sort `work`. Answered and closed questions satisfy a prerequisite. Author decisions, external needs, explicitly blocked work and missing requirements stay off the suggested list. These categories describe readiness, never permission to act.
+
+Without focus, `start` gives actionable tasks priority, then uses the question order in *What remains* in `HYPOTHESIS.md`. Start each queue entry with a question ID, optionally after a list marker. `Q-0006 through Q-0012` includes both endpoints. Mentions later on the same line do not assign priorities. A focus promotes matching records and limits suggestions to matching work. Blockers, running work and reversals stay visible. A branch or version may be unknown in an archived copy.
+
 ## Choosing an operation
 
 | Command | What it returns |
 | --- | --- |
-| `start [--focus TEXT]` | Branch, changed path count, current decisions, reversals, running iterations and a short list of work. Focus ranks the scope and filters actionable items. Counts cover all work. Use `work` to see the rest. |
+| `start [--focus TEXT]` | Branch and HEAD, change count, version, latest or best matching accepted decision, reversals, current iterations and selected work. |
+| `work [--state STATE]` | Full queues or one of `actionable`, `active`, `blocked`, with reasons and iteration IDs. |
 | `find TEXT [--limit N] [--offset N]` | Up to five ranked matches by default. Each lists its ID, status, matching section or field, matching words and title. Search uses literal words and phrases and filters common English function words when more specific terms are present. |
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
