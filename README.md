@@ -2,40 +2,37 @@
 # Research Boilerplate
 
 <!-- fork:start -->
+A Git repository for research you can check. Follow a question from prediction to decision, inspect the evidence behind each claim and see which conclusions depend on a changed assumption.
+
+**[Start a project](docs/FORK.md)** · [Working guide](docs/WORKFLOW.md) · [ResearchGraph CLI and MCP](docs/CLI.md) · [Try the Newton example](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md)
+
 ## Start a research project
 
-This branch contains the reusable template and the [local ResearchGraph CLI](docs/CLI.md). To try the tools on a populated project first, open the [Newton walkthrough](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md).
-
-Fork this repository on GitHub with **all branches**. With Git and Python `3.10+` installed, clone the template branch of **your fork**. Substitute your GitHub owner and repository name.
+Fork this repository on GitHub. **Copying only `main` is enough.** With Git and Python `3.10+`, clone your fork and run setup once. Replace OWNER and REPOSITORY with your own names.
 
 ```sh
-git clone --branch research/fork-bootstrap https://github.com/OWNER/REPOSITORY.git
+git clone https://github.com/OWNER/REPOSITORY.git
 cd REPOSITORY
-```
-
-<details>
-<summary>My fork has only main</summary>
-
-In a clean clone of your fork, fetch the template directly. This keeps `origin` pointing at your fork.
-
-```sh
-git fetch https://github.com/clickbytes/research-boilerplate.git research/fork-bootstrap
-git switch -c research/fork-bootstrap FETCH_HEAD
-```
-
-</details>
-
-Run the setup command once from the clone root.
-
-```sh
 python init.py --fork
+python research.py start
+python build.py --check
 ```
 
-The command reads the GitHub owner and repository name from `origin`, creates a local `version/0.Y` branch, removes the worked example, installs the commit check and builds the project. It leaves the changes for you to review and commit. Existing branches and tags stay in place. Nothing is pushed.
+Setup reads the title and author from your fork, opens a local version branch and installs the commit check. It leaves the setup changes uncommitted. Review them with `git status --short --branch`. The first open question asks what observation could refute your hypothesis.
 
-The repository name becomes the title and the owner becomes the credited author. To choose another title or byline, pass `--name "Project title" --author "Author name"` on the same command. Use `--keep-examples` to retain the demonstration. See [the fork guide](docs/FORK.md) for the first iteration and release.
+To choose a title and byline, pass `--name "Project title" --author "Author name"` to the same setup command. The sample calculation below is removed unless you add `--keep-examples`. The [fork guide](docs/FORK.md) covers the first iteration and release.
 
-**Contributing to an existing project?** Run `python init.py` without `--fork`. The records below demonstrate the workflow.
+**Already working in a named project?** Run `python init.py` once per clone. Resume with `python research.py start`.
+
+## Explore the included example
+
+Before setup, try these read-only commands in the template. Follow the sampling question through the recorded estimate and its assumptions. The separate Newton project supplies more complex cases and benchmarks.
+
+```sh
+python research.py trace Q-0002 --depth 3
+python research.py review Q-0002 --details
+python research.py impact C-0002 --depth 3
+```
 
 <!-- fork:end -->
 ResearchGraph helps you answer three questions about a result. What supports it? What would overturn it? Which conclusions need another look if an input changes?
@@ -43,6 +40,8 @@ ResearchGraph helps you answer three questions about a result. What supports it?
 Each claim, question, decision, source, task and iteration lives in a Markdown file with a stable ID. Git keeps the history. The same records supply the [paper](build/paper.md), [brief](build/BRIEF.md) and status below. You can read them offline with Git and Python `3.10+`. The core tools use the standard library.
 
 ## Work through a question
+
+Read [how ResearchGraph works](docs/RESEARCHGRAPH.md) and [how to choose a reading strategy](docs/OPTIMIZATION.md).
 
 | Goal | Start here | What to check |
 | --- | --- | --- |

@@ -2,21 +2,16 @@
 
 ## Set up the clone
 
-Use Git and Python 3.10 or later. Make a full clone of your GitHub fork, including the branch containing the template. Use the [template branch](https://github.com/clickbytes/research-boilerplate/tree/research/fork-bootstrap). For a fork with all branches, replace OWNER and REPOSITORY below.
+Use Git and Python 3.10 or later. Fork [Research Boilerplate](https://github.com/clickbytes/research-boilerplate/fork) on GitHub. The default branch alone contains the framework. You can leave **Copy the main branch only** selected. Replace OWNER and REPOSITORY with the names of your fork.
 
 ```sh
-git clone --branch research/fork-bootstrap https://github.com/OWNER/REPOSITORY.git
+git clone https://github.com/OWNER/REPOSITORY.git
 cd REPOSITORY
+git remote get-url origin
+git status --short --branch
 ```
 
-If GitHub copied only main, clone your fork normally and run these commands inside it. Fetching the template this way keeps your fork as `origin`.
-
-```sh
-git fetch https://github.com/clickbytes/research-boilerplate.git research/fork-bootstrap
-git switch -c research/fork-bootstrap FETCH_HEAD
-```
-
-Check `git remote get-url origin` and `git status --short --branch` before setup. A completed example project already has a name and cannot be initialised a second time.
+Expect your own GitHub address and a clean `main`. Use a full clone so setup can see inherited tags. For a project that already has a name, run `python init.py` without `--fork` and resume with `python research.py start`.
 
 Run this once at the root of the clean template checkout.
 

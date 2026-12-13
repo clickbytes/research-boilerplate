@@ -51,6 +51,10 @@ class Fork(unittest.TestCase):
         return (self.clone / rel).read_text(encoding="utf-8")
 
     def test_fresh_clone(self):
+        template = self.read("README.md")
+        self.assertIn("python init.py --fork", template)
+        self.assertNotIn("research/fork-bootstrap", template)
+        self.assertEqual(self.git("branch", "--show-current"), "main")
         self.git("remote", "set-url", "origin", "https://github.com/example/My-Study.git")
         self.setup_project()
         self.assertEqual(self.git("status", "--porcelain"), "")
@@ -61,7 +65,14 @@ class Fork(unittest.TestCase):
         self.assertIn('name = "my-study"', self.read("pyproject.toml"))
         self.assertIn('  - name: "example"', self.read("CITATION.cff"))
         self.assertIn("# My-Study\n\nexample\n", self.read("build/paper.md"))
-        self.assertNotIn("--fork", self.read("README.md"))
+        readme = self.read("README.md")
+        for marker in ("--fork", "Newton", "Q-0002", "C-0002", "OWNER/REPOSITORY"):
+            self.assertNotIn(marker, readme)
+        for guide in ("WORKFLOW", "RESEARCHGRAPH", "OPTIMIZATION"):
+            self.assertIn(f"docs/{guide}.md", readme)
+            self.assertTrue((self.clone / f"docs/{guide}.md").is_file())
+        ids = {line for line in self.read("IDS.txt").splitlines() if line and not line.startswith("#")}
+        self.assertEqual(ids, {"Q-0001", "T-0001", "D-0001"})
         self.assertTrue(self.read("CHANGELOG.md").endswith("## Unreleased\n"))
         self.assertNotIn("example:start", self.read("references.bib"))
         data = json.loads(self.run_in(self.clone, sys.executable, "tools/findings.py"))
