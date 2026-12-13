@@ -1,12 +1,33 @@
 # Newton in the making
 
-This is a research compendium. What the project knows is held in records, one file each: claims with their evidence and status, open questions with what would close them, decisions, sources with how far each was read, and outstanding work. Evidence is append-only; a claim changes status and is never reworded to earn one; a wrong claim stays, marked as refuted. Every statement below the title is either a fixed description of this form or computed from those records.
+**[Read the opening chapter](build/paper.md#from-woolsthorpe-to-trinity)** · [Follow the grid proof](proofs/grid.md) · [Check the admission date](questions/Q-0004.md)
 
-## What the project proposes
+This is a chronological study of Isaac Newton's work. Follow a document from the problem it poses through the argument it can support. Keep the date of the account beside the date of the event. Read the modern proofs separately from the evidence about Newton.
+
+![Two ways of copying the same marked diameter](analysis/results/grid.svg)
+
+## Navigate the evidence
+
+```sh
+python research.py timeline
+python research.py timeline --as-of 1661
+python research.py context C-0008#argument
+python research.py check C-0014
+```
+
+The cutoff requires a date for the event and a date for its witness. Missing or open upper bounds exclude an entry from this view. The complete timeline keeps those entries visible. [Reading rules](decisions/D-0002.md)
+
+## Future chapters
+
+These are proposed reading windows. The finished chapters will follow the evidence, including uncertain or overlapping dates.
+
+<!-- itinerary -->
+
+## Programme hypothesis
 
 <!-- statement -->
 
-The full formulation, with what is assumed and what would refute it, is in [`HYPOTHESIS.md`](HYPOTHESIS.md).
+The author can choose a general thesis after reviewing the individual arguments. [Scope and open choices](HYPOTHESIS.md)
 
 ## State
 

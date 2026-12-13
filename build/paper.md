@@ -6,15 +6,174 @@ clickbytes
 
 **Version 0.2.0** · a research programme, not peer reviewed
 
-## Abstract
+## The school years and the road to Cambridge
 
-*Not yet written.* State the question, what the records support and what they do not. An abstract says the results that run against the hypothesis in the same paragraph as those that run for it.
+How do we get from a boy's notebook to a claim about what he understood? Begin with a date, an object or an instruction. Ask what survives, how the procedure works and where the evidence runs out. The first mathematical question is small enough to try on a sheet of squared paper.
 
-## 1. The hypothesis
+Read down the page for the chronology. Follow a claim for its test, a source for the passage and its limits, or a proof for a modern derivation. Events with overlapping dates have no established order within that overlap. The date alongside **witness** belongs to the account we read. Open questions at the end mark chapters still to be written.
 
-*Not yet written.* The formulation is kept in `HYPOTHESIS.md`; this section argues for it. Prose here explains and connects. It never adds a claim: a claim is a record, and the tables below are rendered from the records.
+## From Woolsthorpe to Trinity
 
-### 1.1 Decisions in force
+### 25 December 1642 · Old Style · Newton gave Stukeley his birthday in a conversation decades later
+
+[C-0001](../claims/C-0001.md) · reported · retrospective · witness 1727 · [S-0001](../sources/S-0001.md)
+
+William Stukeley reports that Newton gave Christmas Day 1642 as his birthday when the two spoke in 1726.
+
+Stukeley then turns to a different kind of evidence. He copies a January baptismal entry from a parish register. The date of the rite and the date of birth answer different questions.
+
+**Limit.** The conversation survives here through the memoir. The baptismal entry, as reported, cannot by itself give the birthday.
+
+*Passage.* Keynes MS 136.03, first instalment, paragraphs on the visit of 15 April and the last surviving register leaf.
+
+### 1642 / 1643 · Calendar key · Why Newton has a December and a January birthday
+
+[C-0002](../claims/C-0002.md) · reported · editorial · witness undated · [S-0002](../sources/S-0002.md)
+
+The Newton Project converts 25 December 1642 in the Julian calendar to 4 January 1643 in the Gregorian calendar.
+
+Add the ten days specified for this period. Six take us to the end of December and the remaining four cross the year boundary. The two dates therefore point to the same day.
+
+**Limit.** The offset changes during Newton's lifetime. This calculation applies at birth. A conversion of a day in June by ten days cannot explain a discrepancy of a whole year.
+
+*Passage.* Editorial chronology, opening calendar note and the birth row.
+
+### Grantham school years · Date uncertain · Stukeley traces Newton's model mill to a building site near Grantham
+
+[C-0003](../claims/C-0003.md) · reported · retrospective · witness 1727 · [S-0001](../sources/S-0001.md) · [S-0002](../sources/S-0002.md)
+
+Stukeley relates that Newton watched a windmill being built near Grantham and made a working model.
+
+The reported sequence matters. The boy could inspect the structure during construction, then test a smaller model in the wind. The account branches when it describes an alternative drive. Its informants give conflicting explanations.
+
+**Limit.** The narrative does not identify a scale ratio, a construction drawing or a performance measurement. The school interval is a broad placement from the chronology, with a possible interruption.
+
+*Passage.* Keynes MS 136.03, manuscript p. 4, windmill passage. The school and college entries in the Newton Project supply only the outer years.
+
+### Grantham school years · Date uncertain · Stukeley leaves the motion of Newton's water clock uncertain
+
+[C-0004](../claims/C-0004.md) · reported · retrospective · witness 1727 · [S-0001](../sources/S-0001.md) · [S-0002](../sources/S-0002.md)
+
+In Stukeley's account, the household could consult a water clock Newton had made, but the account leaves the direction of the wooden indicator drive uncertain.
+
+The household story supplies a use test. Could one look up the time? A different question concerns reliability. Stukeley recalls a later discussion of deposits obstructing the small opening of such clocks. A changing flow would undermine a calibration based on equal volumes in equal times.
+
+**Limit.** The later discussion concerns a class of instruments. It gives no measured drift for this clock and cannot date Newton's understanding of the problem to his school years.
+
+*Passage.* Keynes MS 136.03, manuscript p. 4, water clock and subsequent conversation. The chronology supplies only the outer years.
+
+### Grantham school years · Date uncertain · Conduitt describes Newton drawing from pictures and from life
+
+[C-0005](../claims/C-0005.md) · reported · retrospective · witness 1727 · [S-0003](../sources/S-0003.md) · [S-0002](../sources/S-0002.md)
+
+Conduitt describes recollections of Newton drawing both from existing pictures and from life.
+
+These are different tasks. A copy has a source image against which positions could be checked. Drawing from a sitter offers no such sheet to superimpose. The difference gives us a reason to look for instructions for copying.
+
+**Limit.** No drawing in this passage is explicitly connected to the square-grid rule. The order of the school stories is editorial.
+
+*Passage.* Keynes MS 130.03, ff. 12v–13r, the reported drawings. For the broad school interval see the Newton Project chronology.
+
+### 1659 · Newton dated the ownership leaf of his pocket book
+
+[C-0006](../claims/C-0006.md) · reported · document · witness 1659 · [S-0004](../sources/S-0004.md)
+
+The ownership inscription in Newton's pocket notebook bears the year 1659.
+
+The entry names Newton as the owner. It provides a dated point in a small book whose later pages hold instructions for several different activities.
+
+**Limit.** The year belongs to this inscription. The next pages have to be dated on their own evidence.
+
+*Passage.* MA 318, f. 2r in the diplomatic transcription. Compare the catalogue description of the opening leaf.
+
+### 1659 to the early 1660s · Notebook range · Newton's notes describe two ways to transfer outlines by contact
+
+[C-0007](../claims/C-0007.md) · reported · document · witness undated · [S-0004](../sources/S-0004.md)
+
+The drawing notes in MA 318 describe transferring outlines with a tracing and, in a second procedure, by pressing one surface against another.
+
+Both procedures transfer a position by putting surfaces together. The next heading changes the problem. How can the copy occupy more or less space than the original?
+
+**Limit.** Page order supplies a reading sequence. It cannot tell us in which order Newton tried the methods, or whether he tried either.
+
+*Passage.* MA 318, ff. 4r–4v, the two paragraphs before the instruction on changing size.
+
+### 1659 to the early 1660s · Notebook range · Newton's grid rule for changing the size of a drawing
+
+[C-0008](../claims/C-0008.md) · reported · document · witness undated · [S-0004](../sources/S-0004.md)
+
+On folio 4v Newton records a way to enlarge or reduce a picture by copying it between corresponding squares on two grids.
+
+Keep the layout of the squares and choose a new cell size. The cell now locates a small region of the image. Where exactly should a mark go inside that region? The answer determines whether a curve keeps its shape.
+
+**Limit.** The paragraph gives a practical instruction. Reading exact positions into it is an interpretation. Neither a proof by Newton nor his invention of the method follows from the entry.
+
+*Passage.* MA 318, f. 4v, paragraph on reducing or enlarging a picture immediately before the alum-water heading.
+
+**Modern reconstruction** · [C-0013](../claims/C-0013.md) · derived · [Proof](../proofs/grid.md)
+
+If every mark keeps its fractional horizontal and vertical positions inside its square, every distance is multiplied by the ratio of the two cell sides.
+
+**Modern reconstruction** · [C-0014](../claims/C-0014.md) · derived · [Proof](../proofs/grid.md)
+
+Matching cells alone permits a continuous copy in which two equal adjacent horizontal segments acquire lengths in the ratio one to three.
+
+### 5 June 1660 · Disputed date · Conduitt's draft places Newton's Trinity admission a year early in the working chronology
+
+[C-0009](../claims/C-0009.md) · reported · retrospective · witness 1727 · [S-0003](../sources/S-0003.md)
+
+Conduitt's draft gives 5 June 1660 for Newton's admission to Trinity College.
+
+This is the date written in the draft. It creates a test for the next document. Does it refer to college admission, university matriculation or some earlier preparation?
+
+**Limit.** The year is disputed. This entry records a reading of the manuscript and does not place Newton at Trinity in 1660 as an established event.
+
+*Passage.* Keynes MS 130.03, f. 23r, admission clause following the reference to Babington.
+
+### June–July 1661 · Working chronology · The Cambridge catalogue separates Newton's admission and matriculation
+
+[C-0010](../claims/C-0010.md) · reported · editorial · witness 2001 · [S-0005](../sources/S-0005.md)
+
+Cambridge University Library's catalogue dates Newton's admission to Trinity to 5 June 1661 and his matriculation to 8 July of that year.
+
+The two entries answer different administrative questions. The same catalogue describes a college notebook whose flyleaf bears the year 1661. That inscription could support an association with Trinity in that year, but cannot supply either day.
+
+**Limit.** Use these dates provisionally. Reading the catalogue leaves both original entries to be checked. The disagreement in the June date survives even when the July event is kept separate.
+
+*Passage.* Footprints of the Lion, Learning and teaching, p. 15, entry 2, opening paragraph and discussion of the flyleaf.
+
+### 1661 · A later check · Brewster challenges Conduitt's date for Newton's admission
+
+[C-0011](../claims/C-0011.md) · reported · editorial · witness 1855 · [S-0006](../sources/S-0006.md)
+
+David Brewster explicitly challenges Conduitt's year of admission and separates a June admission from a July matriculation in 1661.
+
+Brewster appeals to university records. His wording tells us where to look for stronger evidence. It does not show which later chronologies consulted those records afresh.
+
+**Limit.** This is one biographer's interpretation. Counting the number of books that repeat it cannot resolve the conflict. Follow the records under Q-0004.
+
+*Passage.* Memoirs, volume I, closing account of school in chapter I and the first paragraph on Cambridge in chapter II.
+
+## A drawing to test
+
+![Two rules for transferring a mark in a square](../analysis/results/grid.svg)
+
+Follow the mark B in the two panels. Which parts of the picture stay in the same place relative to the grid? [Work through the proof and counterexample](../proofs/grid.md).
+
+## What comes next
+
+The college boundary is the next question. [Check the dates against the registers](../questions/Q-0004.md) before assigning later pages to a course of study. The intervals below are reading plans. They make no claim that a discovery occurred within a particular interval.
+
+- **1661–1664** · [Q-0005](../questions/Q-0005.md) How did Newton turn assigned reading into questions of his own?
+- **1664–1667** · [Q-0006](../questions/Q-0006.md) Which steps from geometry to infinite series can be dated?
+- **1667–1672** · [Q-0007](../questions/Q-0007.md) How did an observation about colour become an argument other people could test?
+- **1672–1679** · [Q-0008](../questions/Q-0008.md) Which objections changed the work on light, matter and interpretation?
+- **1679–1687** · [Q-0009](../questions/Q-0009.md) What linked the correspondence on falling bodies to the proofs in the Principia?
+- **1687–1704** · [Q-0010](../questions/Q-0010.md) Which observations challenged the published account, and what did Newton revise?
+- **1704–1713** · [Q-0011](../questions/Q-0011.md) What changed between printed demonstrations and later accounts of priority?
+- **1713–1727** · [Q-0012](../questions/Q-0012.md) Which arguments did Newton retain or change in his final revisions?
+
+## How this history is being written
 
 | Id | Decision | Date |
 | --- | --- | --- |
@@ -22,7 +181,7 @@ clickbytes
 | [D-0002](../decisions/D-0002.md) | Separate the date of an event from the date of the surviving account | 2026-12-13 |
 | [D-0003](../decisions/D-0003.md) | Follow the documents in time and defer the orbit comparison | 2026-12-13 |
 
-## 2. Claims and their evidence
+## Claims and their evidence
 
 Every claim of this paper is listed here with its type, its status, whether it was found before in the literature, and whether its statement was compared with the source it cites. A claim that turned out wrong stays in the table as `refuted` or `withdrawn`.
 
@@ -43,7 +202,7 @@ Every claim of this paper is listed here with its type, its status, whether it w
 | [C-0013](../claims/C-0013.md) | Preserving fractional positions within squares gives a similarity | theorem | derived | known | not compared |
 | [C-0014](../claims/C-0014.md) | A copy can match every grid cell and still distort lengths | theorem | derived | reformulation | not compared |
 
-## 3. What is open
+## Open questions
 
 The questions this work has not settled, each with what would close it and what it needs.
 
@@ -51,5 +210,12 @@ The questions this work has not settled, each with what would close it and what 
 | --- | --- | --- | --- | --- |
 | [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
-| [Q-0003](../questions/Q-0003.md) | Can a pair of square grids alone guarantee an undistorted copy? | open | data | Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all moder… |
 | [Q-0004](../questions/Q-0004.md) | Which Trinity record dates admission, and which dates matriculation? | open | data | Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A bi… |
+| [Q-0005](../questions/Q-0005.md) | How did Newton turn assigned reading into questions of his own? | proposed | data | Start with MS Add. 3996, the flyleaf and the change of headings. Align it with Trinity R.4.48c. For each note separate excerpt, objection and test. Read the gravity entry on f. 97r in its own terms before introducing or… |
+| [Q-0006](../questions/Q-0006.md) | Which steps from geometry to infinite series can be dated? | proposed | data | Read MS Add. 4000 and the Waste Book in dated layers. Reproduce the arithmetic and differentiation of a single example before generalising. Date optical work separately using the earliest available evidence. |
+| [Q-0007](../questions/Q-0007.md) | How did an observation about colour become an argument other people could test? | proposed | data | Compare the dated manuscript, instrument descriptions and printed communication. Reconstruct the ray geometry and state the controls and uncertainties before using later optical theory. |
+| [Q-0008](../questions/Q-0008.md) | Which objections changed the work on light, matter and interpretation? | proposed | data | Pair dated letters with dated drafts. Separate public answers from private conjectures. Treat claims of influence as questions until documents connect them. |
+| [Q-0009](../questions/Q-0009.md) | What linked the correspondence on falling bodies to the proofs in the Principia? | proposed | data | Read the correspondence before the drafts, and the drafts before the first edition. Reconstruct the geometrical argument, then evaluate the separate identification with terrestrial gravity. |
+| [Q-0010](../questions/Q-0010.md) | Which observations challenged the published account, and what did Newton revise? | proposed | data | Track one residual through observations and correspondence. Check units, dates and provenance. Compare the optical text against the earlier communications rather than assuming continuity. |
+| [Q-0011](../questions/Q-0011.md) | What changed between printed demonstrations and later accounts of priority? | proposed | data | Collate passages across editions, date the corrections, and reconstruct one altered proof. Test rival priority accounts against dated witnesses, counting dependent testimony only once. |
+| [Q-0012](../questions/Q-0012.md) | Which arguments did Newton retain or change in his final revisions? | proposed | data | Make a proposition-level comparison, record omissions as well as additions, and close with a dated review of what the evidence still leaves uncertain. Keep posthumous reports on their own witness dates. |

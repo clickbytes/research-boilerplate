@@ -37,7 +37,7 @@ NOTE = R.GENERATED_NOTE
 AWAY = ["access", "laboratory", "field", "author", "person"]
 
 MARKERS = ["version", "status", "latest", "statement", "state", "now", "overturned", "standing", "open",
-           "versions", "timeline", "table: claims", "table: questions", "table: decisions"]
+           "versions", "timeline", "itinerary", "table: claims", "table: questions", "table: decisions"]
 # Any marker-shaped line, known or not, so that the validator can name an unknown one.
 ANY_MARKER_RE = re.compile(r"^<!-- ([a-z]+(?:: [a-z]+)?) -->[ 	]*$", re.M)
 RECENT = 5
@@ -350,6 +350,10 @@ def render(text, k, base=""):
             return statement_block()
         if name == "timeline":
             return timeline.chapter(k, base)
+        if name == "itinerary":
+            rows = sorted((q["fields"]["window"], q["id"], q) for q in k["question"]
+                          if q["fields"].get("window") and q["fields"]["status"] in ("proposed", "open"))
+            return "\n".join("- **%s** · %s" % (window, _titled(q, base)) for window, _, q in rows)
         if name == "state":
             return state_block()
         if name == "now":

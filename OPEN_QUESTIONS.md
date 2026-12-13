@@ -16,18 +16,60 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference.
 
-## Q-0003 · Can a pair of square grids alone guarantee an undistorted copy?
-
-**Status:** open · **Needs:** data · [record](questions/Q-0003.md)
-
-**What would close it.** Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all modern additions.
-
 ## Q-0004 · Which Trinity record dates admission, and which dates matriculation?
 
 **Status:** open · **Needs:** data · [record](questions/Q-0004.md)
 
 **What would close it.** Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A biography referring to the register is a lead only.
 
+## Q-0005 · How did Newton turn assigned reading into questions of his own?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0005.md)
+
+**What would close it.** Start with MS Add. 3996, the flyleaf and the change of headings. Align it with Trinity R.4.48c. For each note separate excerpt, objection and test. Read the gravity entry on f. 97r in its own terms before introducing orbital mechanics.
+
+## Q-0006 · Which steps from geometry to infinite series can be dated?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0006.md)
+
+**What would close it.** Read MS Add. 4000 and the Waste Book in dated layers. Reproduce the arithmetic and differentiation of a single example before generalising. Date optical work separately using the earliest available evidence.
+
+## Q-0007 · How did an observation about colour become an argument other people could test?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0007.md)
+
+**What would close it.** Compare the dated manuscript, instrument descriptions and printed communication. Reconstruct the ray geometry and state the controls and uncertainties before using later optical theory.
+
+## Q-0008 · Which objections changed the work on light, matter and interpretation?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0008.md)
+
+**What would close it.** Pair dated letters with dated drafts. Separate public answers from private conjectures. Treat claims of influence as questions until documents connect them.
+
+## Q-0009 · What linked the correspondence on falling bodies to the proofs in the Principia?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0009.md)
+
+**What would close it.** Read the correspondence before the drafts, and the drafts before the first edition. Reconstruct the geometrical argument, then evaluate the separate identification with terrestrial gravity.
+
+## Q-0010 · Which observations challenged the published account, and what did Newton revise?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0010.md)
+
+**What would close it.** Track one residual through observations and correspondence. Check units, dates and provenance. Compare the optical text against the earlier communications rather than assuming continuity.
+
+## Q-0011 · What changed between printed demonstrations and later accounts of priority?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0011.md)
+
+**What would close it.** Collate passages across editions, date the corrections, and reconstruct one altered proof. Test rival priority accounts against dated witnesses, counting dependent testimony only once.
+
+## Q-0012 · Which arguments did Newton retain or change in his final revisions?
+
+**Status:** proposed · **Needs:** data · [record](questions/Q-0012.md)
+
+**What would close it.** Make a proposition-level comparison, record omissions as well as additions, and close with a dated review of what the evidence still leaves uncertain. Keep posthumous reports on their own witness dates.
+
 ## Settled
 
-None yet.
+- [Q-0003](questions/Q-0003.md) · Can a pair of square grids alone guarantee an undistorted copy? · answered by C-0013, C-0014, I-0002

@@ -10,7 +10,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-- [T-0002](tasks/T-0002.md) · Reconstruct Newton's reasoning from dated documents and test the timeline against them · needs data · raised in 0.2.0
+Nothing.
 
 ## Work that needs someone or something outside
 
@@ -22,4 +22,4 @@ Nothing.
 
 ## Closed
 
-None.
+1 done.
