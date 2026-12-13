@@ -7,6 +7,7 @@
     python research.py context C-0001#argument   a single section with status and source IDs
     python research.py start [--focus TEXT]      resume with priorities and blockers
     python research.py find TEXT [--limit N]     ranked matching addresses
+    python research.py outline ID [--fields]     available section keys and optional field names
     python research.py get ADDRESS ...           exact IDs, #sections, @fields or proof sections
     python research.py impact ID [--depth N]     trace review paths
     python research.py changes [--since HEAD]    changed passages and affected records

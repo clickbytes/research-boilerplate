@@ -21,6 +21,11 @@ MIRRORS = {"blocks": "blocked_by", "blocked_by": "blocks",
            "supersedes": "superseded_by", "superseded_by": "supersedes"}
 
 
+SELECTOR = re.compile(r"(?:\.md)?([#@])([\w#@-]*)")
+LINK = re.compile(r"""\]\(\s*<?([^\s)>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)""")
+PROOF_ADDRESS = re.compile(r"(?<![\w/.-])(proofs/[\w./-]+\.md)#([\w#@-]*)")
+
+
 def _slug(name):
     return re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -73,7 +78,7 @@ def parse_sections(text, kind="", *, include_heading=False):
 def is_proof_path(rel):
     """Check the spelling before resolving anything on the filesystem."""
     return (isinstance(rel, str) and rel.startswith("proofs/") and rel.endswith(".md")
-            and not re.search(r"[\\#@:\x00]", rel)
+            and not re.search(r"[\\#@:\s\x00]", rel)
             and not any(part in ("", ".", "..") for part in rel.split("/"))
             and posixpath.basename(rel).lower() != "readme.md")
 
@@ -106,6 +111,7 @@ class Graph:
                     self._locators[ident] = self._proof_link(ident, rec)
                 except ValueError as exc:
                     self._reject(ident + "@proof", str(exc))
+        self._references()
         self.revision = self._hash.hexdigest()[:16]
 
     def _reject(self, address, reason):
@@ -158,24 +164,71 @@ class Graph:
                 elif field in MIRRORS and ident not in R.aslist(self.records[target], MIRRORS[field]):
                     self.errors.append("%s@%s: missing mirror %s@%s" %
                                        (ident, field, target, MIRRORS[field]))
-        body = re.sub(r"<!--.*?-->", "", rec["body"], flags=re.S)
-        self.mentions[ident] = sorted({m[0] for m in R.ID_RE.finditer(body)} - {ident})
-        for target in self.mentions[ident]:
-            self._mentioned_by[target].append(ident)
-            if target not in self.records:
-                self.errors.append("%s: unknown mention %s" % (ident, target))
-        for match in R.ID_RE.finditer(body):
-            target = match[0]
-            selector = re.match(r"(?:\.md)?([#@])([\w-]+)", body[match.end():])
-            if selector and target in self.records:
-                options = self._aliases[target] if selector[1] == "#" else self.records[target]["fields"]
+
+    def _references(self):
+        for ident, rec in self.records.items():
+            body = R.reference_text(rec["body"])
+            refs = R.record_references(body)
+            self.mentions[ident] = sorted({m[0] for m in R.ID_RE.finditer(refs)} - {ident})
+            for target in self.mentions[ident]:
+                self._mentioned_by[target].append(ident)
+            for problem in self.reference_errors(rec["path"], body, owner=ident):
+                self.errors.append(f"{rec['path']}: {problem}")
+        for path, text in self.proof_texts.items():
+            for problem in self.reference_errors(path, R.reference_text(text), owner=path):
+                self.errors.append(f"{path}: {problem}")
+
+    def reference_errors(self, path, text, *, owner=None):
+        """Check research references against this snapshot without opening a link target.
+
+        Callers pass prose from R.reference_text. A manuscript or hypothesis has
+        no graph address of its own. Its local page anchors are outside this check.
+        """
+        issues = []
+        refs = R.record_references(text)
+        for match in R.ID_RE.finditer(refs):
+            ident = match[0]
+            if ident not in self.records:
+                if owner:
+                    issues.append("unknown mention " + ident)
+                continue
+            selector = SELECTOR.match(refs, match.end())
+            if selector:
+                options = self._aliases[ident] if selector[1] == "#" else self.records[ident]["fields"]
                 if selector[2] not in options:
-                    self.errors.append("%s: unknown target %s%s" % (ident, target, selector[0]))
+                    issues.append("unknown target " + ident + selector[0])
+
+        for target in LINK.findall(text):
+            rel, sep, key = target.partition("#")
+            if not rel:
+                address = owner
+            else:
+                resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), rel))
+                name = posixpath.basename(rel).removesuffix(".md")
+                if "proofs" in resolved.split("/") and rel.endswith(".md"):
+                    if resolved not in self.proofs:
+                        issues.append("unindexed proof " + target)
+                        continue
+                    address = resolved
+                elif rel.endswith(".md") and R.ID_RE.fullmatch(name):
+                    if name not in self.records or self.records[name]["path"] != resolved:
+                        issues.append("wrong record path " + target)
+                        continue
+                    address = name
+                else:
+                    continue
+            if address and sep and key not in self._aliases[address]:
+                issues.append("unknown section " + target)
+        for link in PROOF_ADDRESS.finditer(text):
+            proof, key = link.groups()
+            if proof not in self.proofs or key not in self._aliases[proof]:
+                issues.append("unknown proof section " + link[0])
+        return list(dict.fromkeys(issues))
 
     def _proof_link(self, ident, rec):
         rel = rec["fields"].get("proof")
         evidence = self.sections[ident].get(self._aliases[ident].get("evidence"), "")
-        links = [link for link in re.findall(r"\]\(([^\s)]+)", evidence)
+        links = [link for link in LINK.findall(R.reference_text(evidence))
                  if "proofs" in link.partition("#")[0].split("/") and "://" not in link]
         if not rel:
             if links:

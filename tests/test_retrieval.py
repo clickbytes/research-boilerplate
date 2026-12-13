@@ -126,6 +126,8 @@ class Reads(unittest.TestCase):
     def test_mcp_is_read_only_and_reflects_edits(self):
         file = self.garden()
         for name, args, cli_args in (("get", {"addresses": ["C-0103@status"]}, ["C-0103@status"]),
+                                     ("outline", {"addresses": ["C-0103"], "fields": True},
+                                      ["C-0103", "--fields"]),
                                      ("find", {"query": "rain"}, ["rain"]),
                                      ("impact", {"id": "C-0101"}, ["C-0101"]),
                                      ("context", {"id": "Q-0100"}, ["Q-0100"])):
@@ -133,6 +135,7 @@ class Reads(unittest.TestCase):
         file.write_text(file.read_text(encoding="utf-8").replace("water", "rain"), encoding="utf-8")
         self.assertIn("C-0101", protocol.call("find", {"query": "rain"}))
         for name, args in (("check", {"id": "C-0102"}), ("get", {"addresses": ["--receipt"]}),
+                           ("outline", {"addresses": ["C-0103"], "fields": 1}),
                            ("find", {"query": "rain", "receipt": True}), ("impact", {"id": "C", "depth": True}),
                            ("get", {"addresses": ["../keys"]}), ("get", {"addresses": []})):
             with self.assertRaises(ValueError):

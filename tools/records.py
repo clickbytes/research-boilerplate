@@ -148,9 +148,11 @@ def parse(text):
     return fields, text[end + 5:]
 
 
-def headings(text):
-    """Only level-two headings outside fenced Markdown examples are addresses."""
+def prose_lines(text):
+    """Keep offsets while ignoring fenced examples and Markdown comments."""
     fence = ""
+    if "<!--" in text:
+        text = re.sub(r"<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), text, flags=re.S)
     for line in re.finditer(r"^.*$", text, re.M):
         marker = re.match(r" {0,3}(`{3,}|~{3,})", line[0])
         if fence:
@@ -158,8 +160,26 @@ def headings(text):
                 fence = ""
         elif marker:
             fence = marker[1]
-        elif line[0].startswith("## "):
+        else:
             yield line
+
+
+def headings(text):
+    """Only level-two headings outside fenced Markdown examples are addresses."""
+    for line in prose_lines(text):
+        if line[0].startswith("## "):
+            yield line
+
+
+def reference_text(text):
+    """External URLs can themselves contain strings shaped like record IDs."""
+    prose = "\n".join(line[0] for line in prose_lines(text))
+    return re.sub(r"(?:\b[a-zA-Z][\w+.-]*:)?//[^\s<>()]+|\bmailto:[^\s<>()]+", "", prose)
+
+
+def record_references(text):
+    """Proof paths can themselves look like record references."""
+    return re.sub(r"(?<![\w.-])proofs/[^\s)>]+\.md(?:#[\w-]+)?", "", text)
 
 
 def section(body, name):

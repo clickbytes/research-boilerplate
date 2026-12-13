@@ -7,6 +7,7 @@ python research.py start
 python research.py work --state blocked
 python research.py find "hypothesis" --limit 3
 python research.py context Q-0001
+python research.py outline Q-0001 --fields
 python research.py get Q-0001#the-question T-0001@status
 python research.py impact Q-0001 --depth 2
 python research.py changes --since HEAD
@@ -30,6 +31,7 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | `start [--focus TEXT]` | Branch and HEAD, change count, version, latest or best matching accepted decision, reversals, current iterations and selected work. |
 | `work [--state STATE]` | Full queues or one of `actionable`, `active`, `blocked`, with reasons and iteration IDs. |
 | `find TEXT [--limit N] [--offset N]` | Up to five ranked matches by default. Each lists its ID, status, matching section or field, matching words and title. Search uses literal words and phrases and filters common English function words when more specific terms are present. |
+| `outline ID ... [--fields]` | List canonical section keys, status and any proof locator, in the order of the requested records or indexed proof paths. Add `--fields` for field names. |
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
 | `impact ID [--depth N]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
@@ -39,7 +41,13 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 
 An exact address such as `find Q-0001#the-question` verifies one target. A missing target produces an error. For other queries the first page favours titles and defers lower-ranked body mentions. A footer such as `more 4 --offset 3` means four hits remain. Repeat the same query with `--offset 3` to skip the three results already seen. In JSON, `continuation` supplies this option. The offset counts delivered results even under a size limit. Restart from the first page if the working tree changes.
 
-Record sections use level-two headings outside fenced examples. Heading slugs remain valid, including the long prediction heading. For a passage whose name may change, write `## Custom heading {#stable-key}`. Both the heading slug and the explicit key resolve. Duplicate aliases, dangling relations and unsafe proof paths are errors. Generated views, the manuscript, evaluation prompts and answer keys are outside the search index. Findings use the underlying claims.
+### Discovering an address
+
+When you know the ID and need one part, `python research.py outline Q-0001` lists the available keys without the text. Append the chosen key to the ID, for example `python research.py get Q-0001#what-would-close-it`. A claim's outline also points to its proof. Pass the file path without a fragment to `outline` to see the other proof sections. Use `get` directly when the exact address is known.
+
+Record and proof sections use level-two headings outside fenced examples and comments. Heading slugs remain valid, including the long prediction heading. For a passage whose name may change, write `## Custom heading {#stable-key}`. Both the heading slug and the explicit key resolve. Duplicate aliases, dangling relations and unsafe proof paths are errors. Generated views, the manuscript, evaluation prompts and answer keys are outside the search index. Findings use the underlying claims.
+
+The `anchors` check in `python build.py --check` uses the same address registry as `validate`. It checks record selectors, proof selectors and simple inline Markdown links to records and indexed proofs. Write link destinations relative to the file containing the link. Choose proof paths without spaces so each address can be passed intact. Inside records and cited proofs, a link such as `[test](#evidence)` resolves locally. The check also covers research references in the hypothesis, changelog, analysis guide and manuscript without indexing those documents. It skips fenced examples, HTML comments and external URLs. Ordinary documentation links and arbitrary HTML are outside its scope.
 
 For verbatim delivery, use `python research.py get ADDRESS --body` with a single section. Keep its address beside the quotation. Let the client display this output directly to preserve Markdown and math. This form omits headers and accounting labels. It accepts a size bound and rejects JSON and receipt flags.
 
@@ -90,6 +98,6 @@ For an MCP client, configure stdio with the absolute path to the Python interpre
 }
 ```
 
-The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
+The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
 
 Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.
