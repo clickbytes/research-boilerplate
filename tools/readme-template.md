@@ -18,6 +18,8 @@ The repository name becomes the title and the owner becomes the credited author.
 <!-- fork:end -->
 This is a research compendium. What the project knows is held in records, one file each: claims with their evidence and status, open questions with what would close them, decisions, sources with how far each was read, and outstanding work. Evidence is append-only; a claim changes status and is never reworded to earn one; a wrong claim stays, marked as refuted. Every statement below the title is either a fixed description of this form or computed from those records.
 
+Use `python research.py start` for current priorities. The [ResearchGraph CLI guide](docs/CLI.md) covers precise reads, local search and optional MCP.
+
 ## What the project proposes
 
 <!-- statement -->

@@ -19,6 +19,7 @@ A marker is a line of its own, never a string inside a sentence:
     <!-- standing -->           what stands: counts by status, and the claims
     <!-- open -->               open questions and tasks, by who has to move them
     <!-- versions -->           the newest rows of VERSIONS.md
+    <!-- timeline -->           dated observations with their arguments and linked reconstructions
     <!-- table: claims -->      every claim with its status
     <!-- table: questions -->   the questions that are not settled
     <!-- table: decisions -->   the decisions in force
@@ -30,12 +31,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
+import timeline  # noqa: E402
 
 NOTE = R.GENERATED_NOTE
 AWAY = ["access", "laboratory", "field", "author", "person"]
 
 MARKERS = ["version", "status", "latest", "statement", "state", "now", "overturned", "standing", "open",
-           "versions", "table: claims", "table: questions", "table: decisions"]
+           "versions", "timeline", "itinerary", "table: claims", "table: questions", "table: decisions"]
 # Any marker-shaped line, known or not, so that the validator can name an unknown one.
 ANY_MARKER_RE = re.compile(r"^<!-- ([a-z]+(?:: [a-z]+)?) -->[ 	]*$", re.M)
 RECENT = 5
@@ -346,6 +348,12 @@ def render(text, k, base=""):
         name = m.group(1)
         if name == "statement":
             return statement_block()
+        if name == "timeline":
+            return timeline.chapter(k, base)
+        if name == "itinerary":
+            rows = sorted((q["fields"]["window"], q["id"], q) for q in k["question"]
+                          if q["fields"].get("window") and q["fields"]["status"] in ("proposed", "open"))
+            return "\n".join("- **%s** · %s" % (window, _titled(q, base)) for window, _, q in rows)
         if name == "state":
             return state_block()
         if name == "now":
@@ -485,7 +493,7 @@ def brief(k):
 
 def outputs():
     k = _by_kind()
-    return {
+    files = {
         "README.md": readme(k),
         "VERSIONS.md": versions_index(k),
         "TODO.md": todo(k),
@@ -494,6 +502,9 @@ def outputs():
         "build/paper.md": paper(k),
         "build/BRIEF.md": brief(k),
     }
+    if timeline.steps(k["claim"]):
+        files["build/timeline.html"] = timeline.page(k)
+    return files
 
 
 def write():

@@ -1,0 +1,75 @@
+# Read a project with ResearchGraph
+
+Start with `python init.py --fork` once in a clean clone of the [template](FORK.md). An existing, named project is already readable. Run commands from the checkout root with Python 3.10 or later. No account, installation, network access or index service is needed to read the project.
+
+```sh
+python research.py start
+python research.py work
+python research.py find "hypothesis" --limit 3
+python research.py context Q-0001
+python research.py get Q-0001#the-question T-0001@status
+python research.py impact Q-0001 --depth 2
+python research.py changes --since HEAD
+python research.py validate
+```
+
+These example addresses refer to the template. Use the IDs returned by your checkout. With a known ID, skip search. If the task is a quotation, skip the summary and use `get`. Stop when the requested evidence is present. Use `--help` after a read command to list its options.
+
+## Choosing an operation
+
+| Command | What it returns |
+| --- | --- |
+| `start [--focus TEXT]` | Branch, changed path count, current decisions, reversals, running iterations and a short list of work. Focus ranks the scope and filters actionable items. Counts cover all work. Use `work` to see the rest. |
+| `find TEXT [--limit N]` | Up to five ranked matches by default. Each lists its ID, status, title, matching section or field and matching words. Search uses literal words and phrases. English function words carry little weight. |
+| `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
+| `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
+| `impact ID [--depth N]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
+| `changes [--since REV]` | Compare the local Git commit with today's canonical records and referenced proofs, including staged, unstaged and untracked content. The default revision is HEAD. Renames appear as removal plus addition. Review affected records with `context`. |
+| `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
+| `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
+
+Record sections use level-two headings outside fenced examples. Heading slugs remain valid, including the long prediction heading. For a passage whose name may change, write `## Custom heading {#stable-key}`. Both the heading slug and the explicit key resolve. Duplicate aliases, dangling relations and unsafe proof paths are errors. Generated views, the manuscript, evaluation prompts and answer keys are outside the search index. Findings use the underlying claims.
+
+## Budgets and repeated reads
+
+Use `--max-bytes 1400` for a dependency-free UTF-8 limit. For an exact token limit, explicitly prepare the optional tokenizer on a connected machine first. Use the same interpreter and cache for subsequent reads.
+
+```sh
+python -m pip install tiktoken==0.12.0
+python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
+python research.py context Q-0001 --budget 300
+```
+
+The token limit uses `o200k_base`. The bound includes metadata, serialization and the final LF on stdout. Missing vocabulary, an invalid request or insufficient space for essential evidence produces a diagnostic on stderr and exit code 2. A failed operation supplies no usable answer. Exact reads never fall back to a broader address. Optional items may be left out with a count. An empty search is a successful query.
+
+For a follow-up that shares the previous result, add `--receipt` to the first read. Replace TOKEN below with the returned value.
+
+```sh
+python research.py context Q-0001 --json --receipt
+python research.py context Q-0001 --json --since-receipt TOKEN
+```
+
+Reuse the same command, order, options, project and branch. Keep the prior result in the client. Update it with changed passages, drop invalidated addresses and keep only the explicitly reused entries. Receipts hash rendered passages. A changed premise can leave the text of dependent conclusions unchanged. Consult `impact` before relying on them. A receipt on `changes` describes its summary lines. Use a receipt on `get` or `context` to track changed text.
+
+The ignored `.researchgraph/receipts/` directory stores fingerprints, addresses and scope metadata. A missing, damaged or foreign receipt requires a fresh read. Ordinary reads never create this directory. The `--json` response schema is `researchgraph/1` with `revision`, `command`, `passages`, `complete`, `omitted`, `continuation` and `accounting`. Completeness describes the required evidence of this query. It does not certify the underlying research.
+
+## Optional launcher and MCP
+
+Install the short launcher in an environment of your choice with `python -m pip install ./tools/launcher`. Then `researchgraph start` and `researchgraph get T-0001@status` use that interpreter and the current project's own runner. Use trusted checkouts, just as when running the script directly.
+
+For an MCP client, configure stdio with the absolute path to the Python interpreter and the project's `research.py`. For example, adapt the following paths.
+
+```json
+{
+  "mcpServers": {
+    "researchgraph": {
+      "command": "/path/to/python",
+      "args": ["/path/to/project/research.py", "mcp"]
+    }
+  }
+}
+```
+
+The server exposes `find(query, limit?)`, `get(addresses)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
+
+Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.
