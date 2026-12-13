@@ -1,0 +1,57 @@
+name: Publish the reviewed site
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact released version without the v prefix
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check author selection and local release tag
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          python -c "import sys,os; sys.path.insert(0,'tools'); import records; assert records.version()==os.environ['REQUESTED']"
+          test "$(git rev-parse "refs/tags/v$REQUESTED^{commit}")" = "$GITHUB_SHA"
+      - name: Build the selected version
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          python research.py publish --prepare pages
+          python research.py publish --verify
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/publication/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy reviewed site
+        id: deployment
+        uses: actions/deploy-pages@v4
