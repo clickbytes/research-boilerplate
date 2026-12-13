@@ -142,6 +142,11 @@ class Changes(Project):
         self.assertIn("reconstruction only | C-0510 reconstructions C-0342", lines)
         self.assertNotIn("review | C-0510", lines)
 
+    def test_bad_metadata_is_never_reported_as_deletion(self):
+        self.premise.write_text(self.original.replace("title: Input", "title: [Input]"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "C-0341.*title"):
+            delta.changes(Graph())
+
     def test_changed_proof_section_rename_and_branch_switch(self):
         self.git("switch", "-qc", "alternate")
         token = delta.compare(Graph(), "read", {"C-0341": "alternate"})[0]

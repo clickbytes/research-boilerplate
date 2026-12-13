@@ -102,6 +102,22 @@ class CommandLine(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("id: %s" % ident, self.read(rel))
 
+    def test_bad_metadata_cannot_leave_an_unregistered_record(self):
+        before = self.read("IDS.txt")
+        folder = os.path.join(self.copy, "claims")
+        names = sorted(os.listdir(folder))
+        for args in (["Title", "--id", "C-9989"], ["Title", "--tag"],
+                     ["Title", "--title", "Line one\nLine two"], ["Bad\ntitle"],
+                     ["Title", "--proof", "[x]"], ["Title", "--two-words", "x"],
+                     ["Title", "--status", "--needs"], ["Title", "--title", ""],
+                     ["Title", "--status", "draft-unknown"]):
+            with self.subTest(args=args):
+                result = self.run_py("research.py", "new", "claim", *args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(before, self.read("IDS.txt"))
+                self.assertEqual(names, sorted(os.listdir(folder)))
+
     def test_the_queries_run(self):
         ident, rel = self.new("question", "A question")
         self.fill(rel, "The question", "What would close it")

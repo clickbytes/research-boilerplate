@@ -128,6 +128,8 @@ class Documents:
             fields, body = R.parse(text)
             if fields is None:
                 raise ValueError("missing frontmatter")
+            for error in R.scalar_errors(kind, fields):
+                raise ValueError(f"{rel}: {error}")
             keys = Counter(re.findall(r"^([a-z_]+):", text[:len(text) - len(body)], re.M))
             for key, count in keys.items():
                 if count > 1:
@@ -261,6 +263,7 @@ class Graph(Documents):
                     self._record(kind, rel)
             except (OSError, RuntimeError, ValueError) as exc:
                 self.errors.append("%s: %s" % (spec["folder"], exc))
+        self.load_errors = tuple(self.errors)
         for ident, rec in self.records.items():
             self._links(ident, rec)
             if rec["kind"] == "claim":

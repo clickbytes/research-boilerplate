@@ -13,6 +13,8 @@
 
 Use `python research.py new KIND "TITLE"` for the next identifier and template. Use `python research.py set ID FIELD VALUE` for a field change with rollback on validation failure. Never delete a record or reuse its ID.
 
+Write metadata as one `key: value` per line. Use lowercase letters and underscores for field names. Lists use square brackets. Quote a literal title such as `"[draft]"` so it remains text. `new` takes options in `--field value` pairs. A rejected request leaves the ID available. If validation or regeneration fails during `set`, the tool restores the previous record and any views already changed by the operation. Concurrent `new` and `set` commands in one checkout use an OS lock in the ignored `.researchgraph/writer.lock` file. Retry a busy edit after the other writer finishes. This lock does not coordinate separate branches or manual edits. Use `python research.py validate` for diagnostics, or `python research.py show ID` to inspect a draft.
+
 Give a task or question all its needs. Only `[data]` qualifies for unaided work. Include unresolved dependencies in `blocked_by` on questions. Keep the corresponding `blocks` links consistent.
 
 ## Claims

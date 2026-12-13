@@ -108,4 +108,5 @@ class Trace(unittest.TestCase):
             return protocol.dispatch(message)["result"]
 
         self.assertTrue(call("C-3110")["isError"])
+        self.put("C-3110", "status: reported\nsources: [S-6100]\nstatement_check: found", "## Statement\nFixed.")
         self.assertIn("S-6100 extract", call("S-6100")["content"][0]["text"])

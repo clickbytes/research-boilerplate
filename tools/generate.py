@@ -522,13 +522,13 @@ def outputs():
 
 
 def write():
-    changed = []
+    changed = {}
     for rel, text in sorted(outputs().items()):
         p = R.path(rel)
         if not os.path.isfile(p) or R.read_text(p).replace("\r\n", "\n") != text:
-            R.write_text(p, text)
-            changed.append(rel)
-    return changed
+            changed[rel] = text
+    R.write_batch(changed)
+    return list(changed)
 
 
 if __name__ == "__main__":
