@@ -22,6 +22,14 @@
     python research.py check C-0001              run the tests a claim names as its evidence
     python research.py export [all|FORMAT]       compile the validated paper to dist/exports
     python research.py bibliography COMMAND      import, compare and export bibliographic metadata
+    python research.py panel review ID ...       prepare a local independent review
+    python research.py audit [--json]            inspect evidence and prediction history
+    python research.py reproduce [--json]        rerun trusted analysis in a disposable copy
+    python research.py editions                  prepare audience summaries and presentation
+    python research.py translation ACTION LANG   start, check, approve or export a translation
+    python research.py publish --dry-run         assemble the site, archive and release locally
+    python research.py serve [--port N]          preview the static site on localhost
+    python research.py zenodo                    preview deposit metadata without uploading
     python research.py graph [--format FORMAT]   export dependencies and shared premises
     python research.py contradictions | gaps     find candidates for manual review
     python research.py diff REV REV              compare records and dependencies
@@ -244,6 +252,21 @@ def main(argv):
         if argv[0] == "bibliography":
             import bibliography
             return bibliography.main(argv[1:])
+        if argv[0] == "panel":
+            import panel
+            return panel.main(argv[1:])
+        if argv[0] in ("audit", "reproduce"):
+            import verification
+            return verification.main(argv)
+        if argv[0] in ("editions", "translation"):
+            import readers
+            return readers.main(argv)
+        if argv[0] in ("publish", "serve"):
+            import package
+            return package.main(argv)
+        if argv[0] == "zenodo":
+            import deposit
+            return deposit.main(argv[1:])
         if argv[0] in ("graph", "contradictions", "gaps", "diff") or (
                 argv[0] == "impact" and "--recursive" in argv):
             import explore
