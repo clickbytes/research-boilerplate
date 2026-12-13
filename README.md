@@ -96,7 +96,7 @@ No version has been released yet.
 | File | What it is |
 | --- | --- |
 | [`HYPOTHESIS.md`](HYPOTHESIS.md) | the current formulation |
-| [`build/BRIEF.md`](build/BRIEF.md) | the whole state on one page, leading with what was overturned. Start here to review or to resume |
+| [`build/BRIEF.md`](build/BRIEF.md) | full review, leading with what was overturned. Resume with `python research.py start` |
 | [`build/paper.md`](build/paper.md) | the paper, assembled from `manuscript/` and the records |
 | [`claims/`](claims/README.md) | every claim with its type, status and evidence |
 | [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md) | where the thinking forks, and what would close each fork |

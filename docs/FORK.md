@@ -28,7 +28,7 @@ Review the diff, run `python build.py --check` and commit the setup on the branc
 python research.py new iteration "First formulation" --question Q-0001 --status running
 ```
 
-Fill in the question, prediction and method, run `python build.py`, and commit the prediction before computing a result. Follow [the iteration rules](../AGENTS.md#an-iteration) for the result, decision, records and changelog.
+Fill in the question, prediction and method, run `python build.py`, and commit the prediction before computing a result. Follow [the iteration rules](ITERATIONS.md) for the result, decision, records and changelog.
 
 ## Release in your fork
 

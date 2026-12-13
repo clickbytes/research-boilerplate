@@ -2,6 +2,20 @@
 
 The [CLI guide](../docs/CLI.md) covers the reusable tools. The [plan](../docs/RESEARCHGRAPH.md) defines the acceptance criteria. These exercises belong to the example branch. Run them from a full checkout of `research/newton`. A fork can use the tools without installing any benchmark dependencies.
 
+## Session startup
+
+[T-0006](../tasks/T-0006.md) measures the reads required by the repository for a new session. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/startup.py` from the checkout root. The script replays three frozen projects with the old and current rules. It checks version, branch, changes, decision, reversals, author input, queue counts and the engineering priority where present.
+
+| Frozen records | Previous start | Compact start | With record guide | With all three guides |
+| --- | ---: | ---: | ---: | ---: |
+| Template with example · `0a3e0d5` | 3,895 | 800 | 1,581 | 2,647 |
+| Newton · `fd49597` | 5,196 | 840 | 1,621 | 2,687 |
+| Open engineering work · `6b792f9` | 5,216 | 846 | 1,627 | 2,693 |
+
+These are returned tokens in `o200k_base` at the introduction of the new route. The previous route reads AGENTS.md, the brief and `work`. The current route reads AGENTS.md and `start`. Both inspect `git status --short --branch` on clean disposable checkouts. The repository instructions count once per session, dropping from 3,206 to 621 tokens. Reading the record, iteration and delegation guides adds 781, 618 and 448 respectively. If the host already supplied the instructions, the Newton reads alone cost 1,990 and 219 tokens. The short Git hash may change these totals by a few tokens after edits.
+
+The compact route keeps the first priorities. It does not display the full queue or the entire brief. These costs exclude task-specific evidence, host instructions, model output and any further reads. An actual fork after setup is covered by [fork tests](../tests/test_fork.py), including its uncommitted changes and both records awaiting the author.
+
 ## Search follow-up
 
 [T-0005](../tasks/T-0005.md) compares the revised search with commit `73d6f1e` on the same frozen study. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/navigation.py` from the checkout root. The test checks the actual CLI output, including the first-page continuation and the exact proof body. Counts are returned text only, one call per row.

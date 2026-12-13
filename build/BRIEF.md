@@ -13,7 +13,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Decisions | 4 in force, 0 superseded |
 | Iterations | 2: 1 closed, 1 abandoned |
 | Sources | 6: 6 extract |
-| Open tasks | 1, of which 1 wait for a decision or for someone outside |
+| Open tasks | 1, of which 1 are blocked or need outside input |
 | Changes, by the way each cut | 0 against, 0 for, 1 neutral |
 
 ## What has been overturned
@@ -39,25 +39,25 @@ Nothing yet.
 
 ## Open questions
 
-| Id | Question | Status | Needs | What would close it |
+| Id | Question | Status | Needs or iteration | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
-| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
-| [Q-0004](../questions/Q-0004.md) | Which Trinity record dates admission, and which dates matriculation? | open | data | Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A bi… |
-| [Q-0005](../questions/Q-0005.md) | How did Newton turn assigned reading into questions of his own? | proposed | data | Start with MS Add. 3996, the flyleaf and the change of headings. Align it with Trinity R.4.48c. For each note separate excerpt, objection and test. Read the gravity entry on f. 97r in its own terms before introducing or… |
-| [Q-0006](../questions/Q-0006.md) | Which steps from geometry to infinite series can be dated? | proposed | data | Read MS Add. 4000 and the Waste Book in dated layers. Reproduce the arithmetic and differentiation of a single example before generalising. Date optical work separately using the earliest available evidence. |
-| [Q-0007](../questions/Q-0007.md) | How did an observation about colour become an argument other people could test? | proposed | data | Compare the dated manuscript, instrument descriptions and printed communication. Reconstruct the ray geometry and state the controls and uncertainties before using later optical theory. |
-| [Q-0008](../questions/Q-0008.md) | Which objections changed the work on light, matter and interpretation? | proposed | data | Pair dated letters with dated drafts. Separate public answers from private conjectures. Treat claims of influence as questions until documents connect them. |
-| [Q-0009](../questions/Q-0009.md) | What linked the correspondence on falling bodies to the proofs in the Principia? | proposed | data | Read the correspondence before the drafts, and the drafts before the first edition. Reconstruct the geometrical argument, then evaluate the separate identification with terrestrial gravity. |
-| [Q-0010](../questions/Q-0010.md) | Which observations challenged the published account, and what did Newton revise? | proposed | data | Track one residual through observations and correspondence. Check units, dates and provenance. Compare the optical text against the earlier communications rather than assuming continuity. |
-| [Q-0011](../questions/Q-0011.md) | What changed between printed demonstrations and later accounts of priority? | proposed | data | Collate passages across editions, date the corrections, and reconstruct one altered proof. Test rival priority accounts against dated witnesses, counting dependent testimony only once. |
-| [Q-0012](../questions/Q-0012.md) | Which arguments did Newton retain or change in his final revisions? | proposed | data | Make a proposition-level comparison, record omissions as well as additions, and close with a dated review of what the evidence still leaves uncertain. Keep posthumous reports on their own witness dates. |
+| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | blocked · author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
+| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | actionable · data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
+| [Q-0004](../questions/Q-0004.md) | Which Trinity record dates admission, and which dates matriculation? | open | actionable · data | Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A bi… |
+| [Q-0005](../questions/Q-0005.md) | How did Newton turn assigned reading into questions of his own? | proposed | actionable · data | Start with MS Add. 3996, the flyleaf and the change of headings. Align it with Trinity R.4.48c. For each note separate excerpt, objection and test. Read the gravity entry on f. 97r in its own terms before introducing or… |
+| [Q-0006](../questions/Q-0006.md) | Which steps from geometry to infinite series can be dated? | proposed | actionable · data | Read MS Add. 4000 and the Waste Book in dated layers. Reproduce the arithmetic and differentiation of a single example before generalising. Date optical work separately using the earliest available evidence. |
+| [Q-0007](../questions/Q-0007.md) | How did an observation about colour become an argument other people could test? | proposed | actionable · data | Compare the dated manuscript, instrument descriptions and printed communication. Reconstruct the ray geometry and state the controls and uncertainties before using later optical theory. |
+| [Q-0008](../questions/Q-0008.md) | Which objections changed the work on light, matter and interpretation? | proposed | actionable · data | Pair dated letters with dated drafts. Separate public answers from private conjectures. Treat claims of influence as questions until documents connect them. |
+| [Q-0009](../questions/Q-0009.md) | What linked the correspondence on falling bodies to the proofs in the Principia? | proposed | actionable · data | Read the correspondence before the drafts, and the drafts before the first edition. Reconstruct the geometrical argument, then evaluate the separate identification with terrestrial gravity. |
+| [Q-0010](../questions/Q-0010.md) | Which observations challenged the published account, and what did Newton revise? | proposed | actionable · data | Track one residual through observations and correspondence. Check units, dates and provenance. Compare the optical text against the earlier communications rather than assuming continuity. |
+| [Q-0011](../questions/Q-0011.md) | What changed between printed demonstrations and later accounts of priority? | proposed | actionable · data | Collate passages across editions, date the corrections, and reconstruct one altered proof. Test rival priority accounts against dated witnesses, counting dependent testimony only once. |
+| [Q-0012](../questions/Q-0012.md) | Which arguments did Newton retain or change in his final revisions? | proposed | actionable · data | Make a proposition-level comparison, record omissions as well as additions, and close with a dated review of what the evidence still leaves uncertain. Keep posthumous reports on their own witness dates. |
 
 ## Iterations under way
 
 None.
 
-## What waits for a decision or for someone outside
+## Blocked tasks and tasks needing outside input
 
 - [T-0001](../tasks/T-0001.md) · decide · needs author · Write the first formulation of the hypothesis and choose the question of the first iteration
 

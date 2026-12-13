@@ -13,7 +13,7 @@
     python research.py timeline [--as-of YEAR]   date filter, also --from YEAR and --to YEAR
     python research.py status | sync | validate  inspect, refresh or validate the local index
     python research.py mcp                       read-only MCP over stdio
-    python research.py work                      who can move what: the partition by `needs`
+    python research.py work [--state blocked]   actionable, active and blocked records
     python research.py new claim "TITLE"         a new record from its template, with the next identifier
     python research.py set T-0001 status done    change one field; undone if the validator refuses it
     python research.py check C-0001              run the tests a claim names as its evidence
@@ -102,18 +102,6 @@ def cmd_context(args):
     return 0
 
 
-def cmd_work(args):
-    every = R.load_all().values()
-    live = [r for r in every if (r["kind"] == "question" and r["fields"].get("status") in ("proposed", "open"))
-            or (r["kind"] == "task" and r["fields"].get("status") == "open")]
-    for need in R.NEEDS:
-        group = [r for r in live if need in R.aslist(r, "needs")]
-        print("%s (%d)%s" % (need, len(group), "  <- the project can do these unaided" if need == "data" else ""))
-        for r in sorted(group, key=lambda r: r["id"]):
-            print("  %s  %s" % (r["id"], r["fields"].get("title", "")))
-    return 0
-
-
 def cmd_new(args):
     if len(args) < 2 or args[0] not in R.KINDS:
         sys.exit('usage: python research.py new %s "TITLE" [--field value ...]' % "|".join(R.KINDS))
@@ -190,7 +178,7 @@ def cmd_check(args):
     return code
 
 
-COMMANDS = {"stat": cmd_stat, "show": cmd_show, "work": cmd_work,
+COMMANDS = {"stat": cmd_stat, "show": cmd_show,
             "new": cmd_new, "set": cmd_set, "check": cmd_check}
 
 
