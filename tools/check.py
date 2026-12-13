@@ -41,7 +41,15 @@ class State:
         self.records = []
         for kind in R.KINDS:
             self.records.extend(R.load(kind))
-        self.good = [r for r in self.records if r["fields"] is not None]
+        self.good, self.invalid_shapes = [], []
+        for rec in self.records:
+            if rec["fields"] is None:
+                continue
+            errors = list(R.scalar_errors(rec["kind"], rec["fields"]))
+            if errors:
+                self.invalid_shapes.extend((rec["path"], message) for message in errors)
+            else:
+                self.good.append(rec)
         self.by_id = {r["id"]: r for r in self.good}
         self.errors = []
         self.warnings = []
@@ -76,6 +84,8 @@ def check_frontmatter(s):
 
 def check_fields(s):
     """Required fields are present, lists are lists, and every enumerated value is a known one."""
+    for path, error in s.invalid_shapes:
+        s.err("fields", path, error)
     timeline.validate(s)
     for r in s.good:
         spec, f = R.KINDS[r["kind"]], r["fields"]

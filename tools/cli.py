@@ -26,6 +26,7 @@ Use context ID --legacy for the earlier summary. See docs/CLI.md.
 
 import datetime
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -46,6 +47,10 @@ def _get(ident):
 
 def cmd_stat(args):
     k = generate._by_kind()
+    for kind, records in k.items():
+        for rec in records:
+            for error in R.scalar_errors(kind, rec["fields"]):
+                sys.exit(f"{rec['path']}: {error}")
     print(generate.version_line().replace("**", ""))
     for label, value in generate.status_rows(k):
         print("%-30s %s" % (label, value))
@@ -104,32 +109,54 @@ def cmd_context(args):
     return 0
 
 
+@R.writer_lock()
 def cmd_new(args):
     if len(args) < 2 or args[0] not in R.KINDS:
         sys.exit('usage: python research.py new %s "TITLE" [--field value ...]' % "|".join(R.KINDS))
     kind, title, extra = args[0], args[1].replace('"', "'"), args[2:]
+    if len(extra) % 2:
+        sys.exit("each field needs a value")
+    if not title.strip() or "\n" in title or "\r" in title:
+        sys.exit("the title must be a non-empty single line")
     ident = R.next_id(kind)
+    if not R.ID_RE.fullmatch(ident):
+        sys.exit("no four-digit identifiers remain for " + kind)
     text = R.read_text(R.path("templates", kind + ".md"))
     values = {"id": ident, "title": title, "version": R.version(), "minor": R.minor_of(R.version()),
               "date": datetime.date.today().isoformat()}
     for key, value in values.items():
         text = text.replace("{{%s}}" % key, value)
     rel = "%s/%s.md" % (R.KINDS[kind]["folder"], ident)
-    R.write_text(R.path(rel), text)
-    for i in range(0, len(extra) - 1, 2):
-        _set_field(rel, extra[i].lstrip("-"), extra[i + 1], kind)
+    for i in range(0, len(extra), 2):
+        if not re.fullmatch(r"--[a-z_]+", extra[i]) or extra[i + 1].startswith("--"):
+            sys.exit("expected --field value")
+        text = _with_field(text, extra[i].lstrip("-"), extra[i + 1], kind)
+    fields, _ = R.parse(text)
+    for error in R.scalar_errors(kind, fields):
+        sys.exit(error)
+    if not fields.get("title", "").strip():
+        sys.exit("the title must be a non-empty single line")
+    for key, allowed in R.KINDS[kind]["enums"].items():
+        if key in fields and fields[key] not in allowed:
+            sys.exit(f"invalid {key}, expected one of {', '.join(allowed)}")
     ledger = R.read_text(R.path(R.LEDGER)) if os.path.isfile(R.path(R.LEDGER)) else ""
-    R.write_text(R.path(R.LEDGER), ledger.rstrip("\n") + "\n" + ident + "\n")
+    R.write_batch({rel: text, R.LEDGER: ledger.rstrip("\n") + "\n" + ident + "\n"}, create=rel)
     print("made %s" % rel)
     print("Fill its sections, then run `python build.py`. Until then `python build.py --check` refuses it.")
     return 0
 
 
-def _set_field(rel, key, value, kind):
+def _with_field(text, key, value, kind):
+    """Prepare the entire edit before writing a file or allocating a ledger entry."""
     if key in ("id", "kind"):
         sys.exit("the %s of a record is never changed" % key)
-    text = R.read_text(R.path(rel))
+    if not re.fullmatch(r"[a-z_]+", key):
+        sys.exit("a field name uses lowercase letters and underscores")
+    if "\n" in value or "\r" in value:
+        sys.exit("a field value must fit on one line")
     end = text.find("\n---\n", 3)
+    if end < 0:
+        sys.exit("missing frontmatter")
     head, rest = text[:end], text[end:]
     if key in R.KINDS[kind]["lists"]:
         items = [x.strip() for x in value.strip("[]").split(",") if x.strip()]
@@ -141,23 +168,35 @@ def _set_field(rel, key, value, kind):
         head = re.sub(r"^%s:.*$" % re.escape(key), lambda m: line, head, count=1, flags=re.M)
     else:
         head = head + "\n" + line
-    R.write_text(R.path(rel), head + rest)
+    return head + rest
 
 
+@R.writer_lock()
 def cmd_set(args):
     if len(args) != 3:
         sys.exit("usage: python research.py set ID FIELD VALUE")
     rec = _get(args[0])
-    before = R.read_text(R.path(rec["path"]))
-    _set_field(rec["path"], args[1], args[2], rec["kind"])
-    state = check.run(generated=False)
+    path = Path(R.path(rec["path"]))
+    if path.resolve() != Path(R.ROOT).resolve() / rec["path"]:
+        sys.exit("unsafe record path " + rec["path"])
+    before = path.read_bytes()
+    updated = _with_field(R.read_text(path), args[1], args[2], rec["kind"])
+    accepted = False
+    try:
+        R.write_text(path, updated)
+        state = check.run(generated=False)
+        if not state.errors:
+            regenerated = generate.write()
+            accepted = True
+    finally:
+        if not accepted:
+            path.write_bytes(before)
     if state.errors:
-        R.write_text(R.path(rec["path"]), before)
         for line in state.errors:
             print(line)
         print("\nrefused and undone: %s is as it was" % rec["path"])
         return 1
-    for name in generate.write():
+    for name in regenerated:
         print("wrote %s" % name)
     print("%s: %s is now %s" % (rec["id"], args[1], args[2]))
     return 0
@@ -209,7 +248,11 @@ def main(argv):
         return 1
     if argv[0] in ("show", "check") and len(argv) < 2:
         sys.exit("usage: python research.py %s ID" % argv[0])
-    return COMMANDS[argv[0]](argv[1:])
+    try:
+        return COMMANDS[argv[0]](argv[1:])
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

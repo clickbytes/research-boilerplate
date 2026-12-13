@@ -106,6 +106,8 @@ def _diff(ident, old, new):
 
 def changes(graph, since="HEAD") -> list[str]:
     """Diff the live graph, including unstaged and untracked canonical inputs."""
+    if graph.load_errors:
+        raise ValueError("unreadable records, run validate: " + graph.load_errors[0])
     before, proofs = _baseline(since)
     lines, affected = [], set()
     for ident in sorted(before.keys() | graph.records.keys()):

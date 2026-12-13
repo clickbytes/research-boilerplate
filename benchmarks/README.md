@@ -8,11 +8,11 @@ The [CLI guide](../docs/CLI.md) covers the reusable tools. The [plan](../docs/RE
 
 | Frozen records | Previous start | Compact start | With record guide | With all three guides |
 | --- | ---: | ---: | ---: | ---: |
-| Template with example · `0a3e0d5` | 3,895 | 800 | 1,581 | 2,647 |
-| Newton · `fd49597` | 5,196 | 840 | 1,621 | 2,687 |
-| Open engineering work · `6b792f9` | 5,216 | 846 | 1,627 | 2,693 |
+| Template with example · `0a3e0d5` | 3,895 | 819 | 1,759 | 2,825 |
+| Newton · `fd49597` | 5,196 | 861 | 1,801 | 2,867 |
+| Open engineering work · `6b792f9` | 5,216 | 862 | 1,802 | 2,868 |
 
-These are returned tokens in `o200k_base` at the introduction of the new route. The previous route reads AGENTS.md, the brief and `work`. The current route reads AGENTS.md and `start`. Both inspect `git status --short --branch` on clean disposable checkouts. The repository instructions count once per session, dropping from 3,206 to 621 tokens. Reading the record, iteration and delegation guides adds 781, 618 and 448 respectively. If the host already supplied the instructions, the Newton reads alone cost 1,990 and 219 tokens. The short Git hash may change these totals by a few tokens after edits.
+These are returned tokens in `o200k_base` after the [draft checks](../tasks/T-0012.md) and updated instructions. The previous route reads AGENTS.md, the brief and `work`. The current route reads AGENTS.md and `start`. Both inspect `git status --short --branch` on clean disposable checkouts. The repository instructions count once per session, dropping from 3,206 to 640 tokens. Reading the record, iteration and delegation guides adds 940, 618 and 448 respectively. If the host already supplied the instructions, the Newton reads alone cost 1,990 and 221 tokens. The short Git hash may change these totals by a few tokens after edits.
 
 The compact route keeps the first priorities. It does not display the full queue or the entire brief. These costs exclude task-specific evidence, host instructions, model output and any further reads. An actual fork after setup is covered by [fork tests](../tests/test_fork.py), including its uncommitted changes and both records awaiting the author.
 
@@ -94,8 +94,6 @@ These are three samples per size on Windows, excluding interpreter startup. File
 
 These are returned tokens in `o200k_base`. The batched read gets the related IDs and field names in advance. The other routes start from one ID. The trace neither quotes the claims nor supplies enough evidence to decide them. For substantive questions use `context`. The MCP server now offers both `outline` and `trace`, so the schema costs from the earlier model trial below cover a smaller tool list.
 
-The extra routing guidance in AGENTS.md costs 19 tokens. A repeat of the [startup comparison](#session-startup) with that guidance measured 859 tokens on the Newton snapshot, 820 on the template and 862 with open engineering work.
-
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.
@@ -164,7 +162,7 @@ When the changed ID is known, the precise follow-up saved 13.5% against the succ
 
 ## Scale and isolation
 
-Five Windows runs per size, in milliseconds, shown as median / maximum. The reference graph is rebuilt from the working tree for each normal CLI or MCP call. Timings below separate rebuilding from querying an already loaded graph and exclude interpreter startup. The independent copies have remapped identifiers and proof paths.
+Five Windows runs per size, in milliseconds, shown as median / maximum. This earlier run rebuilt the graph on every query. [Known-address lookups](#known-addresses-at-scale) now have a separate direct route. Timings below separate rebuilding from querying an already loaded graph and exclude interpreter startup. The independent copies have remapped identifiers and proof paths.
 
 | Records | Full scan | Context on loaded graph | Search on loaded graph | Context tokens |
 | ---: | ---: | ---: | ---: | ---: |
@@ -172,7 +170,7 @@ Five Windows runs per size, in milliseconds, shown as median / maximum. The refe
 | 390 | 101.41 / 138.61 | 0.60 / 0.95 | 14.24 / 14.83 | 276 |
 | 1950 | 509.99 / 569.54 | 0.54 / 0.86 | 68.21 / 76.07 | 276 |
 
-The unbudgeted response omits the encoding label. Its text was identical at every size. Search stayed within five hits. There is no evidence that SQLite would reduce output tokens. Keep the reference implementation and consider an index if repeated half-second scans become a practical problem. The only persisted state is explicit receipts. Disposable Git fixtures test edits, renames, deletions, branch switches and missing or corrupt receipts. The isolated orbit replay tests the circular substitution, the separate later argument and absence of future records through search, reverse links, proof access and stale generated files.
+The unbudgeted response omits the encoding label. Its text was identical at every size. Search stayed within five hits. There is no evidence that SQLite would reduce output tokens. Keep the reference implementation and consider an index if repeated half-second scans become a practical problem. Read commands persist only explicit receipts. Local edits also use a writer lock. Disposable Git fixtures test edits, renames, deletions, branch switches and missing or corrupt receipts. The isolated orbit replay tests the circular substitution, the separate later argument and absence of future records through search, reverse links, proof access and stale generated files.
 
 ## Reproduction
 

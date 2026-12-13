@@ -9,8 +9,10 @@ sections. The validator, the generators and the command line all read it here:
 two parsers of one fact is a defect, not a convenience.
 """
 
+from contextlib import contextmanager
 import io
 import os
+from pathlib import Path
 import re
 import subprocess
 
@@ -100,6 +102,10 @@ KINDS = {
 }
 
 PREFIX_KIND = {spec["prefix"]: kind for kind, spec in KINDS.items()}
+SCALARS = {kind: (set(spec["required"]) | set(spec["enums"])) - set(spec["lists"])
+           for kind, spec in KINDS.items()}
+SCALARS["claim"].update(("proof", "event", "witness", "basis", "period", "figure"))
+SCALARS["decision"].add("superseded_by")
 ID_RE = re.compile(r"\b([%s])-(\d{4})\b" % "".join(sorted(PREFIX_KIND)))
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MINOR_RE = re.compile(r"^\d+\.\d+$")          # an iteration's version: 0.Y
@@ -125,6 +131,61 @@ def write_text(path, text):
 
 def path(*parts):
     return os.path.join(ROOT, *parts)
+
+
+@contextmanager
+def writer_lock():
+    """Keep ID allocation, validation and rollback together across local new/set calls."""
+    lock = Path(ROOT).resolve() / ".researchgraph" / "writer.lock"
+    if lock.resolve() != lock:
+        raise ValueError("unsafe writer lock path")
+    lock.parent.mkdir(exist_ok=True)
+    with lock.open("a+b") as handle:
+        # The OS releases the lock on close or process exit. Never unlink the
+        # shared file while another process could already have opened it.
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise OSError("cannot acquire the project writer lock. Retry after the other edit finishes") from exc
+        yield
+
+
+def write_batch(changes, *, create=None):
+    """Keep earlier files recoverable until a related group of writes succeeds."""
+    root = Path(ROOT).resolve()
+    before = {}
+    try:
+        for rel, text in changes.items():
+            target = root / rel
+            if target.resolve() != target or not target.is_relative_to(root) or ".." in target.parts:
+                raise ValueError(f"unsafe output path {rel}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if rel == create or not target.exists():
+                with target.open("x", encoding="utf-8", newline="\n") as out:
+                    before[target] = None
+                    out.write(text)
+            else:
+                before[target] = target.read_bytes()
+                write_text(target, text)
+    except BaseException:  # Restore earlier writes on interruption, then re-raise.
+        failures = []
+        for target, original in reversed(before.items()):
+            try:
+                if original is None:
+                    target.unlink(missing_ok=True)
+                elif not target.exists() or target.read_bytes() != original:
+                    target.write_bytes(original)
+            except OSError as exc:
+                failures.append(str(exc))
+        if failures:
+            raise OSError("could not restore files: " + ", ".join(failures))
+        raise
 
 
 def parse(text):
@@ -237,6 +298,13 @@ def load_all():
 def aslist(rec, key):
     value = rec["fields"].get(key, [])
     return value if isinstance(value, list) else ([value] if value else [])
+
+
+def scalar_errors(kind, fields):
+    """Validate schema scalars only. Custom fields may legitimately hold lists."""
+    for key in sorted(SCALARS[kind].intersection(fields)):
+        if isinstance(fields[key], list):
+            yield f"field '{key}' requires a single value. Quote text that starts and ends with brackets."
 
 
 def record_status(rec):
