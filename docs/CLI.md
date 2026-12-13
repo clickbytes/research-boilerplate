@@ -49,6 +49,8 @@ Record and proof sections use level-two headings outside fenced examples and com
 
 The `anchors` check in `python build.py --check` uses the same address registry as `validate`. It checks record selectors, proof selectors and simple inline Markdown links to records and indexed proofs. Write link destinations relative to the file containing the link. Choose proof paths without spaces so each address can be passed intact. Inside records and cited proofs, a link such as `[test](#evidence)` resolves locally. The check also covers research references in the hypothesis, changelog, analysis guide and manuscript without indexing those documents. It skips fenced examples, HTML comments and external URLs. Ordinary documentation links and arbitrary HTML are outside its scope.
 
+Plain text `get` with record addresses, `outline` with record IDs and exact `context ID#section` or `context ID@field` read only the requested records. A claim outline also reads its cited proof to resolve the locator. Passing a proof path, asking for JSON or using receipts requires the full project snapshot. Use `validate` to check the whole project. Successfully reading one field says nothing about unrelated records.
+
 For verbatim delivery, use `python research.py get ADDRESS --body` with a single section. Keep its address beside the quotation. Let the client display this output directly to preserve Markdown and math. This form omits headers and accounting labels. It accepts a size bound and rejects JSON and receipt flags.
 
 ## Budgets and repeated reads

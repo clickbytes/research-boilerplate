@@ -83,58 +83,47 @@ def is_proof_path(rel):
             and posixpath.basename(rel).lower() != "readme.md")
 
 
-class Graph:
-    """One snapshot. No get or impact query reopens files or executes evidence."""
+class Documents:
+    """Canonical parsers and exact lookups shared by direct reads and the full graph."""
 
     def __init__(self):
         self.root = Path(R.ROOT).resolve()
         self.records, self.texts, self.sections = {}, {}, {}
         self.proofs, self.proof_texts = {}, {}
-        self.edges, self.mentions = {}, {}
-        self.inverse, self._mentioned_by = defaultdict(list), defaultdict(list)
         self.errors = []
         self._aliases, self._locators, self._invalid = {}, {}, {}
         self._hash = hashlib.sha256()
-        for kind, spec in R.KINDS.items():
-            folder = self.root / spec["folder"]
-            try:
-                if folder.resolve() != folder:
-                    raise ValueError("unsafe record directory")
-                for rel in R.files(kind):
-                    self._record(kind, rel)
-            except (OSError, RuntimeError, ValueError) as exc:
-                self.errors.append("%s: %s" % (spec["folder"], exc))
-        for ident, rec in self.records.items():
-            self._links(ident, rec)
-            if rec["kind"] == "claim":
-                try:
-                    self._locators[ident] = self._proof_link(ident, rec)
-                except ValueError as exc:
-                    self._reject(ident + "@proof", str(exc))
-        self._references()
-        self.revision = self._hash.hexdigest()[:16]
 
     def _reject(self, address, reason):
         self._invalid[address] = "%s: %s" % (address, reason)
         self.errors.append(self._invalid[address])
 
-    def _read(self, rel):
+    def _read(self, rel, *, optional=False):
         try:
             path = (self.root / rel).resolve(strict=True)
             if path != self.root / rel or not path.is_file():
                 raise ValueError("unsafe path " + rel)
+            if optional and path.name != posixpath.basename(rel):
+                return None  # Case-insensitive hosts can resolve a noncanonical filename.
             text = R.read_text(path)
+        except (FileNotFoundError, NotADirectoryError) as exc:
+            if optional:
+                return None
+            raise ValueError("unreadable file " + rel) from exc
         except (OSError, RuntimeError, UnicodeError) as exc:
             raise ValueError("unreadable file " + rel) from exc
         self._hash.update(rel.encode() + b"\0" + hashlib.sha256(text.encode()).digest())
         return text
 
-    def _record(self, kind, rel):
+    def _record(self, kind, rel, *, optional=False):
         ident = Path(rel).stem
+        if not R.ID_RE.fullmatch(ident) or R.PREFIX_KIND[ident[0]] != kind:
+            self._reject(rel, "invalid record filename")
+            return
         try:
-            if not R.ID_RE.fullmatch(ident) or R.PREFIX_KIND[ident[0]] != kind:
-                raise ValueError("invalid record filename " + rel)
-            text = self._read(rel)
+            text = self._read(rel, optional=optional)
+            if text is None:
+                return
             fields, body = R.parse(text)
             if fields is None:
                 raise ValueError("missing frontmatter")
@@ -152,78 +141,11 @@ class Graph:
         self.texts[ident] = text
         self.sections[ident], self._aliases[ident] = sections, aliases
 
-    def _links(self, ident, rec):
-        self.edges[ident] = {}
-        for field, prefixes in RELATIONS.get(rec["kind"], {}).items():
-            targets = list(dict.fromkeys(R.aslist(rec, field)))
-            self.edges[ident][field] = targets
-            for target in targets:
-                self.inverse[target].append((field, ident))
-                if target not in self.records or target == ident or target[0] not in prefixes:
-                    self.errors.append("%s@%s: invalid target %s" % (ident, field, target))
-                elif field in MIRRORS and ident not in R.aslist(self.records[target], MIRRORS[field]):
-                    self.errors.append("%s@%s: missing mirror %s@%s" %
-                                       (ident, field, target, MIRRORS[field]))
-
-    def _references(self):
-        for ident, rec in self.records.items():
-            body = R.reference_text(rec["body"])
-            refs = R.record_references(body)
-            self.mentions[ident] = sorted({m[0] for m in R.ID_RE.finditer(refs)} - {ident})
-            for target in self.mentions[ident]:
-                self._mentioned_by[target].append(ident)
-            for problem in self.reference_errors(rec["path"], body, owner=ident):
-                self.errors.append(f"{rec['path']}: {problem}")
-        for path, text in self.proof_texts.items():
-            for problem in self.reference_errors(path, R.reference_text(text), owner=path):
-                self.errors.append(f"{path}: {problem}")
-
-    def reference_errors(self, path, text, *, owner=None):
-        """Check research references against this snapshot without opening a link target.
-
-        Callers pass prose from R.reference_text. A manuscript or hypothesis has
-        no graph address of its own. Its local page anchors are outside this check.
-        """
-        issues = []
-        refs = R.record_references(text)
-        for match in R.ID_RE.finditer(refs):
-            ident = match[0]
-            if ident not in self.records:
-                if owner:
-                    issues.append("unknown mention " + ident)
-                continue
-            selector = SELECTOR.match(refs, match.end())
-            if selector:
-                options = self._aliases[ident] if selector[1] == "#" else self.records[ident]["fields"]
-                if selector[2] not in options:
-                    issues.append("unknown target " + ident + selector[0])
-
-        for target in LINK.findall(text):
-            rel, sep, key = target.partition("#")
-            if not rel:
-                address = owner
-            else:
-                resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), rel))
-                name = posixpath.basename(rel).removesuffix(".md")
-                if "proofs" in resolved.split("/") and rel.endswith(".md"):
-                    if resolved not in self.proofs:
-                        issues.append("unindexed proof " + target)
-                        continue
-                    address = resolved
-                elif rel.endswith(".md") and R.ID_RE.fullmatch(name):
-                    if name not in self.records or self.records[name]["path"] != resolved:
-                        issues.append("wrong record path " + target)
-                        continue
-                    address = name
-                else:
-                    continue
-            if address and sep and key not in self._aliases[address]:
-                issues.append("unknown section " + target)
-        for link in PROOF_ADDRESS.finditer(text):
-            proof, key = link.groups()
-            if proof not in self.proofs or key not in self._aliases[proof]:
-                issues.append("unknown proof section " + link[0])
-        return list(dict.fromkeys(issues))
+    def _locate_proof(self, ident, rec):
+        try:
+            self._locators[ident] = self._proof_link(ident, rec)
+        except ValueError as exc:
+            self._reject(ident + "@proof", str(exc))
 
     def _proof_link(self, ident, rec):
         rel = rec["fields"].get("proof")
@@ -305,6 +227,118 @@ class Graph:
         if body:
             return passage
         return "%s | %s | %s\n%s" % (address, status, ", ".join(R.aslist(rec, "sources")), passage or "(empty)")
+
+
+def read_records(identifiers, *, proofs=False):
+    """Load exact IDs through the same parser as the graph. Never accept a file path."""
+    docs = Documents()
+    for ident in dict.fromkeys(identifiers):
+        if not R.ID_RE.fullmatch(ident):
+            raise ValueError("invalid record ID " + ident)
+        kind = R.PREFIX_KIND[ident[0]]
+        folder = R.KINDS[kind]["folder"]
+        rel = f"{folder}/{ident}.md"
+        docs._record(kind, rel, optional=True)
+        if proofs and kind == "claim" and ident in docs.records:
+            docs._locate_proof(ident, docs.records[ident])
+    return docs
+
+
+class Graph(Documents):
+    """One full snapshot. No get or impact query reopens files or executes evidence."""
+
+    def __init__(self):
+        super().__init__()
+        self.edges, self.mentions = {}, {}
+        self.inverse, self._mentioned_by = defaultdict(list), defaultdict(list)
+        for kind, spec in R.KINDS.items():
+            folder = self.root / spec["folder"]
+            try:
+                if folder.resolve() != folder:
+                    raise ValueError("unsafe record directory")
+                for rel in R.files(kind):
+                    self._record(kind, rel)
+            except (OSError, RuntimeError, ValueError) as exc:
+                self.errors.append("%s: %s" % (spec["folder"], exc))
+        for ident, rec in self.records.items():
+            self._links(ident, rec)
+            if rec["kind"] == "claim":
+                self._locate_proof(ident, rec)
+        self._references()
+        self.revision = self._hash.hexdigest()[:16]
+
+    def _links(self, ident, rec):
+        self.edges[ident] = {}
+        for field, prefixes in RELATIONS.get(rec["kind"], {}).items():
+            targets = list(dict.fromkeys(R.aslist(rec, field)))
+            self.edges[ident][field] = targets
+            for target in targets:
+                self.inverse[target].append((field, ident))
+                if target not in self.records or target == ident or target[0] not in prefixes:
+                    self.errors.append("%s@%s: invalid target %s" % (ident, field, target))
+                elif field in MIRRORS and ident not in R.aslist(self.records[target], MIRRORS[field]):
+                    self.errors.append("%s@%s: missing mirror %s@%s" %
+                                       (ident, field, target, MIRRORS[field]))
+
+    def _references(self):
+        for ident, rec in self.records.items():
+            body = R.reference_text(rec["body"])
+            refs = R.record_references(body)
+            self.mentions[ident] = sorted({m[0] for m in R.ID_RE.finditer(refs)} - {ident})
+            for target in self.mentions[ident]:
+                self._mentioned_by[target].append(ident)
+            for problem in self.reference_errors(rec["path"], body, owner=ident):
+                self.errors.append(f"{rec['path']}: {problem}")
+        for path, text in self.proof_texts.items():
+            for problem in self.reference_errors(path, R.reference_text(text), owner=path):
+                self.errors.append(f"{path}: {problem}")
+
+    def reference_errors(self, path, text, *, owner=None):
+        """Check research references against this snapshot without opening a link target.
+
+        Callers pass prose from R.reference_text. A manuscript or hypothesis has
+        no graph address of its own. Its local page anchors are outside this check.
+        """
+        issues = []
+        refs = R.record_references(text)
+        for match in R.ID_RE.finditer(refs):
+            ident = match[0]
+            if ident not in self.records:
+                if owner:
+                    issues.append("unknown mention " + ident)
+                continue
+            selector = SELECTOR.match(refs, match.end())
+            if selector:
+                options = self._aliases[ident] if selector[1] == "#" else self.records[ident]["fields"]
+                if selector[2] not in options:
+                    issues.append("unknown target " + ident + selector[0])
+
+        for target in LINK.findall(text):
+            rel, sep, key = target.partition("#")
+            if not rel:
+                address = owner
+            else:
+                resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), rel))
+                name = posixpath.basename(rel).removesuffix(".md")
+                if "proofs" in resolved.split("/") and rel.endswith(".md"):
+                    if resolved not in self.proofs:
+                        issues.append("unindexed proof " + target)
+                        continue
+                    address = resolved
+                elif rel.endswith(".md") and R.ID_RE.fullmatch(name):
+                    if name not in self.records or self.records[name]["path"] != resolved:
+                        issues.append("wrong record path " + target)
+                        continue
+                    address = name
+                else:
+                    continue
+            if address and sep and key not in self._aliases[address]:
+                issues.append("unknown section " + target)
+        for link in PROOF_ADDRESS.finditer(text):
+            proof, key = link.groups()
+            if proof not in self.proofs or key not in self._aliases[proof]:
+                issues.append("unknown proof section " + link[0])
+        return list(dict.fromkeys(issues))
 
     def impact(self, ident, depth=2, *, deleted=False):
         """Breadth first. Mentions and historical links terminate a path."""

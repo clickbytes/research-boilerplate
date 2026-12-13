@@ -71,6 +71,18 @@ These are returned tokens in `o200k_base`. The evaluator knows the correct targe
 
 Median rendering time over three local Windows runs at 2,000 hits fell from about 500 ms to 0.09 ms. This isolates the final rendering step and excludes startup, graph construction, ranking and tokenization. Output costs are identical. Paging `work` is a separate way to limit what reaches the reader. Its [tests](../tests/test_pages.py) cover completeness across group boundaries, mixed changes and reuse under a size limit.
 
+## Known addresses at scale
+
+[T-0010](../tasks/T-0010.md) compares `get C-0013#statement C-0012@status` with the same call on an explicitly loaded fresh graph. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/direct.py`. The output is byte-identical across the two routes at all sizes.
+
+| Records | Full snapshot reads | Direct reads | Full median ms | Direct median ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 39 | 40 | 2 | 14.0 | 0.87 |
+| 390 | 400 | 2 | 131.3 | 0.95 |
+| 1,950 | 2,000 | 2 | 639.6 | 0.99 |
+
+These are three samples per size on Windows, excluding interpreter startup. File reads include cited proofs on the full route. Every response is 207 bytes, so this improvement saves local work with the same returned text. JSON, receipts, direct proof addresses and graph queries still need a full snapshot.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.
