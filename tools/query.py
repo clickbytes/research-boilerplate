@@ -12,10 +12,11 @@ import delta
 from graph import Graph, is_proof_path, read_records
 import records as R
 import retrieve
+import review
 import session_state
 
 SCHEMA = "researchgraph/1"
-READS = ("get", "outline", "context", "find", "start", "work", "trace", "impact", "timeline", "changes",
+READS = ("get", "outline", "context", "find", "start", "work", "trace", "impact", "review", "timeline", "changes",
          "status", "sync", "validate")
 
 
@@ -79,6 +80,13 @@ def parser(command):
         p.add_argument("--state", choices=("actionable", "blocked", "active"))
         p.add_argument("--limit", type=positive, help="maximum number of work items")
         p.add_argument("--offset", type=nonnegative, default=0, help="skip already seen work items")
+    elif command == "review":
+        p.add_argument("ident")
+        mode = p.add_mutually_exclusive_group()
+        mode.add_argument("--reverse", action="store_true", help="full reverse review with additional parents")
+        mode.add_argument("--details", action="store_true", help="include methods, extracts and history")
+        p.add_argument("--limit", type=positive, help="maximum number of passages on this page")
+        p.add_argument("--resume", help="resume this review with its returned cursor")
     elif command in ("context", "trace", "impact"):
         p.add_argument("ident")
         if command in ("trace", "impact"):
@@ -98,6 +106,8 @@ def parser(command):
     bounds.add_argument("--budget", type=positive, help="cap output in o200k_base tokens")
     bounds.add_argument("--max-bytes", type=positive, help="cap UTF-8 output without a tokenizer")
     p.add_argument("--json", action="store_true")
+    if command == "review":
+        return p
     receipt = p.add_mutually_exclusive_group()
     receipt.add_argument("--receipt", action="store_true", help="save a local receipt")
     receipt.add_argument("--since-receipt", metavar="TOKEN", help="reuse an earlier read")
@@ -140,8 +150,12 @@ def select(g, command, a):
         # A receipt can return one changed row in isolation. Keep such rows
         # self-contained, and preserve the original JSON passage format.
         compact = not (getattr(a, "paths", False) or a.json or a.receipt or a.since_receipt is not None)
-        lines = g.impact(a.ident, a.depth, compact=compact)
+        frontier = set()
+        lines = g.impact(a.ident, a.depth, compact=compact, frontier=frontier)
         out.required = {line.split(" | ")[1].split()[0]: line for line in lines}
+        if frontier:
+            out.omitted["unexpanded"] = len(frontier)
+            out.more = f"--depth {a.depth + 1}"
     elif command == "timeline":
         return retrieve.events(g, a.first, a.last, a.cutoff)
     else:
@@ -202,6 +216,15 @@ def render(g, command, args, selection):
     limit = args.budget or args.max_bytes
     unit = "o200k_base" if args.budget else "bytes"
     encoder = tokenizer() if args.budget else None
+
+    def fits(text):
+        if not limit:
+            return True
+        size = len(encoder.encode_ordinary(text)) if encoder else len(text.encode("utf-8"))
+        return size <= limit
+
+    if command == "review":
+        return review.page(g, args, fits, unit, dumps, _pack, SCHEMA)
     exact = command == "get" or (command == "context" and ("#" in args.ident or "@" in args.ident))
     optional = list(selection.optional.items())
     details = command != "context" or args.details
@@ -211,12 +234,6 @@ def render(g, command, args, selection):
     if with_receipt:
         branch = delta.checkout()
         scope = dumps([command, {k: v for k, v in vars(args).items() if k not in ("receipt", "since_receipt")}])
-
-    def fits(text):
-        if not limit:
-            return True
-        size = len(encoder.encode_ordinary(text)) if encoder else len(text.encode("utf-8"))
-        return size <= limit
 
     def reply(keep, previous=None):
         passages = {**selection.required, **dict(optional[:keep])}
@@ -328,4 +345,4 @@ def execute(command, argv, graph=None):
         g = read_records(ids, proofs=command == "outline")
     else:
         g = Graph()
-    return render(g, command, args, select(g, command, args))
+    return render(g, command, args, None if command == "review" else select(g, command, args))

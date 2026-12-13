@@ -23,6 +23,9 @@ def expand(start, compact):
     paths = {start: start}
     lines = []
     for row in compact.splitlines():
+        if row.startswith("omitted "):
+            lines.append(row + "\n")
+            continue
         label, edge, status = row.split(" | ")
         source, relation, parent = edge.split()
         if source in paths or parent not in paths:
@@ -38,8 +41,10 @@ def measure(encoding, graph, fixture, start, depth):
     args = [start, "--depth", str(depth)]
     full = query.execute("impact", [*args, "--paths"], graph=graph)
     compact = query.execute("impact", args, graph=graph)
-    expected = graph.impact(start, depth)
-    if not expected or full != "\n".join(expected) + "\n":
+    frontier = set()
+    expected = graph.impact(start, depth, frontier=frontier)
+    footer = f"omitted {len(frontier)} unexpanded | more --depth {depth + 1}\n" if frontier else ""
+    if not expected or full != "\n".join(expected) + "\n" + footer:
         raise ValueError(f"{start}: full output disagrees with Graph.impact")
     if not compact.endswith("\n") or expand(start, compact) != full:
         raise ValueError(f"{start}: reconstructed output differs from full paths")
