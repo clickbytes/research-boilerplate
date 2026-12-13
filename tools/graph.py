@@ -379,8 +379,8 @@ class Graph(Documents):
             if targets:
                 yield field, targets
 
-    def impact(self, ident, depth=2, *, deleted=False):
-        """Breadth first. Mentions and historical links terminate a path."""
+    def impact(self, ident, depth=2, *, deleted=False, compact=False):
+        """Breadth first. Compact rows link to a prior row or the requested root."""
         if not (deleted and R.ID_RE.fullmatch(ident)):
             self._require(ident)
         if depth < 0:
@@ -392,17 +392,21 @@ class Graph(Documents):
             target, level = queue.popleft()
             if level >= depth:
                 continue
+            # Do not build repeated suffixes in compact mode. Every parent on
+            # the selected shortest path already has a review row or is the root.
+            parent = target if compact else paths[target]
             for field, source in sorted(self.inverse.get(target, [])):
                 if field in ("blocks", "superseded_by") or source in paths:
                     continue
-                path = "%s %s %s" % (source, field, paths[target])
+                path = "%s %s %s" % (source, field, parent)
                 if field == "reconstructions":
                     related.setdefault(source, path)
                 else:
                     paths[source] = path
                     queue.append((source, level + 1))
             for source in self._mentioned_by.get(target, []):
-                mentions.setdefault(source, "%s mentions %s" % (source, paths[target]))
+                if source not in mentions:
+                    mentions[source] = "%s mentions %s" % (source, parent)
         seen, lines = {ident}, []
         for group, label in ((paths, "review"), (related, "no dependency, historical reconstruction only"),
                              (mentions, "mention only")):
