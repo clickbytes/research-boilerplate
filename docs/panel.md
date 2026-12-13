@@ -21,6 +21,8 @@ python research.py panel review C-0001 --remote --endpoint http://localhost:8000
   --model evidence_auditor=small-model --price large-model=2,8 --price independent-model=2,8 --price small-model=0.2,0.8
 ```
 
+Remote review selects the roles named by `--model` unless you specify `--role`. A skipped selected role, failed call, cost overrun or empty run gives a nonzero exit code. Check the receipt for partial results. Unpriced models cannot be covered by the estimated cost limit.
+
 No API key is sent by default, including to a local endpoint. To send a bearer token, explicitly name its environment variable with `--api-key-env VARIABLE`; the key is never included in the receipt. No model or endpoint is contacted unless remote mode is explicitly selected. The default limits are seven calls, 50,000 estimated input tokens, a $5 cost ceiling, and 2,048 output tokens per call; set `--max-calls`, `--max-input-tokens`, `--max-cost` and `--max-output-tokens` to adjust them. Calls without configured `--price MODEL=INPUT_PER_MILLION,OUTPUT_PER_MILLION` rates are marked unpriced; usage is reported where the endpoint returns it, with input estimates for failed calls. Failed attempts remain in the local receipt and contribute estimated input use and cost when a rate is configured. A failed call or measured cost overrun saves its receipt and returns a nonzero exit status.
 
 The output is a local receipt with per-role model, attempt status, input/output token counts, estimated costs, failed-call notes, citation audit, and `manual_acceptance: pending`. A person can mark a completed remote receipt accepted after review. Dry-run plans, receipts without a completed response, or responses with unknown cited IDs cannot be accepted:

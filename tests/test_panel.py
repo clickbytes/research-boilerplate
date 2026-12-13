@@ -39,6 +39,10 @@ class PanelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 P._parse_prices([f"model={rate},1"])
 
+    def test_panel_rejects_another_project_root(self):
+        with self.assertRaisesRegex(ValueError, "checkout"):
+            P.load_evidence(["C-0001"], root=Path(P.R.ROOT).parent)
+
     def test_blind_role_prompts_share_only_same_snapshot(self):
         with (
             patch.object(P.R, "load_all", return_value=self.records),

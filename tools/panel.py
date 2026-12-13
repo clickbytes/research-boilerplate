@@ -49,7 +49,8 @@ DEFAULT_ROLES = tuple(ROLES)
 
 def load_evidence(ids, root=None):
     """Return exact selected record snapshots; reject unknown or repeated IDs."""
-    root = Path(root or R.ROOT)
+    if root is not None and Path(root).resolve() != Path(R.ROOT).resolve():
+        raise ValueError("run the panel from the selected project checkout")
     all_records = R.load_all()
     if not ids or len(ids) != len(set(ids)):
         raise ValueError("supply one or more distinct exact record IDs")
@@ -370,7 +371,8 @@ def main(argv):
             print("Local receipt marked accepted; records were not changed.")
             return 0
         models = _parse_models(args.model)
-        plan = build_session(args.ids, models=models, roles=args.role)
+        selected = args.role or (list(models) if args.remote else None)
+        plan = build_session(args.ids, models=models, roles=selected)
         if args.remote:
             if not args.endpoint:
                 raise ValueError("--remote requires an explicit --endpoint")
@@ -409,7 +411,7 @@ def main(argv):
         print("Local panel receipt: " + str(target))
         if args.remote and (not receipt["totals"]["attempts"] or receipt["limits"]["failed_attempts"]
                             or receipt["limits"]["cost_overrun"]
-                            or any(row["model"] and row["status"] == "not attempted"
+                            or any(row["status"] == "not attempted"
                                    for row in receipt["attempts"])):
             print("panel: skipped, failed or over-budget review recorded; inspect receipt", file=sys.stderr)
             return 1
