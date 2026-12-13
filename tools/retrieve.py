@@ -130,7 +130,9 @@ def context(g, ident):
                              topic.intersection(words(claim["fields"].get("title", "") + " " +
                                                       g.sections[other].get("statement", ""))))):
                         add(other, related=True)
-            keys = ["where-it-stands"] if answers else ["the-question", "where-it-stands", "what-would-close-it"]
+            # Keep current limitations after the proposed work. A proposed check
+            # must not look like the last word on what has actually been verified.
+            keys = ["where-it-stands"] if answers else ["the-question", "what-would-close-it", "where-it-stands"]
             for name in ("blocks", "blocked_by"):
                 if R.aslist(rec, name):
                     selected.add(ident + "@" + name, g.get(ident + "@" + name))

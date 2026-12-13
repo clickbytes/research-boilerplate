@@ -30,6 +30,8 @@ These example addresses refer to the template. Use the IDs returned by your chec
 
 Record sections use level-two headings outside fenced examples. Heading slugs remain valid, including the long prediction heading. For a passage whose name may change, write `## Custom heading {#stable-key}`. Both the heading slug and the explicit key resolve. Duplicate aliases, dangling relations and unsafe proof paths are errors. Generated views, the manuscript, evaluation prompts and answer keys are outside the search index. Findings use the underlying claims.
 
+For verbatim delivery, use `python research.py get ADDRESS --body` with a single section. Keep its address beside the quotation. Let the client display this output directly to preserve Markdown and math. This form omits headers and accounting labels. It accepts a size bound and rejects JSON and receipt flags.
+
 ## Budgets and repeated reads
 
 Use `--max-bytes 1400` for a dependency-free UTF-8 limit. For an exact token limit, explicitly prepare the optional tokenizer on a connected machine first. Use the same interpreter and cache for subsequent reads.

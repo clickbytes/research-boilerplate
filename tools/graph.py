@@ -218,18 +218,21 @@ class Graph:
             raise ValueError(self._invalid[ident + "@proof"])
         return self._locators.get(ident, "")
 
-    def get(self, address):
+    def get(self, address, *, body=False):
         """Resolve only addresses in this snapshot. No fallback to a broader read."""
         match = re.fullmatch(r"([^#@\s]+)(?:([#@])([^#@\s]+))?", address)
         if not match:
             raise ValueError("invalid address " + address)
         ident, op, key = match.groups()
+        if body and op != "#":
+            raise ValueError("--body requires an exact section address")
         if op == "#" and is_proof_path(ident):
             if ident in self._invalid:
                 raise ValueError(self._invalid[ident])
             if ident not in self.proofs or key not in self._aliases[ident]:
                 raise ValueError("unknown proof section " + address)
-            return address + "\n" + (self.proofs[ident][self._aliases[ident][key]] or "(empty)")
+            passage = self.proofs[ident][self._aliases[ident][key]]
+            return passage if body else address + "\n" + (passage or "(empty)")
         rec = self._require(ident)
         fields = rec["fields"]
         if not op:
@@ -245,6 +248,8 @@ class Graph:
             raise ValueError("unknown section " + address)
         status = fields.get("status", fields.get("reading_level", ""))
         passage = self.sections[ident][self._aliases[ident][key]]
+        if body:
+            return passage
         return "%s | %s | %s\n%s" % (address, status, ", ".join(R.aslist(rec, "sources")), passage or "(empty)")
 
     def impact(self, ident, depth=2, *, deleted=False):

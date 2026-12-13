@@ -54,6 +54,7 @@ def parser(command):
     p = argparse.ArgumentParser(prog="researchgraph " + command, allow_abbrev=False)
     if command == "get":
         p.add_argument("addresses", nargs="+", help="ID, ID#section, ID@field or proof file#section")
+        p.add_argument("--body", action="store_true", help="one section with no header, ready to quote")
     elif command == "find":
         p.add_argument("query")
         p.add_argument("--limit", type=positive, default=5)
@@ -96,8 +97,11 @@ def select(g, command, a):
         lines = delta.changes(g, a.since)
         out.required = {line: line for line in lines}
     elif command == "get" or (command == "context" and ("#" in a.ident or "@" in a.ident)):
+        body = command == "get" and a.body
+        if body and (len(a.addresses) != 1 or a.receipt or a.since_receipt or a.json):
+            raise ValueError("--body takes one section, without JSON or receipts")
         for address in (a.addresses if command == "get" else [a.ident]):
-            out.add(address, g.get(address))
+            out.add(address, g.get(address, body=body))
     elif g.errors:
         raise ValueError("invalid graph, run validate: " + g.errors[0])
     elif command == "find":
@@ -153,11 +157,13 @@ def render(g, command, args, selection):
             footer = []
             if not exact and command in ("context", "start"):
                 footer.append("complete")
-            if omitted:
+            if set(omitted) == {"extra"}:
+                footer.append(f"{omitted['extra']} optional sections available")
+            elif omitted:
                 footer.append("omitted " + ", ".join(f"{n} {reason}" for reason, n in omitted.items()))
             if more:
                 footer.append("more " + more)
-            if args.budget:
+            if args.budget and not getattr(args, "body", False):
                 footer.append(unit)
             if footer:
                 lines.append(" | ".join(footer))
