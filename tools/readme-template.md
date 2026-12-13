@@ -37,9 +37,21 @@ The repository name becomes the title and the owner becomes the credited author.
 **Contributing to an existing project?** Run `python init.py` without `--fork`. The records below demonstrate the workflow.
 
 <!-- fork:end -->
-This is a research compendium. What the project knows is held in records, one file each: claims with their evidence and status, open questions with what would close them, decisions, sources with how far each was read, and outstanding work. Evidence is append-only; a claim changes status and is never reworded to earn one; a wrong claim stays, marked as refuted. Every statement below the title is either a fixed description of this form or computed from those records.
+ResearchGraph helps you answer three questions about a result. What supports it? What would overturn it? Which conclusions need another look if an input changes?
 
-Use `python research.py start` for current priorities. The [ResearchGraph CLI guide](docs/CLI.md) covers precise reads, local search and optional MCP.
+Each claim, question, decision, source, task and iteration lives in a Markdown file with a stable ID. Git keeps the history. The same records supply the [paper](build/paper.md), [brief](build/BRIEF.md) and status below. You can read them offline with Git and Python `3.10+`. The core tools use the standard library.
+
+## Work through a question
+
+| Goal | Start here | What to check |
+| --- | --- | --- |
+| Resume | `python research.py start` | Check the branch, reversals, active work and blockers. Use `work` for the whole queue. |
+| Locate a passage | `python research.py find "words"` | Use `outline ID` to discover headings and `get ID#section` for the exact text. |
+| Assess an answer | `python research.py trace ID` | Follow the links with `context ID`. Use `review ID --details` for proofs, objections and source limits. |
+| Revisit a change | `python research.py changes` | Run `review ID --reverse` on a changed record. Check each dependency before changing its status. |
+| Record a result | `python research.py new claim "TITLE"` | Separate assumptions from results. Append evidence and retain refuted statements. Rebuild with `python build.py`. |
+
+Use IDs from your checkout. The [working guide](docs/WORKFLOW.md) follows a question from prediction to handoff. See [CLI and MCP](docs/CLI.md) for precise reads, [record rules](docs/RECORDS.md) for evidence and [iteration and release instructions](docs/ITERATIONS.md) for publication.
 
 ## What the project proposes
 
@@ -94,11 +106,11 @@ python build.py --check     # before a commit
 python build.py --test      # before a version
 ```
 
-Nothing needs installing: the framework runs on the Python standard library. Anyone, human or agent, who changes anything here reads [`AGENTS.md`](AGENTS.md) first. The reasons for the rules are in [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md).
+Before editing, read [`AGENTS.md`](AGENTS.md) first. The reasons for the rules are in [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md).
 
 ## Citing
 
-[`CITATION.cff`](CITATION.cff). Cite the tag you read, not the branch.
+[`CITATION.cff`](CITATION.cff). Cite the release tag or, for a draft, the commit you read.
 
 ## Licence
 

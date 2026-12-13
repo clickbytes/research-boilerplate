@@ -2,7 +2,21 @@
 
 ## Set up the clone
 
-Use Git and Python 3.10 or later. Make a full clone of your GitHub fork, including the branch containing the template. Follow the branch selection instructions in the template README. A completed example project already has a name and cannot be initialised a second time.
+Use Git and Python 3.10 or later. Make a full clone of your GitHub fork, including the branch containing the template. Use the [template branch](https://github.com/clickbytes/research-boilerplate/tree/research/fork-bootstrap). For a fork with all branches, replace OWNER and REPOSITORY below.
+
+```sh
+git clone --branch research/fork-bootstrap https://github.com/OWNER/REPOSITORY.git
+cd REPOSITORY
+```
+
+If GitHub copied only main, clone your fork normally and run these commands inside it. Fetching the template this way keeps your fork as `origin`.
+
+```sh
+git fetch https://github.com/clickbytes/research-boilerplate.git research/fork-bootstrap
+git switch -c research/fork-bootstrap FETCH_HEAD
+```
+
+Check `git remote get-url origin` and `git status --short --branch` before setup. A completed example project already has a name and cannot be initialised a second time.
 
 Run this once at the root of the clean template checkout.
 
@@ -33,6 +47,8 @@ python build.py --check
 Expect a local `version/0.Y` branch with setup changes ready for review. In the default setup the author still needs to choose a formulation. A queue with no unaided work is expected. Use [the CLI guide](CLI.md) to read individual records and follow their evidence.
 
 If setup refuses the checkout, inspect `git remote get-url origin` and `git status --short --branch`. The remote must identify your fork unless you supply `--repo`. Save any existing edits before trying again. For an already named project, use `python init.py` without `--fork` to install the local check and rebuild.
+
+See the [working guide](WORKFLOW.md) for a complete example across record types.
 
 ## Start the first iteration
 
