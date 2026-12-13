@@ -1,4 +1,5 @@
 """Inspect real exports, local link targets and offline archives after the CI build."""
+from base64 import b64decode
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -76,12 +77,22 @@ def check_math():
     text = "# Example\n\nReader\n\n## Distance\n\nA constant speed gives $d = vt$.\n"
     config = settings.load()
     config["export"]["math"] = True
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=Path(R.ROOT) / "dist") as tmp:
         folder = Path(tmp)
+        image = folder / "sample.png"
+        image.write_bytes(b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+        text += f"\n![Sample](../dist/{folder.name}/sample.png)\n\n| x | y |\n|---|---|\n| 1 | 2 |\n"
         editions.compile_to(folder, ["html", "docx"], config, text=text)
-        if "<math" not in (folder / "paper.html").read_text(encoding="utf-8"):
+        html = (folder / "paper.html").read_text(encoding="utf-8")
+        if "data:image/png;base64," not in html or "<table" not in html:
+            raise ValueError("missing embedded figure or table")
+        if "<math" not in html:
             raise ValueError("missing MathML")
         with ZipFile(folder / "paper.docx") as word:
+            if b"<w:tbl>" not in word.read("word/document.xml") or not any(
+                    name.startswith("word/media/") for name in word.namelist()):
+                raise ValueError("missing Word figure or table")
             if b"oMath" not in word.read("word/document.xml"):
                 raise ValueError("missing editable equation")
 
@@ -102,7 +113,7 @@ def main():
             else:
                 ET.parse(Path(temp) / "graph.graphml")
                 json.loads((Path(temp) / "ro-crate-metadata.json").read_text(encoding="utf-8"))
-    print("Verified formats, equations, portal links, record coverage and both archived manifests")
+    print("Verified formats, equations, figures, tables, portal links, record coverage and both archived manifests")
 
 
 if __name__ == "__main__":
