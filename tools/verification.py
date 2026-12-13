@@ -239,12 +239,17 @@ def _prediction_history(root, rec, enabled):
         result_prediction = None
         result_commit = None
         later_change = None
+        # Fork setup can remove the sample before the first real iteration reuses its path.
+        inherited_sample = rec.get("fields", {}).get("example") != "yes"
         for commit in commits:
             old = subprocess.run(["git", "show", "%s:%s" % (commit, rec["path"])], cwd=root,
                                  capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15)
             if old.returncode:
                 continue
-            _, body = records.parse(old.stdout)
+            fields, body = records.parse(old.stdout)
+            if inherited_sample and fields.get("example") == "yes":
+                continue
+            inherited_sample = False
             prediction = records.section(body, "Prediction, written before the result")
             if result_commit is None and records.section(body, "Result"):
                 result_prediction, result_commit = prediction, commit

@@ -132,6 +132,19 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(findings[0]["code"], "prediction_edited_after_result")
         self.assertEqual(findings[0]["edit_commit"], "three")
 
+    def test_first_real_iteration_can_reuse_the_removed_sample_path(self):
+        def body(value):
+            return "## Prediction, written before the result\n\n" + value + "\n\n## Result\n\nobserved\n"
+
+        current = {"id": "I-0001", "path": "iterations/I-0001.md", "body": body("real")}
+        history = ["sample\nreal\n", "---\nexample: yes\n---\n\n" + body("sample"),
+                   "---\nkind: iteration\n---\n\n" + body("real")]
+        for value, expected in (("real", False), ("changed", True)):
+            current["body"] = body(value)
+            with mock.patch.object(verification.subprocess, "run", side_effect=[
+                    subprocess.CompletedProcess([], 0, text, "") for text in history]):
+                self.assertEqual(bool(verification._prediction_history(self.root, current, True)), expected)
+
     def test_prediction_worktree_edit_after_single_result_commit_is_detected(self):
         historical = "---\nkind: iteration\n---\n\n## Prediction, written before the result\n\noriginal\n\n## Result\n\nresult\n"
         current = {"id": "I-0001", "path": "iterations/I-0001.md",
