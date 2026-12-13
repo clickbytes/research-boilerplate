@@ -244,10 +244,13 @@ class Receipt:
 
 def checkout():
     """Bind detached checkouts to an object even when no branch name is available."""
-    branch = R.branch()
-    if not branch and (Path(R.ROOT) / ".git").exists():
-        return "detached:" + _git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
-    return branch
+    if not (Path(R.ROOT) / ".git").exists():
+        return R.branch()
+    # CI names the triggering ref even when the working tree is detached.
+    branch = _git("branch", "--show-current").decode("utf-8", errors="replace").strip()
+    if branch:
+        return branch
+    return "detached:" + _git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
 
 
 def preview(graph, scope, passages, previous=None, *, context=False, summary="", branch=None):
