@@ -182,8 +182,8 @@ def _support(graph, passages, previous):
         if ident in fingerprints:
             continue
         fingerprints[ident] = _digest(graph.texts[ident])
-        for field in ("assumes", "sources", "answered_by"):
-            for target in graph.edges[ident].get(field, ()):
+        for _, targets in graph.support(ident):
+            for target in targets:
                 dependents[target].add(ident)
                 pending.add(target)
         if graph.records[ident]["kind"] == "claim":

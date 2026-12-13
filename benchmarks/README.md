@@ -83,6 +83,19 @@ Median rendering time over three local Windows runs at 2,000 hits fell from abou
 
 These are three samples per size on Windows, excluding interpreter startup. File reads include cited proofs on the full route. Every response is 207 bytes, so this improvement saves local work with the same returned text. JSON, receipts, direct proof addresses and graph queries still need a full snapshot.
 
+## Navigating support
+
+[T-0011](../tasks/T-0011.md) asks for a map of linked records and verification locations without the argument. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/trace.py` against the frozen `34837ec` example. All three routes must expose the same links, statuses and locations.
+
+| Navigation task | Context and missing fields | Batched get with IDs known | Trace |
+| --- | ---: | ---: | ---: |
+| Q-0003 results, shared assumption, proof sections, tests and iteration | 309 | 208 | 99 |
+| C-0008 source, reading level, comparison mark and separate reconstructions | 206 | 62 | 34 |
+
+These are returned tokens in `o200k_base`. The batched read gets the related IDs and field names in advance. The other routes start from one ID. The trace neither quotes the claims nor supplies enough evidence to decide them. For substantive questions use `context`. The MCP server now offers both `outline` and `trace`, so the schema costs from the earlier model trial below cover a smaller tool list.
+
+The extra routing guidance in AGENTS.md costs 19 tokens. A repeat of the [startup comparison](#session-startup) with that guidance measured 859 tokens on the Newton snapshot, 820 on the template and 862 with open engineering work.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.

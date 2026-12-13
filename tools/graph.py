@@ -19,6 +19,7 @@ RELATIONS = {
 }
 MIRRORS = {"blocks": "blocked_by", "blocked_by": "blocks",
            "supersedes": "superseded_by", "superseded_by": "supersedes"}
+SUPPORT_FIELDS = ("answered_by", "assumes", "sources")
 
 
 SELECTOR = re.compile(r"(?:\.md)?([#@])([\w#@-]*)")
@@ -222,7 +223,7 @@ class Documents:
             return "%s | %s" % (address, value)
         if key not in self._aliases[ident]:
             raise ValueError("unknown section " + address)
-        status = fields.get("status", fields.get("reading_level", ""))
+        status = R.record_status(rec)
         passage = self.sections[ident][self._aliases[ident][key]]
         if body:
             return passage
@@ -340,6 +341,13 @@ class Graph(Documents):
                 issues.append("unknown proof section " + link[0])
         return list(dict.fromkeys(issues))
 
+    def support(self, ident):
+        """Edges that justify following a record as evidence in trace and context receipts."""
+        for field in SUPPORT_FIELDS:
+            targets = self.edges[ident].get(field)
+            if targets:
+                yield field, targets
+
     def impact(self, ident, depth=2, *, deleted=False):
         """Breadth first. Mentions and historical links terminate a path."""
         if not (deleted and R.ID_RE.fullmatch(ident)):
@@ -371,7 +379,6 @@ class Graph(Documents):
                 if source in seen:
                     continue
                 seen.add(source)
-                fields = self.records[source]["fields"]
-                status = fields.get("status", fields.get("reading_level", ""))
+                status = R.record_status(self.records[source])
                 lines.append("%s | %s | %s" % (label, path, status))
         return lines

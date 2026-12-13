@@ -24,6 +24,8 @@ TOOLS = {
         tool("outline", "List section keys of records or cited proofs.", "addresses",
              addresses=ADDRESSES, fields={"type": "boolean"}),
         tool("context", "Read a record with its assumptions, evidence and limits.", "id", id=STRING),
+        tool("trace", "Map supporting records and verification locations without prose.", "id", id=STRING,
+             depth={"type": "integer", "minimum": 1}),
         tool("impact", "Review reverse dependencies and mentions.", "id", id=STRING,
              depth={"type": "integer", "minimum": 1})
     ]

@@ -15,7 +15,7 @@ import retrieve
 import session_state
 
 SCHEMA = "researchgraph/1"
-READS = ("get", "outline", "context", "find", "start", "work", "impact", "timeline", "changes",
+READS = ("get", "outline", "context", "find", "start", "work", "trace", "impact", "timeline", "changes",
          "status", "sync", "validate")
 
 
@@ -79,9 +79,9 @@ def parser(command):
         p.add_argument("--state", choices=("actionable", "blocked", "active"))
         p.add_argument("--limit", type=positive, help="maximum number of work items")
         p.add_argument("--offset", type=nonnegative, default=0, help="skip already seen work items")
-    elif command in ("context", "impact"):
+    elif command in ("context", "trace", "impact"):
         p.add_argument("ident")
-        if command == "impact":
+        if command in ("trace", "impact"):
             p.add_argument("--depth", type=positive, default=2)
         else:
             p.add_argument("--details", action="store_true", help="include additional readings and falsifiers")
@@ -131,6 +131,8 @@ def select(g, command, a):
         return session_state.work(g, a.state, a.limit, a.offset)
     elif command == "context":
         return retrieve.context(g, a.ident)
+    elif command == "trace":
+        return retrieve.trace(g, a.ident, a.depth)
     elif command == "impact":
         lines = g.impact(a.ident, a.depth)
         out.required = {line.split(" | ")[1].split()[0]: line for line in lines}
