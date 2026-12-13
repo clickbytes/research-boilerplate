@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Questions about the records, and the two ways to change them. Standard library only.
 
+    python research.py discover [COMMAND]        list operations or open one command guide
+    python research.py --json COMMAND [ARGS]     single-response agent protocol
+    python research.py next                      select the next task or author decision
+    python research.py doctor                    check this checkout and optional converters
     python research.py stat                      the state in counts
     python research.py show C-0001               one record, whole
     python research.py context C-0001            one record and what it rests on, short enough to paste
@@ -242,6 +246,10 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0
+    import assistant_cli
+    if (argv[0] in assistant_cli.RUNNERS or argv[0] in ("discover", "init", "--json")
+            or ("--json" in argv and (argv[0] not in assistant_cli.NATIVE or "--recursive" in argv))):
+        return assistant_cli.main(argv)
     if argv == ["mcp"]:
         import protocol
         return protocol.serve()

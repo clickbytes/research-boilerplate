@@ -1,5 +1,7 @@
 # Read a project with ResearchGraph
 
+For agent-driven work, start with [discovery, handoffs and structured commands](AGENTS-CLI.md).
+
 Run `python research.py start` to read an existing project. To create a project, follow the [one-time fork setup](FORK.md) in a clean template clone. Run commands from the checkout root with Python 3.10 or later. No account, installation, network access or index service is needed to read the project.
 
 ```sh

@@ -13,6 +13,7 @@ tokens = ["tiktoken==0.12.0"]
 
 [project.scripts]
 researchgraph = "researchgraph_launcher:main"
+research = "researchgraph_launcher:main"
 
 [tool.setuptools]
 py-modules = ["researchgraph_launcher"]
