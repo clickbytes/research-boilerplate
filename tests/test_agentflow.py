@@ -45,6 +45,26 @@ class HostWorkflow(unittest.TestCase):
         self.assertEqual(A.run(["finish", "T-0001"])["status"], "complete")
         self.assertIn(b"status: open", self.task.read_bytes())
 
+    def test_verified_work_becomes_stale_when_data_changes(self):
+        for folder in ("analysis/results", "fixtures", "data"):
+            (self.root / folder).mkdir(parents=True)
+        spec = {"commands": [{"inputs": ["fixtures/source.bin"], "outputs": ["fixtures/plot.png"]}]}
+        (self.root / "reproduction.json").write_text(json.dumps(spec), encoding="utf-8")
+        A.run(["record", "T-0001", "--status", "review", "--decision", "Checked fixture"])
+        for rel in ("analysis/results/table.csv", "data/input.json", "fixtures/source.bin", "fixtures/plot.png"):
+            with self.subTest(path=rel):
+                file = self.root / rel
+                file.write_bytes(b"first")
+                A.run(["verify", "T-0001"])
+                file.write_bytes(b"other")
+                self.assertTrue(A.run(["handoff", "T-0001"])["stale"])
+                with self.assertRaisesRegex(ValueError, "verify"):
+                    A.run(["finish", "T-0001"])
+        spec["commands"][0]["inputs"] = ["../outside"]
+        (self.root / "reproduction.json").write_text(json.dumps(spec), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "unsafe"):
+            A.run(["handoff", "T-0001"])
+
     def test_blocked_task_cannot_be_executed(self):
         self.task.write_bytes(self.task.read_bytes().replace(b"sort: work", b"sort: decide"))
         self.assertTrue(A.run(["next"])["requires_human"])

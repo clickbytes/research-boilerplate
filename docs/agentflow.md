@@ -16,7 +16,7 @@ python research.py finish T-0002
 
 Next gives priority to the active iteration and then to actionable work. Blocked work includes its reasons. Packet bounds context in UTF-8 bytes and supplies a continuation for truncated records. Execute starts a local session only for an actionable task. Use `record` to append decisions and failed directions. Valid states are `in_progress`, `blocked` and `review`. Verify runs the project check. Obtain independent review before finish. Changed records require a fresh verification. Finish closes only the local session. Complete the canonical record using the [record rules](RECORDS.md).
 
-Checkpoints in `.researchgraph/agentflow.json` survive restarts in this checkout. Handoff flags changes to fingerprinted project inputs. It does not hash every external dataset or capture private conversation history. A new clone needs the committed records. Before switching machines or threads, put decisions, limits and open work into canonical records. Keep private operational notes out of publications.
+Checkpoints in `.researchgraph/agentflow.json` survive restarts in this checkout. Handoff checks project records, manuscript, analysis, data, tests, configuration and local inputs and outputs listed in reproduction.json. A changed CSV, image or binary file invalidates verification. Review affected results and repeat reproduction before verifying again. Verification checks the build and cannot establish scientific reproducibility. It does not hash every external dataset or capture private conversation history. A new clone needs the committed records. Before switching machines or threads, put decisions, limits and open work into canonical records. Keep private operational notes out of publications.
 
 ## Advance a real iteration
 
