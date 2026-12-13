@@ -20,6 +20,12 @@
     python research.py new claim "TITLE"         a new record from its template, with the next identifier
     python research.py set T-0001 status done    change one field; undone if the validator refuses it
     python research.py check C-0001              run the tests a claim names as its evidence
+    python research.py export [all|FORMAT]       compile the validated paper to dist/exports
+    python research.py bibliography COMMAND      import, compare and export bibliographic metadata
+    python research.py graph [--format FORMAT]   export dependencies and shared premises
+    python research.py contradictions | gaps     find candidates for manual review
+    python research.py diff REV REV              compare records and dependencies
+    python research.py impact ID --recursive     follow all recorded reverse paths
 
 Queries support --json, --receipt, --since-receipt, --max-bytes or optional --budget.
 Use context ID --legacy for the earlier summary. See docs/CLI.md.
@@ -231,6 +237,20 @@ def main(argv):
     if argv == ["mcp"]:
         import protocol
         return protocol.serve()
+    try:
+        if argv[0] == "export":
+            import editions
+            return editions.main(argv[1:])
+        if argv[0] == "bibliography":
+            import bibliography
+            return bibliography.main(argv[1:])
+        if argv[0] in ("graph", "contradictions", "gaps", "diff") or (
+                argv[0] == "impact" and "--recursive" in argv):
+            import explore
+            return explore.main(argv)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     if argv[0] == "context" and len(argv) == 3 and argv[2] == "--legacy":
         return cmd_context(argv[1:2])
     if argv[0] in query.READS:
