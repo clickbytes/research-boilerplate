@@ -9,9 +9,9 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | | |
 | --- | --- |
 | Claims | 0: none |
-| Questions | 2 open or proposed, of 2 |
-| Decisions | 2 in force, 0 superseded |
-| Iterations | 1: 1 running |
+| Questions | 3 open or proposed, of 3 |
+| Decisions | 3 in force, 0 superseded |
+| Iterations | 2: 1 running, 1 abandoned |
 | Sources | 0: none |
 | Open tasks | 2, of which 1 wait for a decision or for someone outside |
 | Changes, by the way each cut | 0 against, 0 for, 0 neutral |
@@ -29,11 +29,12 @@ Nothing yet.
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
 | [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
-| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | open | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
+| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
+| [Q-0003](../questions/Q-0003.md) | Can a pair of square grids alone guarantee an undistorted copy? | open | data | Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all moder… |
 
 ## Iterations under way
 
-- [I-0001](../iterations/I-0001.md) · running · Separate the circular scaling law from the proof for an ellipse · on Q-0002
+- [I-0002](../iterations/I-0002.md) · running · Test the copying instruction on folio 4v of the school notebook · on Q-0003
 
 ## What waits for a decision or for someone outside
 

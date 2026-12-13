@@ -20,6 +20,7 @@ clickbytes
 | --- | --- | --- |
 | [D-0001](../decisions/D-0001.md) | The project is kept as a research compendium of records, with one validator and generated views | 2026-12-13 |
 | [D-0002](../decisions/D-0002.md) | Separate the date of an event from the date of the surviving account | 2026-12-13 |
+| [D-0003](../decisions/D-0003.md) | Follow the documents in time and defer the orbit comparison | 2026-12-13 |
 
 ## 2. Claims and their evidence
 
@@ -36,4 +37,5 @@ The questions this work has not settled, each with what would close it and what 
 | Id | Question | Status | Needs | What would close it |
 | --- | --- | --- | --- | --- |
 | [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
-| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | open | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
+| [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
+| [Q-0003](../questions/Q-0003.md) | Can a pair of square grids alone guarantee an undistorted copy? | open | data | Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all moder… |

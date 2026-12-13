@@ -16,7 +16,7 @@ The full formulation, with what is assumed and what would refute it, is in [`HYP
 ## What is happening now
 
 - No iteration has been closed yet.
-- Under way: [I-0001](iterations/I-0001.md) Separate the circular scaling law from the proof for an ellipse · running · on the branch `version/0.2`
+- Under way: [I-0002](iterations/I-0002.md) Test the copying instruction on folio 4v of the school notebook · running · on the branch `version/0.2`
 - Recommended next: [Q-0001](questions/Q-0001.md) What is the hypothesis, stated so that an observation could refute it?
   - Needs: author
   - To be worked on the branch `version/0.3`
@@ -33,7 +33,7 @@ No claim is recorded yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>T-0002 Reconstruct Newton's reasoning from dated documents and test the timeline against them |
+| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>Q-0003 Can a pair of square grids alone guarantee an undistorted copy?<br>T-0002 Reconstruct Newton's reasoning from dated documents and test the timeline against them |
 | author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
 ## Recent versions

@@ -12,9 +12,15 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Q-0002 · Does the circular inverse-square argument also prove the force law along an ellipse?
 
-**Status:** open · **Needs:** data · [record](questions/Q-0002.md)
+**Status:** proposed · **Needs:** data · [record](questions/Q-0002.md)
 
 **What would close it.** Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference.
+
+## Q-0003 · Can a pair of square grids alone guarantee an undistorted copy?
+
+**Status:** open · **Needs:** data · [record](questions/Q-0003.md)
+
+**What would close it.** Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all modern additions.
 
 ## Settled
 
