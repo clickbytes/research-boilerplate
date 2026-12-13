@@ -91,6 +91,16 @@ class Reads(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             query.execute("get", ["C-0103", "--max-bytes", "8"])
 
+    def test_body_passes_through_one_quotation_without_rewriting(self):
+        self.garden()
+        args = ["C-0101#statement", "--body"]
+        self.assertEqual(query.execute("get", args), "Equal water ☔.\n")
+        for other in (["--json"], ["--receipt"], ["C-0102#statement"], ["--max-bytes", "2"]):
+            with self.assertRaises(ValueError):
+                query.execute("get", other + args)
+        with self.assertRaisesRegex(ValueError, "section"):
+            query.execute("get", ["C-0101", "--body"])
+
     def test_search_priority_and_limits(self):
         self.garden()
         result = json.loads(query.execute("find", ["shade", "--limit", "2", "--json"]))
