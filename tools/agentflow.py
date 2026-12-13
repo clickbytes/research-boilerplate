@@ -46,15 +46,56 @@ def _save(data):
 
 
 def _revision():
+    """Bind the checkpoint to project data and declared reproduction files, including binary assets."""
     digest = hashlib.sha256()
-    root = Path(R.ROOT)
-    for folder in ("tasks", "questions", "iterations", "decisions", "claims", "sources", "manuscript", "proofs", "analysis", "tests", "build.py", "references.bib", "HYPOTHESIS.md", "research.toml", "CHANGELOG.md"):
-        path = root / folder
-        paths = sorted(f for f in path.rglob("*") if f.is_file() and not f.is_symlink() and f.suffix in (".md", ".py", ".txt")) if path.is_dir() else ([path] if path.is_file() else [])
-        for item in paths:
-            digest.update(item.relative_to(root).as_posix().encode())
-            digest.update(item.read_bytes())
+    root = Path(R.ROOT).resolve()
+    files = set()
+    for name in ("tasks", "questions", "iterations", "decisions", "claims", "sources", "manuscript",
+                 "proofs", "analysis", "tests", "data", "build.py", "references.bib", "HYPOTHESIS.md",
+                 "research.toml", "CHANGELOG.md", "reproduction.json", "pyproject.toml", "uv.lock"):
+        path = root / name
+        if path.is_symlink():
+            raise ValueError(f"unsafe project input: {name}")
+        if path.is_dir():
+            for folder, dirs, names in os.walk(path, onerror=_raise_walk_error):
+                dirs[:] = [d for d in dirs if d not in ("__pycache__", ".pytest_cache", ".ruff_cache", ".git", ".venv")]
+                if any((Path(folder) / d).is_symlink() for d in dirs):
+                    raise ValueError(f"unsafe input directory in {name}")
+                files.update(Path(folder) / f for f in names if not f.endswith((".pyc", ".pyo")))
+        elif path.is_file():
+            files.add(path)
+
+    spec = root / "reproduction.json"
+    if spec in files:
+        manifest = json.loads(spec.read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict) or not isinstance(manifest.get("commands"), list):
+            raise ValueError("invalid reproduction manifest")
+        for command in manifest["commands"]:
+            for key in ("inputs", "outputs"):
+                paths = command.get(key, []) if isinstance(command, dict) else None
+                if not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths):
+                    raise ValueError("invalid reproduction " + key)
+                files.update(root / p for p in paths)
+
+    for item in sorted(files):
+        if not item.is_relative_to(root) or item.resolve() != item:
+            raise ValueError(f"unsafe reproduction path: {item}")
+        digest.update(item.relative_to(root).as_posix().encode() + bytes(1))
+        if not item.exists():
+            digest.update(b"missing")
+            continue
+        if not item.is_file():
+            raise ValueError(f"expected a data file: {item}")
+        content = hashlib.sha256()
+        with item.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                content.update(chunk)
+        digest.update(b"file" + content.digest())
     return digest.hexdigest()
+
+
+def _raise_walk_error(error):
+    raise error
 
 
 def _item(ident):

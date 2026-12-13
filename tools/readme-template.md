@@ -25,7 +25,7 @@ Start with the [paper](build/paper.md) or [brief](build/BRIEF.md). Every researc
 <details>
 <summary>Commands and guides for agents and maintainers</summary>
 
-See [agent commands](docs/AGENTS-CLI.md) for handoffs, budgets and safe delegation.
+See the [framework backlog](docs/ROADMAP.md) for maintenance plans. See [agent commands](docs/AGENTS-CLI.md) for handoffs, budgets and safe delegation.
 
 ## Build the paper and preview the site
 
