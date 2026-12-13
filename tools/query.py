@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 
 import delta
-from graph import Graph
+from graph import Graph, is_proof_path, read_records
+import records as R
 import retrieve
 import session_state
 
@@ -115,8 +117,6 @@ def select(g, command, a):
         out.required = {line: line for line in lines}
     elif command == "get" or (command == "context" and ("#" in a.ident or "@" in a.ident)):
         body = command == "get" and a.body
-        if body and (len(a.addresses) != 1 or a.receipt or a.since_receipt or a.json):
-            raise ValueError("--body takes one section, without JSON or receipts")
         for address in (a.addresses if command == "get" else [a.ident]):
             out.add(address, g.get(address, body=body))
     elif command == "outline":
@@ -274,9 +274,41 @@ def render(g, command, args, selection):
         receipt.save()
     return result
 
+def _direct_ids(command, args):
+    """Validate all exact requests before opening any files, even for JSON."""
+    if command in ("get", "outline"):
+        addresses = args.addresses
+    elif command == "context" and ("#" in args.ident or "@" in args.ident):
+        addresses = [args.ident]
+    else:
+        return []
+    if command == "get" and args.body:
+        if len(addresses) != 1 or args.receipt or args.since_receipt is not None or args.json:
+            raise ValueError("--body takes one section, without JSON or receipts")
+        if "#" not in addresses[0]:
+            raise ValueError("--body requires an exact section address")
+    ids = []
+    for address in addresses:
+        match = re.fullmatch(r"([^#@\s]+)(?:([#@])([\w-]+))?", address)
+        if not match or (command == "outline" and match[2]):
+            raise ValueError("invalid address " + address)
+        name, selector, _ = match.groups()
+        if R.ID_RE.fullmatch(name):
+            ids.append(name)
+        elif not is_proof_path(name) or (command != "outline" and selector != "#"):
+            raise ValueError("invalid address " + address)
+    return ids if len(ids) == len(addresses) else []
+
+
 def execute(command, argv, graph=None):
     if command not in READS:
         raise ValueError("unknown query")
     args = parser(command).parse_args(argv)
-    g = graph if graph is not None else Graph()
+    ids = _direct_ids(command, args)
+    if graph is not None:
+        g = graph
+    elif ids and not (args.json or args.receipt or args.since_receipt is not None):
+        g = read_records(ids, proofs=command == "outline")
+    else:
+        g = Graph()
     return render(g, command, args, select(g, command, args))
