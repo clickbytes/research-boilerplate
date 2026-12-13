@@ -4,7 +4,7 @@
     python tools/release.py --open 0.Y --question Q-NNNN   on main: the branch version/0.Y, version 0.Y.0, an iteration
     python tools/release.py --close                        on version/0.Y: close the version (changelog, citation, views)
     python tools/release.py --decide                       for the pipeline: prints `release vX.Y.Z`, `nothing` or `refuse`
-    python tools/release.py --notes                        the newest released section of the changelog, as release notes
+    python tools/release.py --notes                        release notes for the current closed version
     python tools/release.py --self-test
 
 The model: `main` is an index and always holds the highest released version. One iteration is one branch,
@@ -89,15 +89,18 @@ def decide(root):
         if not released and all(_template_tag(root, t) for t in tags):
             return "nothing"
         return "refuse"
+    if not _is_released(root):
+        return "refuse"
     changed = _git(root, "diff", "--quiet", "refs/tags/" + tag, "HEAD", "--", *READER).returncode != 0
     return "refuse" if changed else "nothing"
 
 
 def notes():
-    for heading, entries in R.changelog():
-        if heading != "Unreleased":
+    version = R.version()
+    for number, _, entries in R.released():
+        if number == version and entries:
             return "\n".join("- " + e for e in entries)
-    return ""
+    sys.exit("no release notes for version " + version)
 
 
 def set_version_files(new, date=None):
@@ -169,12 +172,21 @@ def open_version(minor, question, base="main"):
 
 
 def close_version(today=None):
+    if R.is_template():
+        sys.exit("initialise a project before closing a version")
+    expected = "version/" + R.minor_of(R.version())
+    here = _git(R.ROOT, "branch", "--show-current")
+    if here.returncode or here.stdout.strip() != expected:
+        sys.exit("close this version on " + expected)
     if R.state() != "in progress":
         sys.exit("version %s is released already; nothing is open to close" % R.version())
     log = R.read_text(R.path("CHANGELOG.md"))
     m = re.search(r"^## Unreleased[ \t]*\n(.*?)(?=^## |\Z)", log, re.S | re.M)
-    if not m or not re.search(r"^- ", m.group(1), re.M):
-        sys.exit("'## Unreleased' in CHANGELOG.md holds no entry: a version says what changed and which way it cut")
+    sections = R.changelog()
+    if not m or not sections or sections[0][0] != "Unreleased" or not sections[0][1]:
+        sys.exit("'## Unreleased' in CHANGELOG.md needs an entry before closing")
+    if any(not re.match(r"^\[(%s)\] \S" % "|".join(R.DIRECTIONS), entry) for entry in sections[0][1]):
+        sys.exit("each Unreleased entry needs a direction and text")
     minor = R.minor_of(R.version())
     done = [r for r in R.load("iteration") if r["fields"] and r["fields"].get("version") == minor
             and r["fields"].get("status") == "closed"]
@@ -182,7 +194,7 @@ def close_version(today=None):
         sys.exit("no iteration of version %s is closed: close the iteration first" % minor)
     today = today or datetime.date.today().isoformat()
     R.write_text(R.path("CHANGELOG.md"),
-                 log.replace("## Unreleased", "## Unreleased\n\n## %s (%s)" % (R.version(), today), 1))
+                 log[:m.start()] + "## Unreleased\n\n## %s (%s)\n" % (R.version(), today) + log[m.start(1):])
     set_version_files(R.version(), today)
     import generate
     generate.write()
@@ -279,6 +291,9 @@ def self_test():
         assert decide(repo) == "release v0.1.0", decide(repo)
         _git(repo, "tag", "v0.1.0")
         assert decide(repo) == "nothing", decide(repo)
+        R.write_text(os.path.join(repo, "CHANGELOG.md"), "## Unreleased\n")
+        assert decide(repo) == "refuse", "a tagged version lost its release section"
+        R.write_text(os.path.join(repo, "CHANGELOG.md"), released("0.1.0"))
         R.write_text(os.path.join(repo, "tools", "x.py"), "print(1)\n")
         _git(repo, "commit", "-q", "-am", "tooling")
         assert decide(repo) == "nothing", "tooling takes no version number"
@@ -303,6 +318,7 @@ def self_test():
             git("tag", "v0.1.0")
             git("remote", "add", "origin", "git@github.com:tester/research-boilerplate.git")
             assert decide(copy) == "nothing", "the template would publish an example"
+            assert rel("--close").returncode != 0, "the template closed its example"
             setup = _run(copy, on(""), "init.py", "--fork")
             assert setup.returncode == 0, setup.stdout + setup.stderr
             assert git("branch", "--show-current").stdout.strip() == "version/0.2"
@@ -326,9 +342,17 @@ def self_test():
         if git("branch", "--show-current").stdout.strip() == "main":
             git("add", "-A")
             git("commit", "-q", "-m", "base")
+            assert rel("--close", **on("version/" + a)).returncode != 0, "closed on main"
             git("switch", "-q", "-c", "version/" + a)
+        assert rel("--notes").returncode != 0, "a draft produced release notes"
+        draft = R.read_text(log)
+        malformed = draft + "- missing direction\n"
+        R.write_text(log, malformed)
+        assert rel("--close").returncode != 0 and R.read_text(log) == malformed, "closed a malformed changelog"
+        R.write_text(log, draft)
         closed = rel("--close", **on("version/" + a))
         assert closed.returncode == 0, closed.stdout + closed.stderr
+        assert rel("--notes").stdout.strip() == "- [neutral] A change made by the self-test."
         r = _run(copy, on("version/" + a), "tools/check.py")
         assert r.returncode == 0, "after closing a version the validator refuses the repository:\n" + r.stdout
         assert rel("--close", **on("version/" + a)).returncode != 0, "a released version was closed again"
@@ -348,6 +372,7 @@ def self_test():
         assert rel("--open", b, "--question", "Q-9999", **on("main")).returncode != 0, "a question that is not there"
         done = rel("--open", b, "--question", question, **on("main"))
         assert done.returncode == 0, done.stdout + done.stderr
+        assert rel("--notes").returncode != 0, "the previous release supplied notes for a draft"
         assert git("branch", "--show-current").stdout.strip() == "version/" + b
         assert _version_of(copy) == b + ".0"
         iteration = [n for n in os.listdir(os.path.join(copy, "iterations")) if n.startswith("I-") and
