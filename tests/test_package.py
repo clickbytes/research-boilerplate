@@ -102,6 +102,14 @@ class Publication(unittest.TestCase):
             with self.assertRaises(ValueError):
                 readers.translation("pl", "export")
 
+            self.assertEqual(readers.translation("pl", "refresh"), "pending")
+            self.assertEqual(draft.read_text(encoding="utf-8"), "# Zmiana\nC-0001")
+            self.assertFalse((draft.parent / "review.json").exists())
+            saved = next((draft.parent / "history").iterdir())
+            self.assertTrue((saved / "review.json").is_file())
+            self.assertNotEqual((saved / "original.md").read_text(encoding="utf-8"), source.return_value)
+            self.assertEqual(readers.translation("pl", "approve", "Reviewer"), "approved")
+
     def test_audiences_retain_all_claim_statuses(self):
         views = readers.audiences()
         for rec in readers.R.load_all().values():

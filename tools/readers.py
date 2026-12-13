@@ -51,7 +51,21 @@ def translation(language, action, reviewer=None):
         raise ValueError("the translated edition must use ordinary files")
     initial, current = (p.read_text(encoding="utf-8") for p in (original, draft))
     hashes = {"source": _hash(initial), "translation": _hash(current)}
-    if _hash(source()) != hashes["source"]:
+    latest = source()
+    if action == "refresh" and _hash(latest) != hashes["source"]:
+        # Save the complete pair and any previous review before changing the baseline.
+        history = folder / "history"
+        if history.is_symlink():
+            raise ValueError("use a local translation history")
+        history.mkdir(exist_ok=True)
+        archive = Path(tempfile.mkdtemp(prefix=hashes["source"][:12] + "-", dir=history))
+        for file in (original, draft, receipt):
+            if file.exists():
+                (archive / file.name).write_bytes(file.read_bytes())
+        receipt.unlink(missing_ok=True)
+        original.write_text(latest, encoding="utf-8")
+        return translation(language, "status")
+    if _hash(latest) != hashes["source"]:
         status = "stale"
     elif _addresses(initial) != _addresses(current):
         status = "record IDs changed"
@@ -156,7 +170,7 @@ def main(argv):
         print("Wrote audience editions to dist/editions")
         return 0
     parser = argparse.ArgumentParser(prog="research.py translation")
-    parser.add_argument("action", choices=("start", "status", "approve", "export"))
+    parser.add_argument("action", choices=("start", "status", "refresh", "approve", "export"))
     parser.add_argument("language")
     parser.add_argument("--reviewer")
     args = parser.parse_args(argv[1:])
