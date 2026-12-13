@@ -22,6 +22,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all modern additions.
 
+## Q-0004 · Which Trinity record dates admission, and which dates matriculation?
+
+**Status:** open · **Needs:** data · [record](questions/Q-0004.md)
+
+**What would close it.** Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A biography referring to the register is a lead only.
+
 ## Settled
 
 None yet.

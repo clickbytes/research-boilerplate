@@ -33,7 +33,7 @@ No claim is recorded yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>Q-0003 Can a pair of square grids alone guarantee an undistorted copy?<br>T-0002 Reconstruct Newton's reasoning from dated documents and test the timeline against them |
+| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>Q-0003 Can a pair of square grids alone guarantee an undistorted copy?<br>Q-0004 Which Trinity record dates admission, and which dates matriculation?<br>T-0002 Reconstruct Newton's reasoning from dated documents and test the timeline against them |
 | author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
 ## Recent versions

@@ -9,10 +9,10 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | | |
 | --- | --- |
 | Claims | 0: none |
-| Questions | 3 open or proposed, of 3 |
+| Questions | 4 open or proposed, of 4 |
 | Decisions | 3 in force, 0 superseded |
 | Iterations | 2: 1 running, 1 abandoned |
-| Sources | 0: none |
+| Sources | 6: 6 extract |
 | Open tasks | 2, of which 1 wait for a decision or for someone outside |
 | Changes, by the way each cut | 0 against, 0 for, 0 neutral |
 
@@ -31,6 +31,7 @@ Nothing yet.
 | [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 | [Q-0002](../questions/Q-0002.md) | Does the circular inverse-square argument also prove the force law along an ellipse? | proposed | data | Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference. |
 | [Q-0003](../questions/Q-0003.md) | Can a pair of square grids alone guarantee an undistorted copy? | open | data | Compare the instruction with a precise point map. Prove the result under the assumptions it actually needs. Exhibit a map obeying the weaker reading that distorts some lengths, or prove that none exists. Label all moder… |
+| [Q-0004](../questions/Q-0004.md) | Which Trinity record dates admission, and which dates matriculation? | open | data | Inspect a dated image or identified edition of the Trinity admissions register and a separate matriculation entry. Check name, year, status and calendar for each. Give a shelfmark and a page for each transcription. A bi… |
 
 ## Iterations under way
 
