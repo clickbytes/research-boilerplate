@@ -58,7 +58,8 @@ def metadata(config):
     name = author[1].strip() if author else ""
     if name.startswith('"'):
         name = json.loads(name)
-    released = R.state() == "released" and not dirty and not R.is_template(R.ROOT)
+    released = R.state() == "released" and not dirty and not R.is_template(R.ROOT) and (
+        R.branch() == "main" or "v" + R.version() in run(["git", "tag", "--points-at", "HEAD"]).decode().splitlines())
     label = "Release" if released else "Draft"
     stamp = f"{label} · {R.version()} · {head[:12]}" + (" · local changes" if dirty else "")
     return dict(title=title, author=name, subtitle=stamp, lang=project["language"],
@@ -73,6 +74,10 @@ def snapshot(info):
         raise ValueError("invalid graph: " + g.errors[0])
     records = {key: {**rec, "status": R.record_status(rec), "sections": g.sections[key]}
                for key, rec in sorted(g.records.items())}
+    for ident, rec in records.items():
+        if rec["kind"] == "claim" and (proof := g.proof(ident)):
+            rec["proof_address"] = proof
+            rec["proof_text"] = g.get(proof, body=True) if "#" in proof else g.proof_texts[proof]
     return {"schema": "researchgraph-publication/1", "project": info, "records": records,
             "edges": g.edges, "mentions": g.mentions, "versions": R.released(),
             "hypothesis": findings.hypothesis(), "findings": findings.collect()}
