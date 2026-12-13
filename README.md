@@ -27,9 +27,7 @@ Nothing has been refuted yet.
 
 ## What stands
 
-11 claims stand: 11 reported.
-
-No claim is derived yet.
+14 claims stand: 1 assumed, 11 reported, 2 derived.
 
 - [C-0001](claims/C-0001.md) · observation, reported · William Stukeley reports that Newton gave Christmas Day 1642 as his birthday when the two spoke in 1726.
 - [C-0002](claims/C-0002.md) · observation, reported · The Newton Project converts 25 December 1642 in the Julian calendar to 4 January 1643 in the Gregorian calendar.
@@ -42,6 +40,9 @@ No claim is derived yet.
 - [C-0009](claims/C-0009.md) · observation, reported · Conduitt's draft gives 5 June 1660 for Newton's admission to Trinity College.
 - [C-0010](claims/C-0010.md) · observation, reported · Cambridge University Library's catalogue dates Newton's admission to Trinity to 5 June 1661 and his matriculation to 8 July of that year.
 - [C-0011](claims/C-0011.md) · observation, reported · David Brewster explicitly challenges Conduitt's year of admission and separates a June admission from a July matriculation in 1661.
+- [C-0012](claims/C-0012.md) · assumption, assumed · For the reconstruction, take two finite rectangular arrays of congruent square cells, with the same row and column counts and corresponding axes.
+- [C-0013](claims/C-0013.md) · theorem, derived · If every mark keeps its fractional horizontal and vertical positions inside its square, every distance is multiplied by the ratio of the two cell sides.
+- [C-0014](claims/C-0014.md) · theorem, derived · Matching cells alone permits a continuous copy in which two equal adjacent horizontal segments acquire lengths in the ratio one to three.
 
 ## What is open, and who has to move it
 

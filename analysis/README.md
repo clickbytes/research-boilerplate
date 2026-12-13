@@ -13,8 +13,13 @@ How a reader reproduces each number. Every calculation the records or the manusc
 
 ## Guide
 
-One table row per calculation, with these columns: the claim, the script, its inputs, the command, and what a run verifies.
+| Claim | Script and inputs | Run | What it checks |
+| --- | --- | --- | --- |
+| C-0013 | `grid.py`, rational points on adjacent cells, positive cell sizes from `tests/test_grid.py` | `python research.py check C-0013` | Squared distances scale by the square of the ratio of side lengths. |
+| C-0014 | `grid.py`, endpoints and midpoint of each test interval | `python research.py check C-0014` | Squaring the local horizontal fraction leaves the endpoints in place and changes the two gaps. |
+| C-0013, C-0014 | Unit circle and marked diameter in `grid.py` | `python analysis/grid.py` then `python -m unittest tests.test_grid` | Regenerate and compare [the diagram](results/grid.svg). |
 
+The [proof](../proofs/grid.md) covers arbitrary points. The finite tests use rational arithmetic and no random seed. The illustration rounds display coordinates to pixels. It is an original diagram of our model.
 
 ## Simulations
 

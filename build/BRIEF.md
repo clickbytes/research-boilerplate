@@ -8,7 +8,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 11: 11 reported |
+| Claims | 14: 1 assumed, 11 reported, 2 derived |
 | Questions | 4 open or proposed, of 4 |
 | Decisions | 3 in force, 0 superseded |
 | Iterations | 2: 1 running, 1 abandoned |
@@ -33,6 +33,9 @@ Nothing yet.
 - [C-0009](../claims/C-0009.md) · observation, reported · Conduitt's draft gives 5 June 1660 for Newton's admission to Trinity College.
 - [C-0010](../claims/C-0010.md) · observation, reported · Cambridge University Library's catalogue dates Newton's admission to Trinity to 5 June 1661 and his matriculation to 8 July of that year.
 - [C-0011](../claims/C-0011.md) · observation, reported · David Brewster explicitly challenges Conduitt's year of admission and separates a June admission from a July matriculation in 1661.
+- [C-0012](../claims/C-0012.md) · assumption, assumed · For the reconstruction, take two finite rectangular arrays of congruent square cells, with the same row and column counts and corresponding axes. Within each grid the cell side is constant and positive. Map each point into its corresponding closed cell, respe…
+- [C-0013](../claims/C-0013.md) · theorem, derived · If every mark keeps its fractional horizontal and vertical positions inside its square, every distance is multiplied by the ratio of the two cell sides.
+- [C-0014](../claims/C-0014.md) · theorem, derived · Matching cells alone permits a continuous copy in which two equal adjacent horizontal segments acquire lengths in the ratio one to three.
 
 ## Open questions
 

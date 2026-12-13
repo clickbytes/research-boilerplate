@@ -17,3 +17,6 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 | [C-0009](../claims/C-0009.md) | Conduitt's draft places Newton's Trinity admission a year early in the working chronology | observation | reported | known | found |
 | [C-0010](../claims/C-0010.md) | The Cambridge catalogue separates Newton's admission and matriculation | observation | reported | known | found |
 | [C-0011](../claims/C-0011.md) | Brewster challenges Conduitt's date for Newton's admission | observation | reported | known | found |
+| [C-0012](../claims/C-0012.md) | Model a copy by corresponding square cells in two regular grids | assumption | assumed | reformulation | not compared |
+| [C-0013](../claims/C-0013.md) | Preserving fractional positions within squares gives a similarity | theorem | derived | known | not compared |
+| [C-0014](../claims/C-0014.md) | A copy can match every grid cell and still distort lengths | theorem | derived | reformulation | not compared |
