@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 
 STUDY = "0a74f8a374b21798ff71e0d1b04377edfd07f2b4"
-ENGINEERING = "6b792f9"  # Resolved and recorded in full before archiving.
+ENGINEERING = "6b792f95142e06a36273fb12644ed88b9323216f"
 TOOLS = "One of scoped file search/reads, the snapshot CLI with file fallback, or the candidate CLI"
 
 

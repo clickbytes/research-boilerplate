@@ -4,7 +4,9 @@
 
 **Scope** · [D-0004](../decisions/D-0004.md) · **First work item** · [T-0003](../tasks/T-0003.md) · **Test corpus** · Git snapshot `0a74f8a374b21798ff71e0d1b04377edfd07f2b4`
 
-The commands prefixed with `researchgraph` below are the proposed interface. The available interface is still `python research.py`. The milestones are engineering work and do not assign a scientific release number.
+**Implementation update, 2026-12-13.** M0 through M6 have been exercised. See the [CLI guide](CLI.md) for the shipped interface and [evaluation report](../benchmarks/README.md) for measurements and limits. The default entry point is `python research.py`. The short `researchgraph` launcher is optional. The reusable template lives on `research/fork-bootstrap`. This branch holds the worked example. The engineering work has no scientific release number.
+
+The original design and acceptance targets follow. The first example is a design sketch. The measured implementation returns 281 tokens for the budgeted question. The live comparison is too limited to guarantee a 30% saving across the workload.
 
 ## First acceptance test
 
@@ -139,4 +141,4 @@ Each milestone ends in a reviewable change, its test and a before/after measurem
 | M5 · Scale | Time the same cases on the real fixture and synthetic copies with remapped IDs, including unrelated records. Add SQLite only if the measurements warrant it. | The number of returned passages stays bounded as irrelevant data grows. Cached and uncached results agree. Publish latency figures locally. |
 | M6 · MCP and distribution | Compare local MCP and CLI sessions. Verify a fresh fork, another subject, Windows and Linux, empty state and compatibility with generated outputs. | Report quality, total tokens and failures by route. Keep CLI as the default if MCP adds cost. Decide on packaging only after the clean-fork test. |
 
-**First implementation change.** Put the grid prompt, expected evidence and one deliberately incomplete response in the evaluation harness. Make that negative test fail for the right reason before implementing a new command. Keep new historical work, additional record families, cross-project search, a separate server and a graphical redesign out of this first checkpoint.
+**Implementation record.** The harness rejects the missing counterexample and five other negative controls. The engine has no persistent search database. The isolated replay, scale checks, local reader comparisons, packaged launcher and clean-fork exercises are documented in the [report](../benchmarks/README.md). Historical research and new record families remain outside the scope of this exercise.

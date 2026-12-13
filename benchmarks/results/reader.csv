@@ -1,0 +1,91 @@
+case,seed,route,prompt,output,cached,tokens,calls,evidence_o200k,errors
+grid,110,files,1263,192,0,1455,4,951,
+grid,110,existing,746,210,0,956,4,430,
+grid,110,candidate,545,216,0,761,1,281,
+grid,110,mcp,823,216,0,1039,1,281,
+impact,110,files,346,79,0,425,2,88,"historical_link_id,does_historical_link_imply_dependency"
+impact,110,candidate,315,77,0,392,1,88,
+impact,110,mcp,593,84,0,677,1,88,
+resume,110,files,1486,100,0,1586,6,1081,
+resume,110,existing,2766,96,0,2862,4,2331,"branch,next_open_question_id,next_action"
+resume,110,candidate,378,81,0,459,1,167,
+engineering,110,files,1383,96,0,1479,6,1012,branch
+engineering,110,existing,2847,110,0,2957,4,2420,"author_task_id,branch,next_actionable_task_id,next_action"
+engineering,110,candidate,334,95,0,429,1,127,
+discovery,110,files,229,60,0,289,1,71,
+discovery,110,candidate,299,66,0,365,1,130,
+discovery,110,mcp,577,42,0,619,1,130,
+exact,110,files,505,82,0,587,1,332,
+exact,110,existing,226,84,0,310,1,59,
+exact,110,candidate,229,84,0,313,1,59,
+exact,110,mcp,509,84,0,593,1,59,
+date,110,files,1912,185,0,2097,2,1387,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+date,110,existing,772,197,0,969,2,459,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+date,110,candidate,796,84,0,880,2,478,
+proof,110,files,416,268,0,684,1,270,proof changed
+proof,110,candidate,438,268,0,706,1,278,proof changed
+proof,110,mcp,718,312,0,1030,1,278,proof changed
+grid,111,existing,746,210,0,956,4,430,
+grid,111,candidate,545,216,0,761,1,281,
+grid,111,mcp,823,216,0,1039,1,281,
+grid,111,files,1263,192,0,1455,4,951,
+impact,111,candidate,315,77,0,392,1,88,
+impact,111,mcp,593,84,0,677,1,88,
+impact,111,files,346,79,0,425,2,88,does_historical_link_imply_dependency
+resume,111,existing,2766,96,0,2862,4,2331,"branch,next_open_question_id,next_action"
+resume,111,candidate,378,81,0,459,1,167,
+resume,111,files,1486,110,0,1596,6,1081,branch
+engineering,111,existing,2847,110,0,2957,4,2420,"author_task_id,branch,next_actionable_task_id,next_action"
+engineering,111,candidate,334,95,0,429,1,127,
+engineering,111,files,1383,96,0,1479,6,1012,branch
+discovery,111,candidate,299,66,0,365,1,130,
+discovery,111,mcp,577,42,0,619,1,130,
+discovery,111,files,229,64,0,293,1,71,
+exact,111,existing,226,84,0,310,1,59,
+exact,111,candidate,229,84,0,313,1,59,
+exact,111,mcp,509,84,0,593,1,59,
+exact,111,files,505,82,0,587,1,332,
+date,111,existing,772,197,0,969,2,459,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+date,111,candidate,796,84,0,880,2,478,
+date,111,files,1912,185,0,2097,2,1387,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+proof,111,candidate,438,268,0,706,1,278,proof changed
+proof,111,mcp,718,312,0,1030,1,278,proof changed
+proof,111,files,416,268,0,684,1,270,proof changed
+grid,112,candidate,545,216,0,761,1,281,
+grid,112,mcp,823,216,0,1039,1,281,
+grid,112,files,1263,192,0,1455,4,951,
+grid,112,existing,746,210,0,956,4,430,
+impact,112,mcp,593,84,0,677,1,88,
+impact,112,files,346,79,0,425,2,88,"historical_link_id,does_historical_link_imply_dependency"
+impact,112,candidate,315,77,0,392,1,88,
+resume,112,candidate,378,81,0,459,1,167,
+resume,112,files,1486,110,0,1596,6,1081,branch
+resume,112,existing,2766,96,0,2862,4,2331,"branch,next_open_question_id,next_action"
+engineering,112,candidate,334,95,0,429,1,127,
+engineering,112,files,1383,96,0,1479,6,1012,branch
+engineering,112,existing,2847,110,0,2957,4,2420,"author_task_id,branch,next_actionable_task_id,next_action"
+discovery,112,mcp,577,42,0,619,1,130,
+discovery,112,files,229,60,0,289,1,71,
+discovery,112,candidate,299,66,0,365,1,130,
+exact,112,candidate,229,84,0,313,1,59,
+exact,112,mcp,509,84,0,593,1,59,
+exact,112,files,505,82,0,587,1,332,
+exact,112,existing,226,84,0,310,1,59,
+date,112,candidate,796,84,0,880,2,478,
+date,112,files,1912,185,0,2097,2,1387,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+date,112,existing,772,197,0,969,2,459,"qualifying_ids,qualifying_source_ids,qualifying_dates"
+proof,112,mcp,718,310,0,1028,1,278,proof changed
+proof,112,files,416,268,0,684,1,270,proof changed
+proof,112,candidate,438,268,0,706,1,278,proof changed
+disagreement,110,files,1798,199,0,1997,6,1360,
+disagreement,110,existing,1301,211,0,1512,8,837,"first_reading_level_verbatim,second_reading_level_verbatim,third_reading_level_verbatim"
+disagreement,110,candidate,952,233,0,1185,1,644,
+disagreement,110,mcp,1231,233,0,1464,1,644,
+disagreement,111,existing,1301,211,0,1512,8,837,"first_reading_level_verbatim,second_reading_level_verbatim,third_reading_level_verbatim"
+disagreement,111,candidate,952,233,0,1185,1,644,
+disagreement,111,mcp,1231,233,0,1464,1,644,
+disagreement,111,files,1798,199,0,1997,6,1360,
+disagreement,112,candidate,952,233,0,1185,1,644,
+disagreement,112,mcp,1231,233,0,1464,1,644,
+disagreement,112,files,1798,199,0,1997,6,1360,
+disagreement,112,existing,1301,211,0,1512,8,837,"first_reading_level_verbatim,second_reading_level_verbatim,third_reading_level_verbatim"

@@ -10,7 +10,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-- [T-0004](tasks/T-0004.md) · Implement and verify local navigation, incremental reads and MCP against the frozen cases · needs data · raised in 0.2.0
+Nothing.
 
 ## Work that needs someone or something outside
 
@@ -22,4 +22,4 @@ Nothing.
 
 ## Closed
 
-2 done.
+3 done.
