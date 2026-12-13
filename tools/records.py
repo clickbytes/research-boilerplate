@@ -134,9 +134,9 @@ def path(*parts):
 
 
 @contextmanager
-def writer_lock():
+def writer_lock(root=None):
     """Keep ID allocation, validation and rollback together across local new/set calls."""
-    lock = Path(ROOT).resolve() / ".researchgraph" / "writer.lock"
+    lock = Path(root or ROOT).resolve() / ".researchgraph" / "writer.lock"
     if lock.resolve() != lock:
         raise ValueError("unsafe writer lock path")
     lock.parent.mkdir(exist_ok=True)

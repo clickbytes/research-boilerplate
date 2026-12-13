@@ -1,42 +1,31 @@
 # Research Boilerplate
 
 <!-- fork:start -->
-A Git repository for research you can check. Follow a question from prediction to decision, inspect the evidence behind each claim and see which conclusions depend on a changed assumption.
+**ResearchGraph** helps you investigate a question with an AI assistant. You choose the question and approve the conclusions. Your assistant can organise sources, test assumptions, track failed attempts and prepare a paper.
 
-**[Start a project](docs/FORK.md)** · [Publish a paper](docs/PUBLICATION.md) · [Working guide](docs/WORKFLOW.md) · [ResearchGraph CLI and MCP](docs/CLI.md) · [Try the Newton example](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md)
+## Start with a conversation
 
-## Start a research project
+- Fork this repository. Copying only `main` is enough.
+- Open your fork in an AI assistant that can read files and run terminal commands.
+- Describe what you want to explore. For example, try this prompt.
 
-Fork this repository on GitHub. **Copying only `main` is enough.** With Git and Python `3.10+`, clone your fork and run setup once. Replace OWNER and REPOSITORY with your own names.
+> Read AGENTS.md. Set up my fork and help me investigate whether the local river freezes later than it used to. Show me a testable question, the data we would need and what would change our minds. Ask me before choosing the scope or contacting anyone.
 
-```sh
-git clone https://github.com/OWNER/REPOSITORY.git
-cd REPOSITORY
-python init.py --fork
-python research.py start
-python build.py --check
-```
-
-Setup reads the title and author from your fork, opens a local version branch and installs the commit check. It leaves the setup changes uncommitted. Review them with `git status --short --branch`. The first open question asks what observation could refute your hypothesis.
-
-To choose a title and byline, pass `--name "Project title" --author "Author name"` to the same setup command. The sample calculation below is removed unless you add `--keep-examples`. The [fork guide](docs/FORK.md) covers the first iteration and release.
-
-**Already working in a named project?** Run `python init.py` once per clone. Resume with `python research.py start`.
-
-## Explore the included example
-
-Before setup, try these read-only commands in the template. Follow the sampling question through the recorded estimate and its assumptions. The separate Newton project supplies more complex cases and benchmarks.
-
-```sh
-python research.py trace Q-0002 --depth 3
-python research.py review Q-0002 --details
-python research.py impact C-0002 --depth 3
-```
+Git and Python `3.10+` are enough to start. Your assistant can run `python init.py --fork` once in a clean clone. See [setup and troubleshooting](docs/FORK.md), [the agent guide](docs/AGENTS-CLI.md) or [a worked historical study](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md).
 
 <!-- fork:end -->
-ResearchGraph helps you answer three questions about a result. What supports it? What would overturn it? Which conclusions need another look if an input changes?
+## Ask your assistant
 
-Each claim, question, decision, source, task and iteration lives in a Markdown file with a stable ID. Git keeps the history. The same records supply the [paper](build/paper.md), [brief](build/BRIEF.md) and status below. You can read them offline with Git and Python `3.10+`. The core tools use the standard library.
+- “Continue from the last handoff. Tell me what changed and which decision needs me.”
+- “Challenge the strongest conclusion. Show me the original passage and what remains uncertain.”
+- “Prepare HTML and Word editions for review. Keep them local.”
+
+Start with the [paper](build/paper.md) or [brief](build/BRIEF.md). Every research record has a stable ID. Git keeps the history. You can follow each conclusion back to its evidence and assumptions.
+
+<details>
+<summary>Commands and guides for agents and maintainers</summary>
+
+See [agent commands](docs/AGENTS-CLI.md) for handoffs, budgets and safe delegation.
 
 ## Build the paper and preview the site
 
@@ -64,6 +53,8 @@ Read [how ResearchGraph works](docs/RESEARCHGRAPH.md) and [how to choose a readi
 | Record a result | `python research.py new claim "TITLE"` | Separate assumptions from results. Append evidence and retain refuted statements. Rebuild with `python build.py`. |
 
 Use IDs from your checkout. The [working guide](docs/WORKFLOW.md) follows a question from prediction to handoff. See [CLI and MCP](docs/CLI.md) for precise reads, [record rules](docs/RECORDS.md) for evidence and [iteration and release instructions](docs/ITERATIONS.md) for publication.
+
+</details>
 
 ## What the project proposes
 

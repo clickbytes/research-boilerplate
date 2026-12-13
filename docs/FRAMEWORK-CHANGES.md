@@ -4,6 +4,7 @@
 
 These changes concern the working method and tools. Research outcomes and their direction belong in the project's [changelog](../CHANGELOG.md).
 
+- **Operate through an assistant.** Start from a prompt and use the [agent CLI](AGENTS-CLI.md) for bounded tasks, resumable checkpoints, Git-backed iteration gates, delegation budgets, diagnostics, model comparisons and reviewed upgrades. Existing native query responses remain available.
 - **Fork from main.** Initialise a standalone research project with [one setup command](FORK.md). The optional worked study stays on a separate branch.
 - **Compile and distribute.** Use the [publication guide](PUBLICATION.md) for HTML, Word, PDF, exchange formats, presentations, translations, offline archives, checksums and optional publication. CI exercises conversion separately from record checks.
 - **Check the argument.** Review [references](bibliography.md), [reproduce analyses](verification.md), [compare revisions](explore.md) and [prepare independent reviews](panel.md). The history audit now distinguishes an inherited sample from a new iteration at the same path.
