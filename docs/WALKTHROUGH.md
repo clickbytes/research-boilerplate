@@ -61,6 +61,16 @@ A change to the grid model calls for review of both mathematical claims and thei
 
 [Q-0004](../questions/Q-0004.md) is a useful control. The trace lists mentioned sources and reports `no recorded answer`. A mention alone cannot settle the disputed admission date.
 
+## Check a partial answer
+
+```sh
+python research.py impact C-0012 --depth 1
+python research.py review C-0012 --reverse
+python research.py review Q-0003 --details --limit 3
+```
+
+At the first level Q-0003 appears as a mention. Full reverse review reaches it through the two derived claims. The last command starts a reading list. Repeat it with the returned `--resume` option until the end marker. Check both proofs and the prediction in I-0002. For an open question, compare `python research.py review Q-0004`. Its competing accounts remain leads.
+
 ## Measure the cost
 
 The [navigation comparison](../benchmarks/README.md#navigating-support) counts tokens returned for finding the same links and verification locations. The [reader trials](../benchmarks/README.md#local-model-trials) include the work of answering questions. Those measurements have different scopes. Use the [CLI reference](CLI.md) for other queries and the optional read-only MCP server.
