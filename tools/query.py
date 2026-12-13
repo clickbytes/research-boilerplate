@@ -50,6 +50,13 @@ def year(value):
     return int(value)
 
 
+def nonnegative(value):
+    n = int(value)
+    if n < 0:
+        raise argparse.ArgumentTypeError("expected a nonnegative integer")
+    return n
+
+
 def parser(command):
     p = argparse.ArgumentParser(prog="researchgraph " + command, allow_abbrev=False)
     if command == "get":
@@ -58,6 +65,7 @@ def parser(command):
     elif command == "find":
         p.add_argument("query")
         p.add_argument("--limit", type=positive, default=5)
+        p.add_argument("--offset", type=nonnegative, default=0, help="skip already seen matches")
     elif command == "start":
         p.add_argument("--focus", default="")
     elif command in ("context", "impact"):
@@ -105,7 +113,7 @@ def select(g, command, a):
     elif g.errors:
         raise ValueError("invalid graph, run validate: " + g.errors[0])
     elif command == "find":
-        return retrieve.find(g, a.query, a.limit)
+        return retrieve.find(g, a.query, a.limit, a.offset)
     elif command == "start":
         return retrieve.start(g, a.focus)
     elif command == "context":
@@ -141,6 +149,8 @@ def render(g, command, args, selection):
         if keep < len(optional):
             omitted["extra" if command == "context" and not args.details else "budget"] = len(optional) - keep
             more = more or optional[keep][0]
+        if command == "find" and omitted:
+            more = f"--offset {args.offset + len(passages)}"
         meta = {}
         if with_receipt:
             full = passages
@@ -157,11 +167,13 @@ def render(g, command, args, selection):
             footer = []
             if not exact and command in ("context", "start"):
                 footer.append("complete")
-            if set(omitted) == {"extra"}:
+            if command == "find" and omitted:
+                footer.append(f"more {sum(omitted.values())} {more}")
+            elif set(omitted) == {"extra"}:
                 footer.append(f"{omitted['extra']} optional sections available")
             elif omitted:
                 footer.append("omitted " + ", ".join(f"{n} {reason}" for reason, n in omitted.items()))
-            if more:
+            if more and command != "find":
                 footer.append("more " + more)
             if args.budget and not getattr(args, "body", False):
                 footer.append(unit)

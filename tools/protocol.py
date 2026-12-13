@@ -18,7 +18,7 @@ def tool(name, description, required, **properties):
 TOOLS = {
     obj["name"]: obj for obj in [
         tool("find", "Find ranked local record addresses.", "query", query=STRING,
-             limit={"type": "integer", "minimum": 1}),
+             limit={"type": "integer", "minimum": 1}, offset={"type": "integer", "minimum": 0}),
         tool("get", "Read exact IDs, ID#section, ID@field or proof fragments.", "addresses",
              addresses={"type": "array", "items": STRING, "minItems": 1}),
         tool("context", "Read a record with its assumptions, evidence and limits.", "id", id=STRING),
@@ -42,8 +42,8 @@ def call(name, arguments):
     flags = []
     for option, n in arguments.items():
         if option != key:
-            if type(n) is not int or n < 1:
-                raise ValueError("expected a positive integer")
+            if type(n) is not int or n < schema["properties"][option]["minimum"]:
+                raise ValueError("invalid integer for " + option)
             flags.extend(["--" + option.replace("_", "-"), str(n)])
     return query.execute(name, [*flags, "--", *values])
 

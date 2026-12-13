@@ -2,6 +2,21 @@
 
 The [CLI guide](../docs/CLI.md) covers the reusable tools. The [plan](../docs/RESEARCHGRAPH.md) defines the acceptance criteria. These exercises belong to the example branch. Run them from a full checkout of `research/newton`. A fork can use the tools without installing any benchmark dependencies.
 
+## Search follow-up
+
+[T-0005](../tasks/T-0005.md) compares the revised search with commit `73d6f1e` on the same frozen study. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/navigation.py` from the checkout root. The test checks the actual CLI output, including the first-page continuation and the exact proof body. Counts are returned text only, one call per row.
+
+| Request | Earlier tokens | Current tokens | Required result |
+| --- | ---: | ---: | --- |
+| `find "Why might a copy look stretched?" --limit 5` | 130 | 71 | Include Q-0003 and C-0014. Keep the unrelated water clock off the first page. |
+| `find C-0008#argument` | 135 | 20 | Only the requested section |
+| `find C-0012` | 136 | 18 | Only the specified premise |
+| `find C-0013@status` | 122 | 18 | Only the status address |
+| `find proofs/grid.md#exact-transfer` | 146 | 10 | Only the proof address |
+| `get proofs/grid.md#exact-transfer --body` | 270 | 270 | Verbatim Markdown including the equations |
+
+Earlier search results failed the stricter relevance checks. These reductions describe the cost of the new response. They do not measure whole-session savings. On this discovery query the first page now costs the same as the scoped file search. Reading all the lower-ranked hits adds another call. The original measurements below and the reader panel remain a record of the earlier implementation. The model trials predate the change to search and the additional MCP offset parameter.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.

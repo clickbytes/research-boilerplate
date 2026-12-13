@@ -7,6 +7,14 @@ import records as R
 import timeline
 
 
+STOPWORDS = frozenset(
+    "a an and the of to it is are can why what how might would could does do did "
+    "or from which when who was were will should this that in on for".split()
+)
+WORD = re.compile(r"\b[a-z]-[0-9]{4}\b|\w+")
+RECORD_ADDRESS = re.compile(r"([a-zA-Z]-[0-9]{4})([#@]\S*)?")
+
+
 @dataclass
 class Selection:
     required: dict = field(default_factory=dict)
@@ -22,7 +30,7 @@ class Selection:
 
 
 def words(s):
-    return set(re.findall(r"\w+", s.casefold()))
+    return set(WORD.findall(s.casefold()))
 
 
 def label(rec):
@@ -36,7 +44,7 @@ def rank(g, query):
     terms = words(q)
     if not terms:
         raise ValueError("supply search words or a record ID")
-    terms = terms - set("a an and the of to it is are can why what how might would could".split()) or terms
+    terms = terms - STOPWORDS or terms
     matches = []
     for ident, rec in g.records.items():
         title = rec["fields"].get("title", "")
@@ -54,16 +62,41 @@ def rank(g, query):
     return sorted(matches)
 
 
-def find(g, query, limit):
-    rows = rank(g, query)
+def find(g, query, limit, offset=0):
+    """Resolve an exact address or return a page of ranked evidence locations."""
+    term = query.strip()
     result = Selection()
-    for _, ident, key, hit in rows[:limit]:
+    match = RECORD_ADDRESS.fullmatch(term)
+    if match or term.startswith("proofs/"):
+        address = match[1].upper() + (match[2] or "") if match else term
+        g.get(address)  # Apply the same alias, collision and path checks as a read.
+        if not offset:
+            if match:
+                f = g.records[match[1].upper()]["fields"]
+                status = f.get("status") or f.get("reading_level", "?")
+                result.add(address, f"{address} {status} | {R.one_line(f.get('title'), 110)}")
+            else:
+                result.add(address, address + " | proof")
+        return result
+    rows = rank(g, term)[offset:]
+    # Keep competing titles together. Defer lower-ranked body mentions to
+    # subsequent pages. A body-only search can use the whole first page.
+    count = min(limit, len(rows))
+    if not offset and rows:
+        title_scores = [score for score, _, key, _ in rows if key == "@title"]
+        if title_scores:
+            threshold = max(title_scores)
+            for n, (score, _, _, _) in enumerate(rows[:count]):
+                if score > threshold:
+                    result.omitted["lower rank"] = len(rows) - n
+                    count = n
+                    break
+    if not result.omitted and count < len(rows):
+        result.omitted["limit"] = len(rows) - count
+    for _, ident, key, hit in rows[:count]:
         rec = g.records[ident]
-        result.add(ident + key, f"{label(rec)} | {R.one_line(rec['fields'].get('title'), 110)}"
-                   f" | {key or 'id'} {hit}", optional=bool(result.required))
-    if len(rows) > limit:
-        result.omitted["limit"] = len(rows) - limit
-        result.more = rows[limit][1] + rows[limit][2]
+        result.add(ident + key, f"{label(rec)} {key or 'id'} {hit}\t"
+                   f"{R.one_line(rec['fields'].get('title'), 110)}", optional=bool(result.required))
     return result
 
 
