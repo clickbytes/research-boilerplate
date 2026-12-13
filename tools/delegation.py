@@ -157,10 +157,14 @@ def run(argv, root=None):
         return record_attempt(assignment_id, root=root, **data)
     if len(argv) != 2 or argv[0] != "delegate":
         raise ValueError("usage: delegate TASK_ID | summary | retry ASSIGNMENT_ID | settle JSON")
+    with R.writer_lock(root):
+        return _reserve(argv[1], root)
+
+
+def _eligible(task_id, policy, root):
+    """Check current records and agent permissions on every reservation, including retries."""
     if _root(root) != _root():
         raise ValueError("delegate from the selected project checkout")
-    task_id = argv[1]
-    policy = _policy(root)
     try:
         import agentflow
     except ImportError as exc:
@@ -181,11 +185,20 @@ def run(argv, root=None):
     sensitive_text = (fields.get("sort", "") + " " + fields.get("title", "")).lower()
     sensitive = fields.get("sort") == "decide" or any(x in sensitive_text for x in policy["sensitive_terms"])
     if sensitive:
-        return {"status": "escalated", "task_id": task_id, "reason": "sensitive or author decision task", "packet": packet}
+        return packet, records, True
     from workqueue import classify
     item = next((x for x in classify(records) if x.ident == task_id), None)
     if item is None or item.state != "actionable":
         raise ValueError("only actionable tasks can be delegated")
+    return packet, records, False
+
+
+def _reserve(task_id, root):
+    policy = _policy(root)
+    packet, records, sensitive = _eligible(task_id, policy, root)
+    if sensitive:
+        return {"status": "escalated", "task_id": task_id,
+                "reason": "sensitive or author decision task", "packet": packet}
     tier = "small"
     # Packet may explicitly state a required tier; honor only registered tiers.
     requested = packet.get("tier")
@@ -201,30 +214,29 @@ def run(argv, root=None):
                          if policy["models"][t] != model), None)
         if reviewer is None:
             raise ValueError("reviewer must use a different model")
-    with R.writer_lock(root):
-        state = _load_state(root)
-        active = [a for a in state["assignments"] if a.get("status") == "reserved"]
-        if len(active) >= policy["max_parallel"]:
-            raise ValueError("maximum parallel assignments reached")
-        if any(a["task_id"] == task_id for a in active):
-            raise ValueError("task already reserved")
-        snap = summary(root, _running_iteration(records))
-        if cost > snap["remaining_total_usd"] or cost > snap["remaining_iteration_usd"]:
-            raise ValueError("budget exhausted; assignment escalated for author review")
-        iteration = task_id if task_id.startswith("I-") else _running_iteration(records)
-        entry = {"id": "D-%s-%04d" % (datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S"),
-                                     len(state["assignments"])+1),
-             "task_id": task_id, "iteration": iteration, "status": "reserved",
-             "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "tier": tier,
-                 "model": model, "reviewer_model": reviewer,
-                 "escalation_models": [policy["models"][tier_name]
-                     for tier_name in ("small", "medium", "large")
-                     if ("small", "medium", "large").index(tier_name) > ("small", "medium", "large").index(tier)],
-                 "reserved_cost_usd": cost,
-             "estimated_input_tokens": policy["estimated_input_tokens"], "max_output_tokens": policy["max_output_tokens"],
-                 "attempts": []}
-        state["assignments"].append(entry)
-        _save_state(state, root)
+    state = _load_state(root)
+    active = [a for a in state["assignments"] if a.get("status") == "reserved"]
+    if len(active) >= policy["max_parallel"]:
+        raise ValueError("maximum parallel assignments reached")
+    if any(a["task_id"] == task_id for a in active):
+        raise ValueError("task already reserved")
+    snap = summary(root, _running_iteration(records))
+    if cost > snap["remaining_total_usd"] or cost > snap["remaining_iteration_usd"]:
+        raise ValueError("budget exhausted; assignment escalated for author review")
+    iteration = task_id if task_id.startswith("I-") else _running_iteration(records)
+    entry = {"id": "D-%s-%04d" % (datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S"),
+                                 len(state["assignments"])+1),
+         "task_id": task_id, "iteration": iteration, "status": "reserved",
+         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(), "tier": tier,
+             "model": model, "reviewer_model": reviewer,
+             "escalation_models": [policy["models"][tier_name]
+                 for tier_name in ("small", "medium", "large")
+                 if ("small", "medium", "large").index(tier_name) > ("small", "medium", "large").index(tier)],
+             "reserved_cost_usd": cost,
+         "estimated_input_tokens": policy["estimated_input_tokens"], "max_output_tokens": policy["max_output_tokens"],
+             "attempts": []}
+    state["assignments"].append(entry)
+    _save_state(state, root)
     return {"status": "assigned", "assignment": entry, "packet": packet, "resources": summary(root)}
 
 
@@ -260,12 +272,17 @@ def record_attempt(assignment_id, *, status, input_tokens=0, output_tokens=0, ac
 
 def retry(assignment_id, root=None):
     """Reserve another bounded attempt after a failed execution."""
-    policy = _policy(root)
     with R.writer_lock(root):
+        policy = _policy(root)
         state = _load_state(root)
         row = next((x for x in state["assignments"] if x["id"] == assignment_id), None)
         if row is None or row.get("status") != "failed":
             raise ValueError("only a failed assignment can be retried")
+        packet, records, sensitive = _eligible(row["task_id"], policy, root)
+        if sensitive:
+            raise ValueError("task now requires author review")
+        if row.get("iteration") != _running_iteration(records):
+            raise ValueError("iteration changed, request a new assignment")
         active = sum(x.get("status") == "reserved" for x in state["assignments"])
         if active >= policy["max_parallel"]:
             raise ValueError("maximum parallel assignments reached")
@@ -292,7 +309,7 @@ def retry(assignment_id, root=None):
         row["attempt_number"] = len(row.get("attempts", [])) + 1
         row["retry_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         _save_state(state, root)
-    return {"assignment": row, "resources": summary(root)}
+    return {"assignment": row, "packet": packet, "resources": summary(root)}
 
 
 def consume_panel_receipt(receipt, root=None):

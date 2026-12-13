@@ -28,6 +28,24 @@ class DelegationTests(unittest.TestCase):
                 {"agentflow": self.agentflow}):
             return D.run(["delegate", "T-0001"], root=self.root)
 
+    def retry(self, item):
+        with patch.object(D.R, "ROOT", self.root), patch.object(D.R, "load_all", return_value=self.records), patch.dict(
+                sys.modules, {"agentflow": self.agentflow}):
+            return D.run(["delegate", "retry", item["id"]], root=self.root)
+
+    def test_retry_rechecks_current_authority_before_reserving(self):
+        item = self.run_assignment()["assignment"]
+        D.record_attempt(item["id"], status="failed", root=self.root)
+        fields = self.records["T-0001"]["fields"]
+        for change in ({"sort": "decide"}, {"needs": ["author"]}, {"status": "done"},
+                       {"blocked_by": ["Q-0002"]}, {"title": "Publish the paper"}):
+            with self.subTest(change=change), patch.dict(fields, change), self.assertRaises(ValueError):
+                self.retry(item)
+        self.records["I-0002"] = {"kind": "iteration", "fields": {"status": "running"}}
+        with self.assertRaisesRegex(ValueError, "iteration changed"):
+            self.retry(item)
+        self.assertEqual(D.summary(root=self.root)["active_assignments"], 0)
+
     def test_assignment_reserves_budget_and_distinct_reviewer(self):
         result = self.run_assignment()
         self.assertEqual(result["status"], "assigned")
@@ -56,7 +74,7 @@ class DelegationTests(unittest.TestCase):
         usage = D.run(["delegate", "settle", json.dumps({"assignment_id": item["id"], "status": "failed"})],
                       root=self.root)
         self.assertEqual(usage["resources"]["used"]["cost_usd"], item["reserved_cost_usd"])
-        second = D.run(["delegate", "retry", item["id"]], root=self.root)["assignment"]
+        second = self.retry(item)["assignment"]
         self.assertEqual(second["tier"], "medium")
         self.assertNotEqual(second["model"], second["reviewer_model"])
 
