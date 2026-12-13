@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import subprocess
 
 
@@ -66,6 +67,17 @@ def _merge(root: Path, local: bytes, base: bytes, source: bytes) -> bytes | None
         return result.stdout.replace(b"\n", b"\r\n") if crlf else result.stdout
 
 
+def _named_readme(data, local):
+    """Project the template through the same one-time transformation used by init.py."""
+    if data is None or local is None or b"<!-- fork:start -->" in local:
+        return data
+    heading = local.splitlines()[:1]
+    if not heading or not heading[0].startswith(b"# "):
+        return data
+    pattern = rb"^# [^\n]+\r?\n\r?\n<!-- fork:start -->.*?^<!-- fork:end -->\r?\n"
+    return re.sub(pattern, lambda _: heading[0] + b"\n\n", data, count=1, flags=re.M | re.S)
+
+
 def _checkout_bytes(data: bytes | None, local: bytes | None) -> bytes | None:
     """Compare Git blobs with Windows checkouts while retaining local line endings."""
     if data is None or local is None or b"\0" in data or b"\0" in local:
@@ -124,6 +136,8 @@ def run(argv: list[str]) -> dict:
         target = _safe_path(root, name)
         old, theirs = _blob(root, base_sha, name), _blob(root, source_sha, name)
         local = target.read_bytes() if target.is_file() else None
+        if name == "tools/readme-template.md":
+            old, theirs = _named_readme(old, local), _named_readme(theirs, local)
         old = _checkout_bytes(old, local)
         theirs = _checkout_bytes(theirs, local)
         if old is None:

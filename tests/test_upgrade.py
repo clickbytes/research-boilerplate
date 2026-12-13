@@ -100,3 +100,9 @@ class Upgrade(unittest.TestCase):
         upgrade.run(["upgrade", "--source", source, "--apply", "--sha", source])
         self.assertTrue((self.root / "AGENTS.md").exists())
         self.assertIn(b"ONE\r\n", (self.root / "tools/core.py").read_bytes())
+
+    def test_existing_project_does_not_regain_template_instructions(self):
+        template = b"# Sample\n\n<!-- fork:start -->\nSet up\n<!-- fork:end -->\nNew guide\n"
+        named = b"# My study\n\nOld guide\n"
+        self.assertEqual(upgrade._named_readme(template, named), b"# My study\n\nNew guide\n")
+        self.assertEqual(upgrade._named_readme(template, template), template)
