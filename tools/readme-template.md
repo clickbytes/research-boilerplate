@@ -4,7 +4,7 @@
 
 This branch uses Newton as a known-answer example for local retrieval. Start with `python research.py start` in the clone. The historical questions below belong to the test data. See [the scope decision](decisions/D-0004.md).
 
-[CLI and MCP reference](docs/CLI.md) · [Development plan](docs/RESEARCHGRAPH.md) · [Measurements and limitations](benchmarks/README.md) · [Implementation](tasks/T-0004.md)
+[CLI and MCP reference](docs/CLI.md) · [Optimization roadmap](docs/OPTIMIZATION.md) · [Development plan](docs/RESEARCHGRAPH.md) · [Measurements and limitations](benchmarks/README.md)
 
 **[Read the opening chapter](build/paper.md#from-woolsthorpe-to-trinity)** · [Follow the grid proof](proofs/grid.md) · [Check the admission date](questions/Q-0004.md)
 

@@ -1,5 +1,7 @@
 # ResearchGraph development plan
 
+For work after M6, see the [optimization roadmap](OPTIMIZATION.md). It covers recursive evidence review, depth-sensitive results, selective reads and the criteria for introducing an index. The [first implementation task](../tasks/T-0004.md) records the original delivery.
+
 **Purpose.** An agent should be able to answer a question about a local project, cite the right passage, find the limits of the answer and stop reading. Optimise the cost of the whole successful task. Newton supplies known answers and known traps. The project requires no new biography, historical sourcing or discovery.
 
 **Scope** · [D-0004](../decisions/D-0004.md) · **First work item** · [T-0003](../tasks/T-0003.md) · **Test corpus** · Git snapshot `0a74f8a374b21798ff71e0d1b04377edfd07f2b4`

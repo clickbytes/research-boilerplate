@@ -1,5 +1,7 @@
 # ResearchGraph evaluation
 
+The [depth probe](../docs/OPTIMIZATION.md#what-changes-with-depth) measures when another step reveals a premise, changes a review path or adds no information. It supplies the baseline for the [next evaluation](../tasks/T-0015.md).
+
 The [CLI guide](../docs/CLI.md) covers the reusable tools. The [plan](../docs/RESEARCHGRAPH.md) defines the acceptance criteria. These exercises belong to the example branch. Run them from a full checkout of `research/newton`. A fork can use the tools without installing any benchmark dependencies.
 
 ## Session startup

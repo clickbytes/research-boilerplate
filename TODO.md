@@ -10,7 +10,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-Nothing.
+- [T-0015](tasks/T-0015.md) · Freeze deep retrieval and review cases before optimising traversal · needs data · raised in 0.2.0
 
 ## Work that needs someone or something outside
 

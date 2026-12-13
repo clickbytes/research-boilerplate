@@ -5,7 +5,7 @@
 
 This branch uses Newton as a known-answer example for local retrieval. Start with `python research.py start` in the clone. The historical questions below belong to the test data. See [the scope decision](decisions/D-0004.md).
 
-[CLI and MCP reference](docs/CLI.md) · [Development plan](docs/RESEARCHGRAPH.md) · [Measurements and limitations](benchmarks/README.md) · [Implementation](tasks/T-0004.md)
+[CLI and MCP reference](docs/CLI.md) · [Optimization roadmap](docs/OPTIMIZATION.md) · [Development plan](docs/RESEARCHGRAPH.md) · [Measurements and limitations](benchmarks/README.md)
 
 **[Read the opening chapter](build/paper.md#from-woolsthorpe-to-trinity)** · [Follow the grid proof](proofs/grid.md) · [Check the admission date](questions/Q-0004.md)
 
@@ -86,7 +86,7 @@ Nothing has been refuted yet.
 
 | Needs | Open |
 | --- | --- |
-| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>Q-0004 Which Trinity record dates admission, and which dates matriculation?<br>Q-0005 How did Newton turn assigned reading into questions of his own?<br>Q-0006 Which steps from geometry to infinite series can be dated?<br>Q-0007 How did an observation about colour become an argument other people could test?<br>Q-0008 Which objections changed the work on light, matter and interpretation?<br>Q-0009 What linked the correspondence on falling bodies to the proofs in the Principia?<br>Q-0010 Which observations challenged the published account, and what did Newton revise?<br>Q-0011 What changed between printed demonstrations and later accounts of priority?<br>Q-0012 Which arguments did Newton retain or change in his final revisions? |
+| data (the project can do these unaided) | Q-0002 Does the circular inverse-square argument also prove the force law along an ellipse?<br>Q-0004 Which Trinity record dates admission, and which dates matriculation?<br>Q-0005 How did Newton turn assigned reading into questions of his own?<br>Q-0006 Which steps from geometry to infinite series can be dated?<br>Q-0007 How did an observation about colour become an argument other people could test?<br>Q-0008 Which objections changed the work on light, matter and interpretation?<br>Q-0009 What linked the correspondence on falling bodies to the proofs in the Principia?<br>Q-0010 Which observations challenged the published account, and what did Newton revise?<br>Q-0011 What changed between printed demonstrations and later accounts of priority?<br>Q-0012 Which arguments did Newton retain or change in his final revisions?<br>T-0015 Freeze deep retrieval and review cases before optimising traversal |
 | author | Q-0001 What is the hypothesis, stated so that an observation could refute it?<br>T-0001 Write the first formulation of the hypothesis and choose the question of the first iteration |
 
 ## Recent versions
