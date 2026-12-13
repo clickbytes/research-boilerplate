@@ -10,6 +10,12 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 **What would close it.** A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by naming that decision in `answered_by`.
 
+## Q-0002 · Does the circular inverse-square argument also prove the force law along an ellipse?
+
+**Status:** open · **Needs:** data · [record](questions/Q-0002.md)
+
+**What would close it.** Compare the premises and conclusions of the two demonstrations. Find an explicit bridge, or identify the extra premises and where they enter. Keep physical identification with terrestrial weight as a separate inference.
+
 ## Settled
 
 None yet.
