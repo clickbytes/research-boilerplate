@@ -1,0 +1,184 @@
+"""Shared CLI and MCP query interface. Limit the final serialized bytes, including LF."""
+import argparse
+from functools import lru_cache
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+
+import delta
+from graph import Graph
+import retrieve
+
+SCHEMA = "researchgraph/1"
+READS = ("get", "context", "find", "start", "impact", "timeline", "changes", "status", "sync", "validate")
+
+
+def dumps(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+@lru_cache(maxsize=1)
+def tokenizer():
+    """Never start a download from a query. Check the pinned vocabulary locally."""
+    try:
+        import tiktoken
+        cache = os.getenv("TIKTOKEN_CACHE_DIR", os.getenv("DATA_GYM_CACHE_DIR",
+                          os.path.join(tempfile.gettempdir(), "data-gym-cache")))
+        url = b"https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken"
+        data = (Path(cache) / hashlib.sha1(url).hexdigest()).read_bytes() if cache else b""
+        if (tiktoken.__version__ != "0.12.0" or hashlib.sha256(data).hexdigest() !=
+                "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"):
+            raise ValueError
+        return tiktoken.get_encoding("o200k_base")
+    except (ImportError, OSError, AttributeError, ValueError) as exc:
+        raise ValueError("--budget needs local tiktoken==0.12.0 and cached o200k_base. "
+                         "See docs/CLI.md or use --max-bytes offline.") from exc
+
+
+def positive(value):
+    n = int(value)
+    if n < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return n
+
+
+def year(value):
+    if not value.isascii() or not value.isdecimal() or len(value) != 4 or int(value) == 0:
+        raise argparse.ArgumentTypeError("expected YYYY")
+    return int(value)
+
+
+def parser(command):
+    p = argparse.ArgumentParser(prog="researchgraph " + command, allow_abbrev=False)
+    if command == "get":
+        p.add_argument("addresses", nargs="+", help="ID, ID#section, ID@field or proof file#section")
+    elif command == "find":
+        p.add_argument("query")
+        p.add_argument("--limit", type=positive, default=5)
+    elif command == "start":
+        p.add_argument("--focus", default="")
+    elif command in ("context", "impact"):
+        p.add_argument("ident")
+        if command == "impact":
+            p.add_argument("--depth", type=positive, default=2)
+        else:
+            p.add_argument("--details", action="store_true", help="include additional readings and falsifiers")
+    elif command == "timeline":
+        p.add_argument("--from", type=year, dest="first")
+        p.add_argument("--to", type=year, dest="last")
+        p.add_argument("--as-of", type=year, dest="cutoff")
+    elif command == "changes":
+        p.add_argument("--since", default="HEAD")
+    bounds = p.add_mutually_exclusive_group()
+    bounds.add_argument("--budget", type=positive, help="cap output in o200k_base tokens")
+    bounds.add_argument("--max-bytes", type=positive, help="cap UTF-8 output without a tokenizer")
+    p.add_argument("--json", action="store_true")
+    receipt = p.add_mutually_exclusive_group()
+    receipt.add_argument("--receipt", action="store_true", help="save a local receipt")
+    receipt.add_argument("--since-receipt", metavar="TOKEN", help="reuse an earlier read")
+    return p
+
+
+def select(g, command, a):
+    out = retrieve.Selection()
+    if command in ("status", "sync", "validate"):
+        errors = list(g.errors)
+        if command == "validate" and not errors:
+            import check
+            errors.extend(check.run(generated=False).errors)
+        if errors:
+            raise ValueError("\n".join(errors))
+        out.add("index", f"{command} ok | in-memory {g.revision} | {len(g.records)} records, "
+                f"{len(g.proofs)} proofs | refreshed from working tree")
+    elif command == "changes":
+        lines = delta.changes(g, a.since)
+        out.required = {line: line for line in lines}
+    elif command == "get" or (command == "context" and ("#" in a.ident or "@" in a.ident)):
+        for address in (a.addresses if command == "get" else [a.ident]):
+            out.add(address, g.get(address))
+    elif g.errors:
+        raise ValueError("invalid graph, run validate: " + g.errors[0])
+    elif command == "find":
+        return retrieve.find(g, a.query, a.limit)
+    elif command == "start":
+        return retrieve.start(g, a.focus)
+    elif command == "context":
+        return retrieve.context(g, a.ident)
+    elif command == "impact":
+        lines = g.impact(a.ident, a.depth)
+        out.required = {line.split(" | ")[1].split()[0]: line for line in lines}
+    elif command == "timeline":
+        return retrieve.events(g, a.first, a.last, a.cutoff)
+    else:
+        raise ValueError("unknown query")
+    return out
+
+
+def render(g, command, args, selection):
+    """Add optional material only in whole passages. Never issue a receipt for unseen text."""
+    limit = args.budget or args.max_bytes
+    unit = "o200k_base" if args.budget else "bytes"
+    encoder = tokenizer() if args.budget else None
+    def size(text):
+        return len(encoder.encode_ordinary(text)) if encoder else len(text.encode("utf-8"))
+
+    exact = command == "get" or (command == "context" and ("#" in args.ident or "@" in args.ident))
+    optional = list(selection.optional.items())
+    keep = len(optional) if command != "context" or args.details else 0
+    scope = dumps([command, {k: v for k, v in vars(args).items() if k not in ("receipt", "since_receipt")}])
+    # Receipts cover a fixed selection. Never shrink it based on the previous diff.
+    with_receipt = args.receipt or args.since_receipt is not None
+    while True:
+        passages = {**selection.required, **dict(optional[:keep])}
+        omitted = dict(selection.omitted)
+        more = selection.more
+        if keep < len(optional):
+            omitted["extra" if command == "context" and not args.details else "budget"] = len(optional) - keep
+            more = more or optional[keep][0]
+        meta = {}
+        if with_receipt:
+            full = passages
+            token, passages, reused, expired = delta.compare(g, scope, full, args.since_receipt, save=False)
+            meta = {"receipt": token, "reused": reused, "invalidated": expired}
+        if args.json:
+            result = dumps(dict(schema=SCHEMA, command=command, revision=g.revision, complete=True,
+                                accounting=unit, passages=passages, omitted=omitted,
+                                continuation=more or None, **meta))
+        else:
+            lines = list(passages.values())
+            if not lines and not with_receipt:
+                lines.append("No matches.")
+            footer = []
+            if not exact and command in ("context", "start"):
+                footer.append("complete")
+            if omitted:
+                footer.append("omitted " + ", ".join(f"{n} {reason}" for reason, n in omitted.items()))
+            if more:
+                footer.append("more " + more)
+            if args.budget:
+                footer.append(unit)
+            if footer:
+                lines.append(" | ".join(footer))
+            for key, value in meta.items():
+                if value:
+                    lines.append(key + " " + (value if isinstance(value, str) else ", ".join(value)))
+            result = "\n".join(lines)
+        result += "\n"
+        if not limit or size(result) <= limit:
+            if with_receipt:
+                delta.compare(g, scope, full, args.since_receipt)
+            return result
+        if keep == 0 or with_receipt:
+            raise ValueError(f"incomplete: budget {limit} {unit} cannot fit required evidence. "
+                             "Increase the limit or get one section.")
+        keep -= 1
+
+
+def execute(command, argv, graph=None):
+    if command not in READS:
+        raise ValueError("unknown query")
+    args = parser(command).parse_args(argv)
+    g = graph if graph is not None else Graph()
+    return render(g, command, args, select(g, command, args))

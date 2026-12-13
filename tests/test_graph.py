@@ -59,6 +59,7 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(index.sections["C-1010"], {"statement": "Line.", "prior": "Last."})
         for key in ("statement", "short"):
             self.assertTrue(index.get("C-1010#" + key).endswith("\nLine."))
+        self.assertEqual(R.section(index.records["C-1010"]["body"], "Statement"), "Line.")
         for key in ("prior", "renamed-heading"):
             self.assertTrue(index.get("C-1010#" + key).endswith("\nLast."))
         for key in ("prediction", "prediction-written-before-the-result"):
@@ -73,6 +74,7 @@ class GraphTests(unittest.TestCase):
                 self.record("C-1010", body="## Statement\n" + example + "\n## Evidence\nEnd.")
                 index = graph.Graph()
                 self.assertEqual(index.sections["C-1010"], {"statement": example, "evidence": "End."})
+                self.assertEqual(R.section(index.records["C-1010"]["body"], "Statement"), example)
                 with self.assertRaises(ValueError):
                     index.get("C-1010#example")
 

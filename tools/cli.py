@@ -5,13 +5,21 @@
     python research.py show C-0001               one record, whole
     python research.py context C-0001            one record and what it rests on, short enough to paste
     python research.py context C-0001#argument   a single section with status and source IDs
-    python research.py timeline [--as-of YEAR]   compact event list, optionally limited by witness date
+    python research.py start [--focus TEXT]      resume with priorities and blockers
+    python research.py find TEXT [--limit N]     ranked matching addresses
+    python research.py get ADDRESS ...           exact IDs, #sections, @fields or proof sections
+    python research.py impact ID [--depth N]     trace review paths
+    python research.py changes [--since HEAD]    changed passages and affected records
+    python research.py timeline [--as-of YEAR]   date filter, also --from YEAR and --to YEAR
+    python research.py status | sync | validate  inspect, refresh or validate the local index
+    python research.py mcp                       read-only MCP over stdio
     python research.py work                      who can move what: the partition by `needs`
     python research.py new claim "TITLE"         a new record from its template, with the next identifier
     python research.py set T-0001 status done    change one field; undone if the validator refuses it
     python research.py check C-0001              run the tests a claim names as its evidence
 
-Reach for this before writing a throwaway script.
+Queries support --json, --receipt, --since-receipt, --max-bytes or optional --budget.
+Use context ID --legacy for the earlier summary. See docs/CLI.md.
 """
 
 import datetime
@@ -24,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
 import check  # noqa: E402
 import generate  # noqa: E402
-import timeline  # noqa: E402
+import query  # noqa: E402
 
 
 def _get(ident):
@@ -44,19 +52,6 @@ def cmd_stat(args):
 
 def cmd_show(args):
     print(R.read_text(R.path(_get(args[0])["path"])))
-    return 0
-
-
-def cmd_timeline(args):
-    if args and (len(args) != 2 or args[0] != "--as-of" or not re.fullmatch(r"[0-9]{4}", args[1])):
-        sys.exit("usage: python research.py timeline [--as-of YEAR]")
-    rows = timeline.steps(R.load("claim"), int(args[1]) if args else None)
-    if not rows:
-        print("No matching dated observations in this collection.")
-    for rec in rows:
-        f = rec["fields"]
-        print("%s | %s %s | %s | %s %s | %s" % (timeline.period(f), rec["id"], f["status"],
-              f["title"], f["basis"], f["witness"], ", ".join(R.aslist(rec, "sources"))))
     return 0
 
 
@@ -195,15 +190,34 @@ def cmd_check(args):
     return code
 
 
-COMMANDS = {"stat": cmd_stat, "show": cmd_show, "context": cmd_context, "work": cmd_work, "timeline": cmd_timeline,
+COMMANDS = {"stat": cmd_stat, "show": cmd_show, "work": cmd_work,
             "new": cmd_new, "set": cmd_set, "check": cmd_check}
 
 
 def main(argv):
-    if not argv or argv[0] not in COMMANDS:
+    if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
-        return 0 if not argv else 1
-    if argv[0] in ("show", "context", "check") and len(argv) < 2:
+        return 0
+    if argv == ["mcp"]:
+        import protocol
+        return protocol.serve()
+    if argv[0] == "context" and len(argv) == 3 and argv[2] == "--legacy":
+        return cmd_context(argv[1:2])
+    if argv[0] in query.READS:
+        try:
+            text = query.execute(argv[0], argv[1:])
+        except (ValueError, OSError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        if hasattr(sys.stdout, "buffer"):
+            sys.stdout.buffer.write(text.encode("utf-8"))
+        else:
+            sys.stdout.write(text)
+        return 0
+    if argv[0] not in COMMANDS:
+        print(__doc__)
+        return 1
+    if argv[0] in ("show", "check") and len(argv) < 2:
         sys.exit("usage: python research.py %s ID" % argv[0])
     return COMMANDS[argv[0]](argv[1:])
 

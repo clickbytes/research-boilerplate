@@ -1,5 +1,6 @@
 .venv/
 .researchgraph/
+tools/launcher/build/
 __pycache__/
 *.py[cod]
 .pytest_cache/

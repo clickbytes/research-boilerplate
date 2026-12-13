@@ -40,24 +40,10 @@ SECTION_KEYS = {
 }
 
 
-def _headings(text):
-    """Only level-two headings outside fenced Markdown examples are addresses."""
-    fence = ""
-    for line in re.finditer(r"^.*$", text, re.M):
-        marker = re.match(r" {0,3}(`{3,}|~{3,})", line[0])
-        if fence:
-            if marker and marker[1].startswith(fence) and not line[0][marker.end():].strip():
-                fence = ""
-        elif marker:
-            fence = marker[1]
-        elif line[0].startswith("## "):
-            yield line
-
-
 def _sections(text, kind):
     """Keep one copy per passage. Resolve old heading slugs without indexing them twice."""
     sections, aliases = {}, {}
-    headings = list(_headings(text))
+    headings = list(R.headings(text))
     for i, match in enumerate(headings):
         name = match[0][3:].strip()
         anchor = re.search(r"\s*\{#([\w-]+)\}$", name)
@@ -286,7 +272,8 @@ class Graph:
             for source in self._mentioned_by.get(target, []):
                 mentions.setdefault(source, "%s mentions %s" % (source, paths[target]))
         seen, lines = {ident}, []
-        for group, label in ((paths, "review"), (related, "reconstruction only"), (mentions, "mention only")):
+        for group, label in ((paths, "review"), (related, "no dependency, historical reconstruction only"),
+                             (mentions, "mention only")):
             for source, path in group.items():
                 if source in seen:
                     continue

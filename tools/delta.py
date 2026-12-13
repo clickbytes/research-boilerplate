@@ -177,6 +177,7 @@ def compare(graph, scope: str, passages: dict[str, str], previous: str | None = 
     root = Path(R.ROOT).resolve()
     directory = root / ".researchgraph" / "receipts"
     identity = {"schema": "researchgraph-receipt/1", "project": _digest(os.path.normcase(str(root))),
+                "branch": _digest(R.branch()),
                 "scope": _digest(scope)}
     try:
         if directory.resolve() != directory:

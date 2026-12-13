@@ -148,12 +148,33 @@ def parse(text):
     return fields, text[end + 5:]
 
 
+def headings(text):
+    """Only level-two headings outside fenced Markdown examples are addresses."""
+    fence = ""
+    for line in re.finditer(r"^.*$", text, re.M):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line[0])
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[0][marker.end():].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        elif line[0].startswith("## "):
+            yield line
+
+
 def section(body, name):
-    """The text under a `## name` heading, with comments removed, or None."""
-    m = re.search(r"^## %s[ \t]*\n(.*?)(?=^## |\Z)" % re.escape(name), body, re.S | re.M)
-    if not m:
+    """The text under a schema heading, with comments removed, or None."""
+    begin = None
+    end = len(body)
+    for match in headings(body):
+        if begin is not None:
+            end = match.start()
+            break
+        if re.sub(r"\s*\{#[\w-]+\}$", "", match[0][3:].strip()) == name:
+            begin = match.end()
+    if begin is None:
         return None
-    return re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
+    return re.sub(r"<!--.*?-->", "", body[begin:end], flags=re.S).strip()
 
 
 def one_line(text, limit=0):

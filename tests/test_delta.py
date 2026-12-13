@@ -144,6 +144,7 @@ class Changes(Project):
 
     def test_changed_proof_section_rename_and_branch_switch(self):
         self.git("switch", "-qc", "alternate")
+        token = delta.compare(Graph(), "read", {"C-0341": "alternate"})[0]
         self.proof.write_text(self.proof.read_text(encoding="utf-8").replace("Multiply", "Add"),
                               encoding="utf-8")
         edits = delta.changes(Graph())
@@ -162,6 +163,8 @@ class Changes(Project):
         self.assertEqual(delta.changes(Graph(), "HEAD~1"), lines)
         self.assertEqual(delta.changes(Graph()), [])
         self.git("switch", "-q", "main")
+        with self.assertRaisesRegex(ValueError, "fresh read"):
+            delta.compare(Graph(), "read", {"C-0341": "main"}, token)
         self.assertEqual(delta.changes(Graph()), [])
         self.assertIn("deleted proofs/new.md", delta.changes(Graph(), "alternate"))
 

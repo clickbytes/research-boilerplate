@@ -71,6 +71,13 @@ class Fork(unittest.TestCase):
         self.assertIsNone(data["released"])
         self.assertIsNone(data["last_iteration"])
         self.assertEqual(self.run_in(self.clone, sys.executable, "tools/release.py", "--decide"), "nothing")
+        for command in ("start", "status", "sync", "validate"):
+            text = self.run_in(self.clone, sys.executable, "research.py", command)
+            self.assertTrue(text)
+            self.assertNotIn("Newton", text)
+        exact = self.run_in(self.clone, sys.executable, "research.py", "get", "T-0001@status")
+        self.assertIn("open", exact)
+        self.assertFalse((self.clone / ".researchgraph").exists())
         before = self.git("diff")
         self.setup_project("--fork", ok=False)
         self.setup_project()
