@@ -9,6 +9,7 @@ python research.py find "hypothesis" --limit 3
 python research.py context Q-0001
 python research.py outline Q-0001 --fields
 python research.py get Q-0001#the-question T-0001@status
+python research.py trace Q-0001
 python research.py impact Q-0001 --depth 2
 python research.py changes --since HEAD
 python research.py validate
@@ -34,12 +35,19 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | `outline ID ... [--fields]` | List canonical section keys, status and any proof locator, in the order of the requested records or indexed proof paths. Add `--fields` for field names. |
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
+| `trace ID [--depth N]` | A map of support with statuses, tests, proof locations and source reading levels. Follow outgoing `answered_by`, `assumes` and `sources` links, two steps by default. |
 | `impact ID [--depth N]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
 | `changes [--since REV]` | Compare the local Git commit with today's canonical records and referenced proofs, including staged, unstaged and untracked content. The default revision is HEAD. Renames appear as removal plus addition. Review affected records with `context`. |
 | `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
 | `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
 
 An exact address such as `find Q-0001#the-question` verifies one target. A missing target produces an error. For other queries the first page favours titles and defers lower-ranked body mentions. A footer such as `more 4 --offset 3` means four hits remain. Repeat the same query with `--offset 3` to skip the three results already seen. In JSON, `continuation` supplies this option. The offset counts delivered results even under a size limit. The same paging options work on `work` and `work --state actionable`. Each page repeats the heading for any group it contains. The offset counts work items only. Restart from the first page if the working tree changes.
+
+### Following an argument
+
+Use `trace ID` to decide which records to open. Each expanded ID appears on one line. Shared premises keep their links from each result. Start at the question to see recorded answers or at a claim to inspect its inputs. To go in the opposite direction after a change, use `impact ID`.
+
+The map omits statements and arguments. Read `context ID` before drawing conclusions. A source comparison such as `found` is a comparison with what was read. A historical reconstruction or mention does not establish a result. The trace labels these separately and stops at them. An unanswered question can point to mentioned material without acquiring an answer. At the depth limit the footer counts the next distinct records left unexpanded. Repeat with the suggested depth to include them.
 
 ### Discovering an address
 
@@ -102,6 +110,6 @@ For an MCP client, configure stdio with the absolute path to the Python interpre
 }
 ```
 
-The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
+The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)`, `trace(id, depth?)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
 
 Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.

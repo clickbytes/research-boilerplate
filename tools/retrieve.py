@@ -1,8 +1,10 @@
 """Read-only retrieval. A passage is an address and its rendered, attributable text."""
+from collections import deque
 from dataclasses import dataclass, field
 import re
 
 import records as R
+from graph import SUPPORT_FIELDS
 import timeline
 
 
@@ -46,8 +48,7 @@ def words(s):
 
 
 def label(rec):
-    f = rec["fields"]
-    return f"{rec['id']} {f.get('status') or f.get('reading_level', '?')}"
+    return f"{rec['id']} {R.record_status(rec)}"
 
 
 def rank(g, query):
@@ -85,7 +86,7 @@ def find(g, query, limit, offset=0):
         if not offset:
             if match:
                 f = g.records[match[1].upper()]["fields"]
-                status = f.get("status") or f.get("reading_level", "?")
+                status = R.record_status(g.records[match[1].upper()])
                 result.add(address, f"{address} {status} | {R.one_line(f.get('title'), 110)}")
             else:
                 result.add(address, address + " | proof")
@@ -132,6 +133,54 @@ def outline(g, addresses, *, fields=False):
             parts.append("proof " + g.proof(ident))
         out.add(ident, " | ".join(parts))
     return out
+
+
+def trace(g, ident, depth):
+    """Map the outgoing evidence trail once per record, keeping related work separate."""
+    if ident not in g.records:
+        raise ValueError("unknown record " + ident)
+    result = Selection()
+    queue = deque([(ident, 0)])
+    scheduled, frontier = {ident}, set()
+    while queue:
+        current, level = queue.popleft()
+        rec = g.records[current]
+        fields = rec["fields"]
+        parts = [label(rec)]
+        if rec["kind"] == "question" and not g.edges[current].get("answered_by"):
+            parts.append("no recorded answer")
+        for field, targets in g.support(current):
+            parts.append(field + " " + ", ".join(targets))
+            for target in targets:
+                if target not in scheduled:
+                    if level < depth:
+                        scheduled.add(target)
+                        queue.append((target, level + 1))
+                    else:
+                        frontier.add(target)
+        if rec["kind"] == "claim":
+            if R.aslist(rec, "sources"):
+                mark = fields.get("statement_check", "not compared")
+                if mark not in R.KINDS["claim"]["enums"]["statement_check"]:
+                    raise ValueError(f"{current}@statement_check: invalid comparison mark")
+                parts.append("statement_check " + mark)
+            proof = g.proof(current)
+            if proof:
+                parts.append(proof)
+            parts.extend(R.aslist(rec, "evidence"))
+        for field, targets in g.edges[current].items():
+            if targets and field not in SUPPORT_FIELDS:
+                name = "reconstruction only" if field == "reconstructions" else field
+                parts.append(name + " " + ", ".join(targets))
+        result.add(current, " | ".join(parts))
+    linked = {target for targets in g.edges[ident].values() for target in targets}
+    mentions = sorted(set(g.mentions[ident]) - linked - scheduled - frontier)
+    if mentions:
+        result.required[ident] += " | mention only " + ", ".join(mentions)
+    if frontier:
+        result.omitted["unexpanded"] = len(frontier)
+        result.more = f"--depth {depth + 1}"
+    return result
 
 
 def context(g, ident):

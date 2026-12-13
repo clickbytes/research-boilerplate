@@ -9,6 +9,7 @@
     python research.py find TEXT [--limit N]     ranked matching addresses
     python research.py outline ID [--fields]     available section keys and optional field names
     python research.py get ADDRESS ...           exact IDs, #sections, @fields or proof sections
+    python research.py trace ID [--depth N]      follow evidence links without the prose
     python research.py impact ID [--depth N]     trace review paths
     python research.py changes [--since HEAD]    changed passages and affected records
     python research.py timeline [--as-of YEAR]   date filter, also --from YEAR and --to YEAR

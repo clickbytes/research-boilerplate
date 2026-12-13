@@ -239,6 +239,12 @@ def aslist(rec, key):
     return value if isinstance(value, list) else ([value] if value else [])
 
 
+def record_status(rec):
+    """Source qualification is the reading level even if a project adds extra fields."""
+    key = "reading_level" if rec["kind"] == "source" else "status"
+    return rec["fields"].get(key) or "?"
+
+
 def version():
     m = re.search(r'^version\s*=\s*"([^"]+)"', read_text(path("pyproject.toml")), re.M)
     return m.group(1) if m else ""

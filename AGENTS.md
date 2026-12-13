@@ -6,7 +6,7 @@ Use English for repository text. Preserve original sources with translations whe
 
 1. Run `python research.py start` for current state, reversals, active iterations, blockers and next work. Use `python research.py work` for the full queue and [build/BRIEF.md](build/BRIEF.md) for a review. If startup fails, check `python research.py validate` and treat generated views as possibly stale.
 2. Run `git status --short --branch`. Compare with the handoff. If the branch moved, read intervening commits first. Preserve other contributors' edits.
-3. Open only relevant records with `python research.py context ID`. Use `python research.py find "words"` to locate one and `python research.py get ID#section` for exact text. See [CLI](docs/CLI.md).
+3. Read only what the task needs. With `python research.py`, use `find "words"` to locate IDs, `trace ID` for dependencies, `outline ID` for section names, `get ID#section` for exact text and `context ID` for evidence and limits. See [CLI](docs/CLI.md).
 
 **Before switching threads, record anything unresolved.** Use `python research.py new task "TITLE"` for work owed, or `python research.py new question "TITLE"` for a fork in the thinking. Never delete or renumber records.
 
