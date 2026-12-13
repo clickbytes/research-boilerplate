@@ -31,6 +31,12 @@ Give a task or question all its needs. Only `[data]` qualifies for unaided work.
 - Mark comparisons in one pass. Record gaps when found. Make corrections and fill gaps in separate passes.
 - Give figures with denominator, unit and date. Give absences with search queries. Distinguish a measured negative from a missing observation. Repeated accounts of one observation count as one observation.
 
+## Record significant findings before handoff
+
+Before handing off research, including a review, side investigation or interrupted iteration, record any result that changes a conclusion, assumption, method or next experiment. Include informative failures, negative outcomes and inconclusive results. Use the existing iteration or review record for observations and methods, a claim for a checkable statement the evidence supports, a question for remaining uncertainty, and a decision for a changed approach.
+
+Record why the finding matters, its evidence and limitations, the input and code revisions, and the command or method needed to reproduce it. Link related records. Keep predictions and preliminary observations identifiable. Give the reader the key record IDs and next question, or state that the work produced no significant findings.
+
 ## Responsibilities
 
 The project analyses, verifies, drafts, keeps records consistent and proposes criteria and falsifiers. Examine suggestions as hypotheses. Report contrary evidence and name a discriminating measurement where two explanations fit. The author chooses scope and formulation and controls external contact and publication. Present these decisions in tasks of sort `decide` with options and costs.
@@ -38,5 +44,9 @@ The project analyses, verifies, drafts, keeps records consistent and proposes cr
 ## Optional findings index
 
 The [clickbytes index](https://github.com/clickbytes/clickbytes) reads claim titles, types, statuses, novelty and the start of each Statement from `main`. Write titles that stand alone. Keep `tools/findings.py` and every key of `clickbytes-findings/1`. See [contract tests](../tests/test_findings.py).
+
+For a claim intended for publication, run `python tools/findings.py`. Check the exported ID, path, title, status, novelty and statement. Put decisive scope limits early enough to survive truncation. Preserve preliminary claims and their actual status even when they do not qualify for a highlight.
+
+Of the statuses in this template, the clickbytes Labs ranking considers `derived`, `reproduced`, `refuted`, `computed` and `checked` for claims other than assumptions. Choose status from the evidence. The index is optional.
 
 Outside the clickbytes account, notifications require a `CLICKBYTES_INDEX` repository variable naming `owner/repo`. Sending requires `CLICKBYTES_DISPATCH_TOKEN`. Both are optional for build, test and release.

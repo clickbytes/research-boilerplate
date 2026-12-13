@@ -18,7 +18,7 @@ Records are the source of truth; the tables of the paper, the README and the lis
 
 - One statement. If it needs "and", it is probably two claims.
 - Set `type` and `status` together: an input is `assumption` / `assumed`; a proved result is `derived` and names its `proof`; a result verified by a test is `checked`, `computed` or `reproduced` and names its `evidence` as `tests/file.py::test_name`.
-- **Compare it with its source before recording it.** `statement_check` is `found`, `found in part`, `differs`, `not found` or `not compared`, and *Against the source* says what text it was compared with and what in the statement is not there. `not compared` is honest; `found` on a guess is not. A source read only as an abstract supports the abstract's words and nothing more.
+- Record an internal result as soon as its evidence is available. If no source comparison was performed, use `not compared`. For claims about what a publication says, compare the statement with the text actually read and record the coverage under *Against the source*. Use `found`, `found in part`, `differs` or `not found` as appropriate. Record source comparison independently of evidence status and novelty.
 - Write *What would end it* now, before any result.
 - Record `novelty` honestly; `new` needs a literature search described in the record.
 

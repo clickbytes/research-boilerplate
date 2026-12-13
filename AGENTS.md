@@ -10,6 +10,8 @@ Use English for repository text. Preserve original sources with translations whe
 
 **Before switching threads, record anything unresolved.** Use `python research.py new task "TITLE"` for work owed, or `python research.py new question "TITLE"` for a fork in the thinking. Never delete or renumber records.
 
+Before handoff, [record significant findings](docs/RECORDS.md#record-significant-findings-before-handoff), including negative and inconclusive results. Give the relevant IDs and the next question.
+
 ## Rules for the work in hand
 
 Read each applicable guide before the activity. Its rules are mandatory.
