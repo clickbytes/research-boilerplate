@@ -20,13 +20,15 @@ These example addresses refer to the template. Use the IDs returned by your chec
 | Command | What it returns |
 | --- | --- |
 | `start [--focus TEXT]` | Branch, changed path count, current decisions, reversals, running iterations and a short list of work. Focus ranks the scope and filters actionable items. Counts cover all work. Use `work` to see the rest. |
-| `find TEXT [--limit N]` | Up to five ranked matches by default. Each lists its ID, status, title, matching section or field and matching words. Search uses literal words and phrases. English function words carry little weight. |
+| `find TEXT [--limit N] [--offset N]` | Up to five ranked matches by default. Each lists its ID, status, matching section or field, matching words and title. Search uses literal words and phrases and filters common English function words when more specific terms are present. |
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
 | `impact ID [--depth N]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
 | `changes [--since REV]` | Compare the local Git commit with today's canonical records and referenced proofs, including staged, unstaged and untracked content. The default revision is HEAD. Renames appear as removal plus addition. Review affected records with `context`. |
 | `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
 | `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
+
+An exact address such as `find Q-0001#the-question` verifies one target. A missing target produces an error. For other queries the first page favours titles and defers lower-ranked body mentions. A footer such as `more 4 --offset 3` means four hits remain. Repeat the same query with `--offset 3` to skip the three results already seen. In JSON, `continuation` supplies this option. The offset counts delivered results even under a size limit. Restart from the first page if the working tree changes.
 
 Record sections use level-two headings outside fenced examples. Heading slugs remain valid, including the long prediction heading. For a passage whose name may change, write `## Custom heading {#stable-key}`. Both the heading slug and the explicit key resolve. Duplicate aliases, dangling relations and unsafe proof paths are errors. Generated views, the manuscript, evaluation prompts and answer keys are outside the search index. Findings use the underlying claims.
 
@@ -72,6 +74,6 @@ For an MCP client, configure stdio with the absolute path to the Python interpre
 }
 ```
 
-The server exposes `find(query, limit?)`, `get(addresses)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
+The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `context(id)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
 
 Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.
