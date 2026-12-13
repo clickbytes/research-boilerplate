@@ -271,6 +271,9 @@ def preview(graph, scope, passages, previous=None, *, context=False, summary="",
     review = {}
     if context:
         content["support"], review = _support(graph, passages, saved.get("support", {}))
+    # A new hit beyond the current page can change the footer alone. Older
+    # untracked receipts lack this digest and need one explicit comparison.
+    if summary or context:
         content["summary"] = _digest(summary)
     raw = json.dumps(content, sort_keys=True, separators=(",", ":"))
     changed = {k: v for k, v in passages.items() if old.get(k) != hashes[k]}
