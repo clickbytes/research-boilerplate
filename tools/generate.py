@@ -19,6 +19,7 @@ A marker is a line of its own, never a string inside a sentence:
     <!-- standing -->           what stands: counts by status, and the claims
     <!-- open -->               open questions and tasks, by who has to move them
     <!-- versions -->           the newest rows of VERSIONS.md
+    <!-- timeline -->           dated observations with their arguments and linked reconstructions
     <!-- table: claims -->      every claim with its status
     <!-- table: questions -->   the questions that are not settled
     <!-- table: decisions -->   the decisions in force
@@ -30,12 +31,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
+import timeline  # noqa: E402
 
 NOTE = R.GENERATED_NOTE
 AWAY = ["access", "laboratory", "field", "author", "person"]
 
 MARKERS = ["version", "status", "latest", "statement", "state", "now", "overturned", "standing", "open",
-           "versions", "table: claims", "table: questions", "table: decisions"]
+           "versions", "timeline", "table: claims", "table: questions", "table: decisions"]
 # Any marker-shaped line, known or not, so that the validator can name an unknown one.
 ANY_MARKER_RE = re.compile(r"^<!-- ([a-z]+(?:: [a-z]+)?) -->[ 	]*$", re.M)
 RECENT = 5
@@ -346,6 +348,8 @@ def render(text, k, base=""):
         name = m.group(1)
         if name == "statement":
             return statement_block()
+        if name == "timeline":
+            return timeline.chapter(k, base)
         if name == "state":
             return state_block()
         if name == "now":

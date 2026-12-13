@@ -4,6 +4,8 @@
     python research.py stat                      the state in counts
     python research.py show C-0001               one record, whole
     python research.py context C-0001            one record and what it rests on, short enough to paste
+    python research.py context C-0001#argument   a single section with status and source IDs
+    python research.py timeline [--as-of YEAR]   compact event list, optionally limited by witness date
     python research.py work                      who can move what: the partition by `needs`
     python research.py new claim "TITLE"         a new record from its template, with the next identifier
     python research.py set T-0001 status done    change one field; undone if the validator refuses it
@@ -22,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import records as R  # noqa: E402
 import check  # noqa: E402
 import generate  # noqa: E402
+import timeline  # noqa: E402
 
 
 def _get(ident):
@@ -44,9 +47,33 @@ def cmd_show(args):
     return 0
 
 
+def cmd_timeline(args):
+    if args and (len(args) != 2 or args[0] != "--as-of" or not re.fullmatch(r"[0-9]{4}", args[1])):
+        sys.exit("usage: python research.py timeline [--as-of YEAR]")
+    rows = timeline.steps(R.load("claim"), int(args[1]) if args else None)
+    if not rows:
+        print("No matching dated observations in this collection.")
+    for rec in rows:
+        f = rec["fields"]
+        print("%s | %s %s | %s | %s %s | %s" % (timeline.period(f), rec["id"], f["status"],
+              f["title"], f["basis"], f["witness"], ", ".join(R.aslist(rec, "sources"))))
+    return 0
+
+
 def cmd_context(args):
-    rec, every = _get(args[0]), R.load_all()
+    ident, sep, key = args[0].partition("#")
+    rec = _get(ident)
     f = rec["fields"]
+    if sep:
+        names = [name for name in re.findall(r"^## (.+)$", rec["body"], re.M)
+                 if re.sub("[^a-z0-9]+", "-", name.lower()).strip("-") == key]
+        if len(names) != 1:
+            sys.exit("unknown or ambiguous section " + args[0])
+        print("%s | %s | %s" % (args[0], f.get("status", f.get("reading_level", "")),
+                                ", ".join(R.aslist(rec, "sources"))))
+        print(R.section(rec["body"], names[0]) or "(empty)")
+        return 0
+    every = R.load_all()
     print("%s · %s · %s" % (rec["id"], rec["kind"], f.get("title", "")))
     print("status: %s" % f.get("status", ""))
     lead = R.KINDS[rec["kind"]]["sections"][0]
@@ -168,7 +195,7 @@ def cmd_check(args):
     return code
 
 
-COMMANDS = {"stat": cmd_stat, "show": cmd_show, "context": cmd_context, "work": cmd_work,
+COMMANDS = {"stat": cmd_stat, "show": cmd_show, "context": cmd_context, "work": cmd_work, "timeline": cmd_timeline,
             "new": cmd_new, "set": cmd_set, "check": cmd_check}
 
 

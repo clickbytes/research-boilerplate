@@ -22,6 +22,7 @@ import records as R  # noqa: E402
 PROSE = ["HYPOTHESIS.md", "CHANGELOG.md", "analysis/README.md"]
 
 import generate  # noqa: E402
+import timeline  # noqa: E402
 
 MARKERS = generate.MARKERS
 MARKER_RE = generate.ANY_MARKER_RE
@@ -73,6 +74,7 @@ def check_frontmatter(s):
 
 def check_fields(s):
     """Required fields are present, lists are lists, and every enumerated value is a known one."""
+    timeline.validate(s)
     for r in s.good:
         spec, f = R.KINDS[r["kind"]], r["fields"]
         for key in spec["required"]:
@@ -156,6 +158,7 @@ def check_links(s):
     for r in s.of("claim"):
         _refs(s, r, "assumes", ["claim"])
         _refs(s, r, "sources", ["source"])
+        _refs(s, r, "reconstructions", ["claim"])
     for r in s.of("question"):
         for t in _refs(s, r, "blocks", ["question"]):
             if r["id"] not in R.aslist(t, "blocked_by"):

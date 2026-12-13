@@ -33,7 +33,7 @@ KINDS = {
         "prefix": "C",
         "required": ["id", "kind", "title", "type", "status", "novelty",
                      "statement_check", "introduced", "sources", "assumes", "evidence"],
-        "lists": ["sources", "assumes", "evidence"],
+        "lists": ["sources", "assumes", "evidence", "reconstructions"],
         "enums": {
             "type": ["assumption", "observation", "computation", "theorem", "conjecture"],
             "status": ["assumed", "reported", "checked", "reproduced", "computed",
