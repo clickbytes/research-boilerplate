@@ -1,6 +1,7 @@
 """Independent, opt-in AI review. Results are hypotheses and never edit records."""
 
 import argparse
+import math
 import datetime
 import json
 import os
@@ -334,6 +335,8 @@ def _parse_prices(values):
         if not sep or not model or len(parts) != 2:
             raise ValueError("price must be MODEL=INPUT_PER_MILLION,OUTPUT_PER_MILLION")
         result[model] = (float(parts[0]), float(parts[1]))
+        if any(not math.isfinite(rate) or rate < 0 for rate in result[model]):
+            raise ValueError("prices must be finite and nonnegative")
     return result
 
 
@@ -404,8 +407,11 @@ def main(argv):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("Local panel receipt: " + str(target))
-        if args.remote and (receipt["limits"]["failed_attempts"] or receipt["limits"]["cost_overrun"]):
-            print("panel: remote call failure or cost overrun recorded; inspect receipt", file=sys.stderr)
+        if args.remote and (not receipt["totals"]["attempts"] or receipt["limits"]["failed_attempts"]
+                            or receipt["limits"]["cost_overrun"]
+                            or any(row["model"] and row["status"] == "not attempted"
+                                   for row in receipt["attempts"])):
+            print("panel: skipped, failed or over-budget review recorded; inspect receipt", file=sys.stderr)
             return 1
         return 0
     except (ValueError, OSError, json.JSONDecodeError) as error:

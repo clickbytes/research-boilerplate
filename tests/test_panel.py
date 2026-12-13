@@ -31,6 +31,14 @@ class PanelTests(unittest.TestCase):
             },
         }
 
+    def test_no_remote_attempt_is_not_a_success(self):
+        with patch.object(P.R, "load_all", return_value=self.records), patch.object(
+                P.settings, "load", return_value=FLAGS), patch.object(Path, "write_text"):
+            self.assertEqual(P.main(["review", "C-0001", "--remote", "--endpoint", "https://example.invalid"]), 1)
+        for rate in ("nan", "-1", "inf"):
+            with self.assertRaises(ValueError):
+                P._parse_prices([f"model={rate},1"])
+
     def test_blind_role_prompts_share_only_same_snapshot(self):
         with (
             patch.object(P.R, "load_all", return_value=self.records),
