@@ -30,6 +30,13 @@ def run(label, args):
 
 
 def main(argv):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import settings
+    try:
+        settings.load(ROOT)
+    except (OSError, ValueError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
     if argv == ["--check"]:
         return run("validate and compare", ["tools/check.py"])
     if argv == ["--test"]:
