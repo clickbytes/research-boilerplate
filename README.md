@@ -4,7 +4,28 @@
 <!-- fork:start -->
 ## Start a research project
 
-Fork this repository on GitHub and make a full clone of **your fork**. In the clone, run the following command with Git and Python `3.10+` available.
+This branch contains the reusable template and the [local ResearchGraph CLI](docs/CLI.md). To try the tools on a populated project first, open the [Newton walkthrough](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md).
+
+Fork this repository on GitHub with **all branches**. With Git and Python `3.10+` installed, clone the template branch of **your fork**. Substitute your GitHub owner and repository name.
+
+```sh
+git clone --branch research/fork-bootstrap https://github.com/OWNER/REPOSITORY.git
+cd REPOSITORY
+```
+
+<details>
+<summary>My fork has only main</summary>
+
+In a clean clone of your fork, fetch the template directly. This keeps `origin` pointing at your fork.
+
+```sh
+git fetch https://github.com/clickbytes/research-boilerplate.git research/fork-bootstrap
+git switch -c research/fork-bootstrap FETCH_HEAD
+```
+
+</details>
+
+Run the setup command once from the clone root.
 
 ```sh
 python init.py --fork
