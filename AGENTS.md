@@ -8,6 +8,8 @@ Use English for repository text. Preserve original sources with translations whe
 2. Run `git status --short --branch`. Compare with the handoff. If the branch moved, read intervening commits first. Preserve other contributors' edits.
 3. Read only what the task needs. With `python research.py`, use `find "words"` to locate IDs, `trace ID` for dependencies, `outline ID` for section names, `get ID#section` for exact text and `context ID` for evidence and limits. See [CLI](docs/CLI.md).
 
+After startup run `python research.py handoff`. Read the selected packet or checkpoint. Use `python research.py discover` and [the agent guide](docs/AGENTS-CLI.md) for structured operations. Where the user asks to start a new project in their clean fork, run `python init.py --fork` once before adding records. Use the user's language to explain the current finding, its limits and any decision that needs them. Handle routine commands yourself.
+
 **Before switching threads, record anything unresolved.** Use `python research.py new task "TITLE"` for work owed, or `python research.py new question "TITLE"` for a fork in the thinking. Never delete or renumber records.
 
 Before handoff, [record significant findings](docs/RECORDS.md#record-significant-findings-before-handoff), including negative and inconclusive results. Give the relevant IDs and the next question.
