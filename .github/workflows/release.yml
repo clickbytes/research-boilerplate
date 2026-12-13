@@ -61,4 +61,4 @@ jobs:
           python tools/release.py --notes > notes.md
           git tag "$tag"
           git push origin "$tag"
-          gh release create "$tag" --title "$tag" --notes-file notes.md build/paper.md build/BRIEF.md
+          gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md build/paper.md build/BRIEF.md
