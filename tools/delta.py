@@ -1,5 +1,7 @@
 """Compare canonical inputs with local Git blobs or an explicit passage receipt."""
 
+from collections import defaultdict
+from dataclasses import dataclass
 import hashlib
 import io
 import json
@@ -119,8 +121,8 @@ def changes(graph, since="HEAD") -> list[str]:
         old, new = proofs.get(path), graph.proof_texts.get(path)
         if old == new:
             continue
-        previous = _addresses(path, {}, parse_sections(old)) if old is not None else None
-        current = _addresses(path, {}, graph.proofs[path]) if new is not None else None
+        previous = _addresses(path, {}, parse_sections(old, include_heading=True)) if old is not None else None
+        current = _addresses(path, {}, parse_sections(new, include_heading=True)) if new is not None else None
         edits = _diff(path, previous, current)
         lines.extend(edits)
         touched = {edit.split(" ", 1)[1] for edit in edits}
@@ -157,47 +159,127 @@ def _receipt(path, previous, scope):
         saved = json.loads(raw)
         if not isinstance(saved, dict) or any(saved.get(k) != v for k, v in scope.items()):
             raise ValueError
-        hashes = saved.get("passages")
-        if not saved.get("revision") or not isinstance(hashes, dict) or not all(
-                isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in hashes.values()):
+        if not saved.get("revision"):
             raise ValueError
-        return hashes
+        required = ("passages", "support") if scope["schema"] == "researchgraph-receipt/2" else ("passages",)
+        for key in required:
+            hashes = saved.get(key)
+            if not isinstance(hashes, dict) or not all(
+                    isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in hashes.values()):
+                raise ValueError
+        return saved
     except (ValueError, OSError, RuntimeError) as exc:
         raise ValueError("missing, stale or mismatched receipt, make a fresh read without --since-receipt") from exc
 
 
-def compare(graph, scope: str, passages: dict[str, str], previous: str | None = None,
-            *, save: bool = True) -> tuple[str, dict[str, str], list[str], list[str]]:
-    """Opt in to a local receipt. Always render passages anew before comparing.
+def _support(graph, passages, previous):
+    """Fingerprint evidence separately from visible text. Follow only evidentiary edges."""
+    pending = {match[0] for key in passages if (match := R.ID_RE.match(key))}
+    fingerprints, proof_parts = {}, {}
+    dependents = defaultdict(set)
+    while pending:
+        ident = pending.pop()
+        if ident in fingerprints:
+            continue
+        fingerprints[ident] = _digest(graph.texts[ident])
+        for field in ("assumes", "sources", "answered_by"):
+            for target in graph.edges[ident].get(field, ()):
+                dependents[target].add(ident)
+                pending.add(target)
+        if graph.records[ident]["kind"] == "claim":
+            link = graph.proof(ident)
+            if link:
+                path, _, fragment = link.partition("#")
+                if fragment and path not in proof_parts:
+                    proof_parts[path] = parse_sections(graph.proof_texts[path], include_heading=True)
+                body = proof_parts[path][fragment] if fragment else graph.proof_texts[path]
+                fingerprints[link] = _digest(body)
+                dependents[link].add(ident)
 
-    A different content revision is expected after an edit. Only addresses with
-    identical rendered content in the same checkout and query scope are reused.
-    Use save=False to size a response before committing to a receipt.
-    """
+    review = {}
+    for cause in sorted(fingerprints) if previous else ():
+        if fingerprints[cause] == previous.get(cause):
+            continue
+        affected = set()
+        queue = [cause]
+        while queue:
+            node = queue.pop()
+            if node not in affected:
+                affected.add(node)
+                queue.extend(dependents[node])
+        review[cause] = sorted(affected - {cause})
+    return fingerprints, review
+
+
+@dataclass
+class Receipt:
+    directory: Path
+    raw: str
+    token: str
+    changed: dict[str, str]
+    reused: list[str]
+    invalidated: list[str]
+    review: dict[str, list[str]]
+    unchanged: bool
+
+    def save(self):
+        """Publish the exact preview after the complete reply has passed its limit."""
+        try:
+            if self.directory.resolve() != self.directory:
+                raise ValueError("unsafe receipt directory")
+            self.directory.mkdir(parents=True, exist_ok=True)
+            tmp = tempfile.NamedTemporaryFile(dir=self.directory, delete=False)
+            try:
+                with tmp:
+                    tmp.write(self.raw.encode("utf-8"))
+                os.replace(tmp.name, self.directory / (self.token + ".json"))
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+        except (OSError, RuntimeError) as exc:
+            raise ValueError("cannot access the local receipt directory") from exc
+
+
+def _checkout(root):
+    """Bind detached checkouts to an object even when no branch name is available."""
+    branch = R.branch()
+    if not branch and (root / ".git").exists():
+        return "detached:" + _git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
+    return branch
+
+
+def preview(graph, scope, passages, previous=None, *, context=False, summary=""):
+    """Build the reply without writing. Context receipts also track the basis for reuse."""
     root = Path(R.ROOT).resolve()
     directory = root / ".researchgraph" / "receipts"
-    identity = {"schema": "researchgraph-receipt/1", "project": _digest(os.path.normcase(str(root))),
-                "branch": _digest(R.branch()),
+    identity = {"schema": "researchgraph-receipt/2" if context else "researchgraph-receipt/1",
+                "project": _digest(os.path.normcase(str(root))), "branch": _digest(_checkout(root)),
                 "scope": _digest(scope)}
     try:
         if directory.resolve() != directory:
             raise ValueError("unsafe receipt directory")
-        old = _receipt(directory, previous, identity) if previous is not None else {}
-        hashes = {key: _digest(value) for key, value in passages.items()}
-        raw = json.dumps(dict(identity, revision=graph.revision, passages=hashes),
-                         sort_keys=True, separators=(",", ":"))
-        token = _digest(raw)[:20]
-        if save and token != previous:
-            directory.mkdir(parents=True, exist_ok=True)
-            tmp = tempfile.NamedTemporaryFile(dir=directory, delete=False)
-            try:
-                with tmp:
-                    tmp.write(raw.encode("utf-8"))
-                os.replace(tmp.name, directory / (token + ".json"))
-            finally:
-                Path(tmp.name).unlink(missing_ok=True)
     except (OSError, RuntimeError) as exc:
         raise ValueError("cannot access the local receipt directory") from exc
+    saved = _receipt(directory, previous, identity) if previous is not None else {}
+    old = saved.get("passages", {})
+    hashes = {key: _digest(value) for key, value in passages.items()}
+    content = dict(identity, revision=graph.revision, passages=hashes)
+    review = {}
+    if context:
+        content["support"], review = _support(graph, passages, saved.get("support", {}))
+        content["summary"] = _digest(summary)
+    raw = json.dumps(content, sort_keys=True, separators=(",", ":"))
     changed = {k: v for k, v in passages.items() if old.get(k) != hashes[k]}
     reused = [k for k in passages if k not in changed]
-    return token, changed, reused, sorted(old.keys() - hashes.keys())
+    unchanged = bool(saved) and hashes == old and content.get("support") == saved.get("support") and (
+        content.get("summary") == saved.get("summary"))
+    return Receipt(directory, raw, _digest(raw)[:20], changed, reused,
+                   sorted(old.keys() - hashes.keys()), review, unchanged)
+
+
+def compare(graph, scope: str, passages: dict[str, str], previous: str | None = None,
+            *, save: bool = True) -> tuple[str, dict[str, str], list[str], list[str]]:
+    """Compare rendered passages alone for callers that do not track context."""
+    plan = preview(graph, scope, passages, previous)
+    if save and plan.token != previous:
+        plan.save()
+    return plan.token, plan.changed, plan.reused, plan.invalidated

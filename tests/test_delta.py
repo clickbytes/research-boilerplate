@@ -168,6 +168,14 @@ class Changes(Project):
         self.assertEqual(delta.changes(Graph()), [])
         self.assertIn("deleted proofs/new.md", delta.changes(Graph(), "alternate"))
 
+    def test_detached_revisions_do_not_share_receipts(self):
+        self.git("commit", "--allow-empty", "-qm", "same files")
+        self.git("switch", "--detach", "HEAD")
+        token = delta.compare(Graph(), "read", {"C-0341": "text"})[0]
+        self.git("switch", "--detach", "HEAD~1")
+        with self.assertRaisesRegex(ValueError, "fresh read"):
+            delta.compare(Graph(), "read", {"C-0341": "text"}, token)
+
     def test_invalid_ref_or_path_cannot_be_a_revision(self):
         graph = Graph()
         for value in ("--help", "../main", "HEAD:claims/C-0341.md", "HEAD..main", "nonexistent"):

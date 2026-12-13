@@ -62,7 +62,14 @@ python research.py context Q-0001 --json --receipt
 python research.py context Q-0001 --json --since-receipt TOKEN
 ```
 
-Reuse the same command, order, options, project and branch. Keep the prior result in the client. Update it with changed passages, drop invalidated addresses and keep only the explicitly reused entries. Receipts hash rendered passages. A changed premise can leave the text of dependent conclusions unchanged. Consult `impact` before relying on them. A receipt on `changes` describes its summary lines. Use a receipt on `get` or `context` to track changed text.
+Reuse the same command, order, options, project and branch. Keep the prior result in the client. Use the latest returned receipt on the next call. At a detached HEAD the receipt is specific to that commit. If the read fails, keep the last successful response until you can make a fresh read.
+
+`context ID` hashes both the rendered passages and their supporting records. It follows `assumes`, `sources` and `answered_by`, including omitted sections. A proof citation tracks the cited heading and body or the whole file for a file-level citation. A change to a sibling section alone does not trigger review. Ordinary mentions and historical reconstructions are not evidence links. External sites and the contents of test scripts are outside this comparison.
+
+- An unchanged text response confirms reuse of the whole previous selection. JSON lists the reused addresses explicitly. Replace changed passages, drop invalidated addresses and retain the reused text.
+- A `review` line maps a changed input to the records that depend on it in this context. In JSON, `review` maps each cause to an array of IDs. A reused statement may still need review. Inspect the cause with `get` and use `impact` for dependencies outside this selection. Status changes remain manual.
+- Exact selectors, `get`, `changes` and other read commands compare only their returned passages. For example, a receipt on `changes` tracks its summary lines.
+- Context receipts made before supporting records were tracked require a fresh read. This upgrade affects only whole-record `context ID` calls.
 
 The ignored `.researchgraph/receipts/` directory stores fingerprints, addresses and scope metadata. A missing, damaged or foreign receipt requires a fresh read. Ordinary reads never create this directory. The `--json` response schema is `researchgraph/1` with `revision`, `command`, `passages`, `complete`, `omitted`, `continuation` and `accounting`. Completeness describes the required evidence of this query. It does not certify the underlying research.
 

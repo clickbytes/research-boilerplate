@@ -157,14 +157,24 @@ def render(g, command, args, selection):
         if command == "find" and omitted:
             more = f"--offset {args.offset + len(passages)}"
         meta = {}
+        receipt = None
         if with_receipt:
-            full = passages
-            token, passages, reused, expired = delta.compare(g, scope, full, args.since_receipt, save=False)
-            meta = {"receipt": token, "reused": reused, "invalidated": expired}
+            tracked = command == "context" and not exact
+            receipt = delta.preview(g, scope, passages, args.since_receipt, context=tracked,
+                                    summary=dumps([omitted, more]))
+            passages = receipt.changed
+            meta = {"receipt": receipt.token, "reused": receipt.reused, "invalidated": receipt.invalidated}
+            if tracked:
+                meta["review"] = receipt.review
         if args.json:
             result = dumps(dict(schema=SCHEMA, command=command, revision=g.revision, complete=True,
                                 accounting=unit, passages=passages, omitted=omitted,
                                 continuation=more or None, **meta))
+        elif receipt and tracked and receipt.unchanged:
+            result = f"unchanged | reused all {len(receipt.reused)}"
+            if args.budget:
+                result += " | " + unit
+            result += "\nreceipt " + receipt.token
         else:
             lines = list(passages.values())
             if not lines and not with_receipt:
@@ -185,13 +195,16 @@ def render(g, command, args, selection):
             if footer:
                 lines.append(" | ".join(footer))
             for key, value in meta.items():
-                if value:
+                if key == "review":
+                    for cause, affected in value.items():
+                        lines.append("review " + cause + (" -> " + ", ".join(affected) if affected else ""))
+                elif value:
                     lines.append(key + " " + (value if isinstance(value, str) else ", ".join(value)))
             result = "\n".join(lines)
         result += "\n"
         if not limit or size(result) <= limit:
-            if with_receipt:
-                delta.compare(g, scope, full, args.since_receipt)
+            if receipt and receipt.token != args.since_receipt:
+                receipt.save()
             return result
         if keep == 0 or with_receipt:
             raise ValueError(f"incomplete: budget {limit} {unit} cannot fit required evidence. "
