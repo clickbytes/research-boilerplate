@@ -8,9 +8,9 @@ The [CLI guide](../docs/CLI.md) covers the reusable tools. The [plan](../docs/RE
 
 | Frozen records | Previous start | Compact start | With record guide | With all three guides |
 | --- | ---: | ---: | ---: | ---: |
-| Template with example · `0a3e0d5` | 3,895 | 819 | 1,759 | 2,825 |
+| Template with example · `0a3e0d5` | 3,895 | 820 | 1,760 | 2,826 |
 | Newton · `fd49597` | 5,196 | 861 | 1,801 | 2,867 |
-| Open engineering work · `6b792f9` | 5,216 | 862 | 1,802 | 2,868 |
+| Open engineering work · `6b792f9` | 5,216 | 863 | 1,803 | 2,869 |
 
 These are returned tokens in `o200k_base` after the [draft checks](../tasks/T-0012.md) and updated instructions. The previous route reads AGENTS.md, the brief and `work`. The current route reads AGENTS.md and `start`. Both inspect `git status --short --branch` on clean disposable checkouts. The repository instructions count once per session, dropping from 3,206 to 640 tokens. Reading the record, iteration and delegation guides adds 940, 618 and 448 respectively. If the host already supplied the instructions, the Newton reads alone cost 1,990 and 221 tokens. The short Git hash may change these totals by a few tokens after edits.
 
@@ -93,6 +93,10 @@ These are three samples per size on Windows, excluding interpreter startup. File
 | C-0008 source, reading level, comparison mark and separate reconstructions | 206 | 62 | 34 |
 
 These are returned tokens in `o200k_base`. The batched read gets the related IDs and field names in advance. The other routes start from one ID. The trace neither quotes the claims nor supplies enough evidence to decide them. For substantive questions use `context`. The MCP server now offers both `outline` and `trace`, so the schema costs from the earlier model trial below cover a smaller tool list.
+
+## Deep and circular assumptions
+
+[T-0013](../tasks/T-0013.md) reproduces the former recursion failure with 1,100 linked claims. Run `python -m unittest tests.test_depth`. The unbounded response now includes each premise once, in dependency order. A 300-byte request for this chain fails with an explicit size diagnostic. A circular path remains available for inspection in `trace` and cannot become a completed `context` answer. The 35 existing comparison routes and six negative controls still pass.
 
 ## Decision
 

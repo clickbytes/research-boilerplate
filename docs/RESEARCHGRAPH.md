@@ -127,6 +127,10 @@ For example, follow `Q-0003 → answered_by → C-0014 → assumes → C-0012`. 
 
 **Thin MCP adapter.** Start read-only over local stdio with `find`, `get`, `context` and `impact`. Reuse the same result model and limits. Count tool schemas in the live test. Add further tools only when a measured task needs them. Never run evidence, write files or contact a remote through a retrieval call.
 
+## Follow-up verification
+
+The [evaluation report](../benchmarks/README.md) records the costs of starting a session, following up after edits, discovering section names, paging large results and tracing evidence. The [CLI guide](CLI.md) is the current interface. The original targets and calibration below are preserved for comparison. [Draft tests](../tests/test_drafts.py) exercise failed and interrupted edits. [Depth tests](../tests/test_depth.py) cover long chains, shared premises and circular support.
+
 ## Delivery sequence
 
 Each milestone ends in a reviewable change, its test and a before/after measurement. Keep tool changes separable from the Newton fixture. Run `python build.py --check` and the relevant tests before committing. Follow the repository's full suite and release rules. No release, external publication or programme hypothesis is part of this plan.

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import re
 
 import records as R
-from graph import SUPPORT_FIELDS
+from graph import PremiseCycle, SUPPORT_FIELDS, premise_order
 import timeline
 
 
@@ -177,6 +177,11 @@ def trace(g, ident, depth):
     mentions = sorted(set(g.mentions[ident]) - linked - scheduled - frontier)
     if mentions:
         result.required[ident] += " | mention only " + ", ".join(mentions)
+    roots = (i for i in result.required if g.records[i]["kind"] == "claim")
+    try:
+        premise_order(g.records, roots, set(), within=scheduled)
+    except PremiseCycle as exc:
+        result.add("warning", "review " + str(exc))
     if frontier:
         result.omitted["unexpanded"] = len(frontier)
         result.more = f"--depth {depth + 1}"
@@ -190,43 +195,48 @@ def context(g, ident):
     selected = Selection()
     seen = set()
 
-    def add(ident, *, related=False):
-        if ident in seen:
-            return
-        seen.add(ident)
+    def add_claim(ident, related):
         rec = g.records[ident]
         f = rec["fields"]
         sections = g.sections[ident]
+        parts = [label(rec) + " | " + sections.get("statement", "(missing statement)")]
+        refs = []
+        if R.aslist(rec, "assumes"):
+            refs.append("assumes " + ", ".join(R.aslist(rec, "assumes")))
+        proof = g.proof(ident)
+        if proof:
+            refs.append(proof)
+        refs.extend(R.aslist(rec, "evidence"))
+        for source in R.aslist(rec, "sources"):
+            refs.append("source " + source + " read as " + g.records[source]["fields"].get("reading_level", "?"))
+        if refs:
+            parts.append("  " + " | ".join(refs))
+        if R.aslist(rec, "sources"):
+            parts.append("  " + f.get("statement_check", "not compared") + " | " +
+                         sections.get("evidence", ""))
+        selected.add(ident + "#statement", "\n".join(parts))
+        for key in ("alternative-explanation", "against-the-source", "what-would-end-it"):
+            if not sections.get(key):
+                continue
+            address = ident + "#" + key
+            # Preserve competing readings of testimony. A question with multiple
+            # precise results can link to their individual falsifiers on demand.
+            critical = ident == root["id"] or (key == "alternative-explanation" and
+                        (related or f.get("status") in ("reported", "withdrawn", "refuted")))
+            selected.add(address, address + " | " + sections[key], optional=not critical)
+
+    def add(ident, *, related=False):
+        if ident in seen:
+            return
+        rec = g.records[ident]
         kind = rec["kind"]
         if kind == "claim":
-            for premise in R.aslist(rec, "assumes"):
-                add(premise)
-            parts = [label(rec) + " | " + sections.get("statement", "(missing statement)")]
-            refs = []
-            if R.aslist(rec, "assumes"):
-                refs.append("assumes " + ", ".join(R.aslist(rec, "assumes")))
-            proof = g.proof(ident)
-            if proof:
-                refs.append(proof)
-            refs.extend(R.aslist(rec, "evidence"))
-            for source in R.aslist(rec, "sources"):
-                refs.append("source " + source + " read as " + g.records[source]["fields"].get("reading_level", "?"))
-            if refs:
-                parts.append("  " + " | ".join(refs))
-            if R.aslist(rec, "sources"):
-                parts.append("  " + f.get("statement_check", "not compared") + " | " +
-                             sections.get("evidence", ""))
-            selected.add(ident + "#statement", "\n".join(parts))
-            for key in ("alternative-explanation", "against-the-source", "what-would-end-it"):
-                if not sections.get(key):
-                    continue
-                address = ident + "#" + key
-                # Preserve competing readings of testimony. A question with multiple
-                # precise results can link to their individual falsifiers on demand.
-                critical = ident == root["id"] or (key == "alternative-explanation" and
-                            (related or f.get("status") in ("reported", "withdrawn", "refuted")))
-                selected.add(address, address + " | " + sections[key], optional=not critical)
+            for claim in premise_order(g.records, [ident], seen):
+                add_claim(claim, related and claim == ident)
             return
+        seen.add(ident)
+        f = rec["fields"]
+        sections = g.sections[ident]
         selected.add(ident, label(rec) + " | " + f.get("title", ""))
         if kind == "question":
             answers = R.aslist(rec, "answered_by")
