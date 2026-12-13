@@ -1,5 +1,9 @@
 # Newton in the making
 
+**[ResearchGraph development plan](docs/RESEARCHGRAPH.md)** · [Next engineering task](tasks/T-0003.md)
+
+This branch uses Newton as a known-answer example for local retrieval. The historical questions below belong to the test data. See [the scope decision](decisions/D-0004.md).
+
 **[Read the opening chapter](build/paper.md#from-woolsthorpe-to-trinity)** · [Follow the grid proof](proofs/grid.md) · [Check the admission date](questions/Q-0004.md)
 
 Open [the interactive timeline](build/timeline.html) in a browser from your local clone. Select a year to see which dated accounts survive the cutoff.

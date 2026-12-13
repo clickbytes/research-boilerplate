@@ -10,7 +10,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-Nothing.
+- [T-0003](tasks/T-0003.md) · Freeze the Newton navigation cases and score the current CLI before changing it · needs data · raised in 0.2.0
 
 ## Work that needs someone or something outside
 

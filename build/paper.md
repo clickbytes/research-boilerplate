@@ -180,6 +180,7 @@ The college boundary is the next question. [Check the dates against the register
 | [D-0001](../decisions/D-0001.md) | The project is kept as a research compendium of records, with one validator and generated views | 2026-12-13 |
 | [D-0002](../decisions/D-0002.md) | Separate the date of an event from the date of the surviving account | 2026-12-13 |
 | [D-0003](../decisions/D-0003.md) | Follow the documents in time and defer the orbit comparison | 2026-12-13 |
+| [D-0004](../decisions/D-0004.md) | Use Newton as a regression fixture for local knowledge retrieval | 2026-12-13 |
 
 ## Claims and their evidence
 
