@@ -40,7 +40,7 @@ SECTION_KEYS = {
 }
 
 
-def _sections(text, kind):
+def _sections(text, kind, *, include_heading=False):
     """Keep one copy per passage. Resolve old heading slugs without indexing them twice."""
     sections, aliases = {}, {}
     headings = list(R.headings(text))
@@ -60,13 +60,14 @@ def _sections(text, kind):
                 raise ValueError("ambiguous section #" + alias)
             aliases[alias] = key
         end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
-        sections[key] = re.sub(r"<!--.*?-->", "", text[match.end():end], flags=re.S).strip()
+        start = match.start() if include_heading else match.end()
+        sections[key] = re.sub(r"<!--.*?-->", "", text[start:end], flags=re.S).strip()
     return sections, aliases
 
 
-def parse_sections(text, kind=""):
+def parse_sections(text, kind="", *, include_heading=False):
     """Return canonical passages for a record body or, with no kind, a proof."""
-    return _sections(text, kind)[0]
+    return _sections(text, kind, include_heading=include_heading)[0]
 
 
 def is_proof_path(rel):

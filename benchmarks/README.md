@@ -31,6 +31,23 @@ The compact route keeps the first priorities. It does not display the full queue
 
 Earlier search results failed the stricter relevance checks. These reductions describe the cost of the new response. They do not measure whole-session savings. On this discovery query the first page now costs the same as the scoped file search. Reading all the lower-ranked hits adds another call. The original measurements below and the reader panel remain a record of the earlier implementation. The model trials predate the change to search and the additional MCP offset parameter.
 
+## Repeat reads with evidence review
+
+[T-0007](../tasks/T-0007.md) replays five `context Q-0003` reads on two disposable copies of `762d1f6`. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/warm.py`. Each route keeps the latest receipt. The script compares the initial reply to the full context, verifies the changed premise and checks the exact records needing review after each edit.
+
+| Step | Full context each time | Earlier receipts | Current receipts |
+| --- | ---: | ---: | ---: |
+| Initial context | 276 | 290 | 292 |
+| Repeat | 276 | 76 | 24 |
+| Change C-0012 | 277 | 124 | 150 |
+| Change the exact transfer proof | 277 | 81 | 93 |
+| Repeat | 277 | 81 | 21 |
+| Total | 1,383 | 652 | 580 |
+
+These are observed tool responses in `o200k_base`. Receipt hashes depend on the checkout. The previous tool showed the new premise but missed both review paths and did not distinguish an edited proof from an unchanged selection. The new response names C-0013, C-0014 and Q-0003 after the premise edit, and only C-0013 and Q-0003 after the proof edit. The proof text itself still requires an exact read. Full reads alone cannot signal a change to the contents behind a stable citation.
+
+The short acknowledgement assumes the previous answer remains available. The measurements exclude requests, reasoning, any extra evidence reads and model output. Use an exact read when the desired address is already known. The earlier model trials below predate these changes.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.
