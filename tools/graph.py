@@ -247,6 +247,34 @@ def read_records(identifiers, *, proofs=False):
     return docs
 
 
+class PremiseCycle(ValueError):
+    """A circular path can be inspected but cannot serve as a derivation."""
+
+
+def premise_order(records, roots, seen, *, within=None):
+    """Iterative postorder in the author's order. Only assumes links are premises."""
+    ordered, active = [], {}
+    for root in roots:
+        stack = [(root, False)]
+        while stack:
+            ident, finish = stack.pop()
+            if finish:
+                active.pop(ident)
+                seen.add(ident)
+                ordered.append(ident)
+            elif ident in active:
+                path = list(active)[active[ident]:] + [ident]
+                if len(path) > 10:
+                    path = path[:5] + ["..."] + path[-4:]
+                raise PremiseCycle("assumption cycle " + " -> ".join(path))
+            elif ident not in seen:
+                active[ident] = len(active)
+                stack.append((ident, True))
+                stack.extend((target, False) for target in reversed(R.aslist(records[ident], "assumes"))
+                             if within is None or target in within)
+    return ordered
+
+
 class Graph(Documents):
     """One full snapshot. No get or impact query reopens files or executes evidence."""
 

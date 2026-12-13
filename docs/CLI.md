@@ -49,6 +49,8 @@ Use `trace ID` to decide which records to open. Each expanded ID appears on one 
 
 The map omits statements and arguments. Read `context ID` before drawing conclusions. A source comparison such as `found` is a comparison with what was read. A historical reconstruction or mention does not establish a result. The trace labels these separately and stops at them. An unanswered question can point to mentioned material without acquiring an answer. At the depth limit the footer counts the next distinct records left unexpanded. Repeat with the suggested depth to include them.
 
+`context` visits premises before the claims that depend on them, sharing repeated premises. A circular `assumes` path cannot establish a derivation. `context` reports the cycle instead of presenting it as complete evidence. `trace` keeps the map available and flags cycles within the expanded depth. Reciprocal mentions remain ordinary references.
+
 ### Discovering an address
 
 When you know the ID and need one part, `python research.py outline Q-0001` lists the available keys without the text. Append the chosen key to the ID, for example `python research.py get Q-0001#what-would-close-it`. A claim's outline also points to its proof. Pass the file path without a fragment to `outline` to see the other proof sections. Use `get` directly when the exact address is known.
