@@ -1,6 +1,6 @@
 # Newton in the making
 
-**[ResearchGraph development plan](docs/RESEARCHGRAPH.md)** · [Next engineering task](tasks/T-0003.md)
+**[ResearchGraph development plan](docs/RESEARCHGRAPH.md)** · [Evaluation](tasks/T-0003.md) · [Implementation](tasks/T-0004.md)
 
 This branch uses Newton as a known-answer example for local retrieval. The historical questions below belong to the test data. See [the scope decision](decisions/D-0004.md).
 
