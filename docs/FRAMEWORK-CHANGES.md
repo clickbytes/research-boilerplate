@@ -4,6 +4,9 @@
 
 These changes concern the working method and tools. Research outcomes and their direction belong in the project's [changelog](../CHANGELOG.md).
 
+- **Fork from main.** Initialise a standalone research project with [one setup command](FORK.md). The optional worked study stays on a separate branch.
+- **Compile and distribute.** Use the [publication guide](PUBLICATION.md) for HTML, Word, PDF, exchange formats, presentations, translations, offline archives, checksums and optional publication. CI exercises conversion separately from record checks.
+- **Check the argument.** Review [references](bibliography.md), [reproduce analyses](verification.md), [compare revisions](explore.md) and [prepare independent reviews](panel.md). The history audit now distinguishes an inherited sample from a new iteration at the same path.
 - **Resume work.** Start with branch state, reversals, active iterations and blockers. Use the work queue to separate independent tasks from decisions requiring the author.
 - **Read evidence.** Search locally, discover headings and quote exact addresses. Trace premises before opening the arguments. Review linked proofs, challenges and source limits in pages. Reverse review shows additional parents and separates mentions from dependencies.
 - **Review edits.** Compare working records and proofs against Git. A repeated context read can report a changed premise even when the displayed statement is unchanged. Recheck affected records manually.

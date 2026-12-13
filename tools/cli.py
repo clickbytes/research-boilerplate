@@ -26,7 +26,7 @@
     python research.py audit [--json]            inspect evidence and prediction history
     python research.py reproduce [--json]        rerun trusted analysis in a disposable copy
     python research.py editions                  prepare audience summaries and presentation
-    python research.py translation ACTION LANG   start, check, approve or export a translation
+    python research.py translation ACTION LANG   start, check, refresh, approve or export a translation
     python research.py publish --dry-run         assemble the site, archive and release locally
     python research.py serve [--port N]          preview the static site on localhost
     python research.py zenodo                    preview deposit metadata without uploading

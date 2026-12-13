@@ -135,3 +135,20 @@ For an MCP client, configure stdio with the absolute path to the Python interpre
 The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)`, `trace(id, depth?)`, `impact(id, depth?)` and `review(id, reverse?, details?, limit?, resume?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
 
 Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.
+
+## Prepare, inspect and publish
+
+Run the following from the project root. Replace the IDs and Git references with values from your checkout.
+
+| Task | Command | Guide |
+| --- | --- | --- |
+| Check references | `python research.py bibliography check` | [Imports and metadata](bibliography.md) |
+| Inspect evidence | `python research.py audit` | [Verification and reproduction](verification.md) |
+| Replay trusted work | `python research.py reproduce` | [Execution limits](verification.md) |
+| Compare revisions | `python research.py diff HEAD~1 HEAD` | [Graph, gaps and changes](explore.md) |
+| Prepare independent review | `python research.py panel review C-0001` | [Roles and costs](panel.md) |
+| Compile formats | `python research.py export all` | [Formats and settings](PUBLICATION.md) |
+| Prepare reader editions | `python research.py editions` | [Editions and translations](PUBLICATION.md) |
+| Explore locally | `python research.py serve` | [Portal](portal.md) |
+| Package a draft | `python research.py publish --dry-run` | [Archives and deployment](PUBLICATION.md) |
+| Inspect proposed deposit metadata | `python research.py zenodo` | [Author controls](PUBLICATION.md) |

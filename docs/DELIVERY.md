@@ -22,6 +22,8 @@ The author requested an implementation of the complete research and publishing w
 - The coordinator implements configuration, CLI routing, document conversion, publication orchestration, CI, packaging and end-to-end checks. Work in the reusable template. Keep the existing research study independent.
 - Wave one assigns independent executors for verification (`tools/verification.py`), graph analysis (`tools/explore.py`) and bibliography (`tools/bibliography.py`), each with matching `tests/test_NAME.py` and `docs/NAME.md`. The coordinator reviews each implementation and runs tests.
 - Wave two assigns isolated site, review and archival features after the shared interfaces are checked. Maintain a single owner per file. Recheck with independent readers before delivery.
+- The graph executor owns the offline portal, the bibliography executor owns the model panel, and the verification executor revises the audit after fixture tests. The coordinator owns editions, translation tracking, packaging, archive metadata, workflows and portal integration.
+- The author approved a technical pull request directly into main by merge commit after green CI for this template integration, without a research tag. Pages and Zenodo remain disabled.
 - Exercise empty fork, computational, mathematical, physical, literature and historical projects. Treat observed gaps as defects. Record evidence and outstanding author choices during handoff.
 
 ## Implementation facts
@@ -29,3 +31,9 @@ The author requested an implementation of the complete research and publishing w
 Use Python 3.10+, standard library for core commands, lazy imports for optional integrations, UTF-8, and explicit paths relative to `records.ROOT`. Each command module exposes `main(argv)` returning an integer, where the coordinator routes arguments as agreed per packet. `records.load_all()` maps IDs to records with fields, kind, body and path. Use the actual schema in `tools/records.py` and the [record rules](RECORDS.md). Never silently edit evidence or treat a warning as a verdict. Never execute arbitrary project code during a read-only audit. Write build products under ignored `dist/`. Use offline tests for network adapters. Keep credentials and local logs out of publications. Use synthetic fixtures in tests and label them as such.
 
 The author owns scope, external contact and publication. A successful local test does not establish a live deployment. GitHub Pages and archive deposits are optional. A technical change takes no research version.
+
+## Integration review
+
+The template is the reusable product. The worked study stays on its own branch. In a disposable checkout, the updated tools compiled the 54-record study, verified the offline archives and reproduced C-0013 and C-0014. Audit retained two warnings about their assumed premise C-0012. A regression test separates inherited example history from the first study iteration at the same path.
+
+The document job checks all formats, embedded figures, tables, equations, portal links and archive manifests. The Windows and Linux test matrix exercises the record workflow independently. See the [publication guide](PUBLICATION.md) for a repeatable local check. Live model billing, public deployment, deposit creation and a named project's first real release remain external operations controlled by its author.

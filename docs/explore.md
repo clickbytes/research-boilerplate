@@ -1,6 +1,6 @@
 # Dependency exploration
 
-`tools/explore.py` is a read-only standard-library interface over the canonical typed graph in `tools/graph.py`. It exposes `main(argv)` and is intended to be routed by the project CLI. The stable JSON schema identifier is `researchgraph-explore/1`.
+`tools/explore.py` is a read-only standard-library interface over the canonical typed graph in `tools/graph.py`. It exposes `main(argv)` and is routed by the project CLI. Prefix each command below with `python research.py`. The stable JSON schema identifier is `researchgraph-explore/1`.
 
 Commands:
 

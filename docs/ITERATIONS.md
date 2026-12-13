@@ -50,7 +50,7 @@ git status --short --branch
 ```
 
 4. Verify each suite passed. Commit the reviewed sources and generated files together. Open the pull request from the version branch to the project's own main. Confirm merge commits and Actions with contents write permission are enabled. Keep the version branch after the author's merge.
-5. Check the [release workflow](../.github/workflows/release.yml), tag target, notes and both attachments (`paper.md` and `BRIEF.md`). The workflow runs on a push to main. Enforce the pull request policy through repository settings.
+5. Check the [release workflow](../.github/workflows/release.yml), tag target, notes and the [publication attachments](PUBLICATION.md) including `paper.md`, `BRIEF.md`, configured formats, archives and `SHA256SUMS`. The workflow runs on a push to main. Enforce the pull request policy through repository settings.
 
 ### Diagnose a release
 

@@ -55,12 +55,16 @@ python research.py new iteration "First formulation" --question Q-0001 --status 
 
 Fill in the question, prediction and method, run `python build.py`, and commit the prediction before computing a result. Follow [the iteration rules](ITERATIONS.md) for the result, decision, records and changelog.
 
+## Preview your paper
+
+Install Pandoc, then run `python research.py export docx` to inspect the manuscript in Word. For the default combined export, install Chrome, Chromium or Edge as well and run `python research.py export`. Follow the [publication guide](PUBLICATION.md) for HTML, PDF, the offline site and optional deployment. Review `research.toml` before the first release.
+
 ## Release in your fork
 
 If GitHub Actions is disabled in your fork, enable it before the release. The release workflow needs permission to write repository contents. The optional findings index requires no configuration for a standalone project.
 
 1. After closing the iteration and adding an entry under `## Unreleased`, run `python tools/release.py --close`.
 2. Run `python build.py --check` and `python build.py --test`. Review and commit the changes.
-3. Push the version branch to your fork. Open a pull request with **your fork's `main`** as the base. The author's merge commit triggers the release workflow, which creates the tag and publishes the paper and brief.
+3. Push the version branch to your fork. Open a pull request with **your fork's `main`** as the base. The author's merge commit triggers the release workflow, which creates the tag and publishes the paper, brief, reader editions and archives when GitHub Releases is enabled.
 
 For subsequent iterations, start on the updated `main` and use `python tools/release.py --open 0.Y --question Q-NNNN` with the next minor version and the chosen question. For subsequent clones of the named project, run `python init.py` without `--fork`.

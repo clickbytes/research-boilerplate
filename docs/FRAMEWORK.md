@@ -81,6 +81,7 @@ Three rhythms sit on top of the single iteration, from TM: about every third ite
 | `VERSIONS.md` | `CHANGELOG.md`, iteration and decision records, the address in `CITATION.cff` | one line per released version: date, iteration, question, decision, whether the formulation changed, the way it cut, links to its tag and release. No tag is read, so it can be checked in a shallow clone |
 | `build/BRIEF.md` | the records and the changelog | the state on one page, leading with what was overturned |
 | `build/paper.md` | `manuscript/` in the order of `ORDER.txt`, with marker lines replaced by tables | the paper |
+| `dist/exports/` and `dist/publication/` | the checked paper, records and `research.toml` | [reader editions and site](PUBLICATION.md) |
 | `OPEN_QUESTIONS.md` | `questions/` | the forks and what closes each |
 | `TODO.md` | `tasks/` | what is owed, partitioned by who can move it |
 | `claims/README.md` | `claims/` | the index of claims |
@@ -101,10 +102,10 @@ The generated files are committed, so that a reader on the web and an agent on a
 
 ## 7. What the boilerplate leaves out, on purpose
 
-- **Typesetting as part of the validated build.** `build/paper.md` is the output. `tools/render.py` prints it to HTML and PDF with Pandoc (when present) and a headless browser, stamped as a draft with the commit; `python tools/render.py --hello` proves the toolchain on one page, and the `docs` job of `ci.yml` runs it on a runner. A project that needs LaTeX-grade formulas adds that as its own step. Bibliography rendering, several documents from one set of records and numbers taken into prose from the records are not done.
+- **Publisher-specific typesetting.** The [publication pipeline](PUBLICATION.md) converts the validated manuscript into reader and exchange formats. Each project checks its journal style, figure quality and layout.
 - **Subject-specific kinds, grades and scales** (clue grades, evidentiary levels, the four meanings of *new*). They are the content of a project, defined by its decisions.
 - **A register of evidence gaps** (RA `EVIDENCE_GAPS.md`). The obligations that stand in its place are in [the record rules](RECORDS.md); a project that accumulates a negative record large enough to count makes it a kind.
-- **A second, blind grading** (RA `tools/grader.py`) and **a popular summary written by a model** (RA `tldr`). Both are worth having once there is something to grade or summarise.
+- **Automatic grading of research conclusions.** The [review panel](panel.md) isolates roles. The author assesses their suggestions and supplies the public summary.
 - **Errata to an older version than the highest.** Only the highest released version can take an erratum, as `0.Y.Z` on its own branch; fixing `0.Y` after `0.(Y+1)` has been released is not implemented, because it needs a branch from a tag and a rule for what then happens to `main`. A project that needs it writes that rule as a decision first. `--open` opens only the next `0.Y`.
 - **Machine-specific rules** (identity checks before a push, shell quirks). They belong in the project's own AGENTS.md.
 

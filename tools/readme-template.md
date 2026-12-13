@@ -3,7 +3,7 @@
 <!-- fork:start -->
 A Git repository for research you can check. Follow a question from prediction to decision, inspect the evidence behind each claim and see which conclusions depend on a changed assumption.
 
-**[Start a project](docs/FORK.md)** · [Working guide](docs/WORKFLOW.md) · [ResearchGraph CLI and MCP](docs/CLI.md) · [Try the Newton example](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md)
+**[Start a project](docs/FORK.md)** · [Publish a paper](docs/PUBLICATION.md) · [Working guide](docs/WORKFLOW.md) · [ResearchGraph CLI and MCP](docs/CLI.md) · [Try the Newton example](https://github.com/clickbytes/research-boilerplate/blob/research/newton/docs/WALKTHROUGH.md)
 
 ## Start a research project
 
@@ -37,6 +37,19 @@ python research.py impact C-0002 --depth 3
 ResearchGraph helps you answer three questions about a result. What supports it? What would overturn it? Which conclusions need another look if an input changes?
 
 Each claim, question, decision, source, task and iteration lives in a Markdown file with a stable ID. Git keeps the history. The same records supply the [paper](build/paper.md), [brief](build/BRIEF.md) and status below. You can read them offline with Git and Python `3.10+`. The core tools use the standard library.
+
+## Build the paper and preview the site
+
+Install Pandoc for HTML and Word. The default export also prints PDF with Chrome, Chromium or Edge. Use the [publication guide](docs/PUBLICATION.md) to choose formats in [research.toml](research.toml), check citations, translate the paper and configure an optional GitHub Pages deployment.
+
+```sh
+python research.py export             # dist/exports/paper.html, paper.docx, PDF, Markdown and JSON
+python research.py publish --dry-run  # prepare the site and offline archives locally
+python research.py publish --verify
+python research.py serve              # local preview at http://127.0.0.1:8000/
+```
+
+Open `dist/publication/site/index.html` to explore the evidence offline. Use `python research.py export all` for the additional exchange formats. Public Pages and Zenodo uploads are disabled by default.
 
 ## Work through a question
 
