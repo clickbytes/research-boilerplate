@@ -99,6 +99,28 @@ def find(g, query, limit, offset=0):
     return result
 
 
+def outline(g, addresses, *, fields=False):
+    """List only canonical, retrievable keys, never bodies or arbitrary paths."""
+    out = Selection()
+    for ident in addresses:
+        rec = g.records.get(ident)
+        if rec:
+            parts = [label(rec)]
+            sections = g.sections[ident]
+        elif ident in g.proofs:
+            parts = [ident]
+            sections = g.proofs[ident]
+        else:
+            raise ValueError("expected a record ID or indexed proof path, got " + ident)
+        parts.append(" ".join("#" + key for key in sections) or "(no sections)")
+        if rec and fields:
+            parts.append(" ".join("@" + key for key in rec["fields"]))
+        if rec and rec["kind"] == "claim" and g.proof(ident):
+            parts.append("proof " + g.proof(ident))
+        out.add(ident, " | ".join(parts))
+    return out
+
+
 def context(g, ident):
     if ident not in g.records:
         raise ValueError("unknown record " + ident)

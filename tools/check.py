@@ -22,6 +22,7 @@ import records as R  # noqa: E402
 PROSE = ["HYPOTHESIS.md", "CHANGELOG.md", "analysis/README.md"]
 
 import generate  # noqa: E402
+from graph import Graph  # noqa: E402
 import timeline  # noqa: E402
 
 MARKERS = generate.MARKERS
@@ -35,7 +36,8 @@ JUDGEMENT = re.compile(r"\b(best|better|worse|excellent|robust|significant(ly)?|
 
 
 class State:
-    def __init__(self):
+    def __init__(self, graph=None):
+        self.graph = graph
         self.records = []
         for kind in R.KINDS:
             self.records.extend(R.load(kind))
@@ -256,24 +258,43 @@ def check_sources(s):
                   "was compared with and what was missing" % mark)
 
 
-def check_ids(s):
-    """An identifier mentioned in a record or in the prose names a record that exists."""
-    texts = [(r["path"], R.read_text(R.path(r["path"]))) for r in s.records]
-    texts += [(p, R.read_text(R.path(p))) for p in PROSE if os.path.isfile(R.path(p))]
+def _prose_files():
+    texts = [(p, R.read_text(R.path(p))) for p in PROSE if os.path.isfile(R.path(p))]
     mdir = R.path("manuscript")
     if os.path.isdir(mdir):
         texts += [("manuscript/" + n, R.read_text(os.path.join(mdir, n)))
                   for n in sorted(os.listdir(mdir)) if n.endswith(".md")]
-    known = {r["id"] for r in s.records}
     for where, text in texts:
         # A GitHub project or owner can itself be named Q-2026. Only the prose cites records.
         if where == "HYPOTHESIS.md":
             text = re.sub(r"\A# .+: the hypothesis\n", "", text)
         elif where == "manuscript/00-front.md":
             text = re.sub(r"\A# .+\n\n[^\n]+\n", "", text)
-        for m in R.ID_RE.finditer(text):
+        yield where, R.reference_text(text)
+
+
+def check_ids(s):
+    """An identifier mentioned in a record or in the prose names a record that exists."""
+    known = {r["id"] for r in s.records}
+    texts = [(r["path"], R.reference_text(R.read_text(R.path(r["path"])))) for r in s.records]
+    for where, text in texts + list(_prose_files()):
+        for m in R.ID_RE.finditer(R.record_references(text)):
             if m.group(0) not in known:
                 s.err("ids", where, "mentions %s, and no such record exists" % m.group(0))
+
+
+def check_anchors(s):
+    """The build and the CLI must accept the same canonical research addresses."""
+    graph = s.graph or Graph()
+    for error in graph.errors:
+        where, _, problem = error.partition(": ")
+        match = R.ID_RE.match(where)
+        if match and match[0] in s.by_id:
+            where = s.by_id[match[0]]["path"]
+        s.err("anchors", where, problem or error)
+    for path, text in _prose_files():
+        for problem in graph.reference_errors(path, text):
+            s.err("anchors", path, problem)
 
 
 def check_version(s):
@@ -413,6 +434,7 @@ CHECKS = [
     ("evidence", check_evidence),
     ("sources", check_sources),
     ("ids", check_ids),
+    ("anchors", check_anchors),
     ("version", check_version),
     ("branch", check_branch),
     ("changelog", check_changelog),
@@ -422,8 +444,8 @@ CHECKS = [
 ]
 
 
-def run(generated=True):
-    s = State()
+def run(generated=True, *, graph=None):
+    s = State(graph)
     for name, fn in CHECKS:
         if name == "generated" and not generated:
             continue

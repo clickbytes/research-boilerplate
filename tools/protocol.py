@@ -7,6 +7,7 @@ import query
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 LIMITS = {"budget": {"type": "integer", "minimum": 1}, "max_bytes": {"type": "integer", "minimum": 1}}
 STRING = {"type": "string", "minLength": 1}
+ADDRESSES = {"type": "array", "items": STRING, "minItems": 1}
 
 
 def tool(name, description, required, **properties):
@@ -19,8 +20,9 @@ TOOLS = {
     obj["name"]: obj for obj in [
         tool("find", "Find ranked local record addresses.", "query", query=STRING,
              limit={"type": "integer", "minimum": 1}, offset={"type": "integer", "minimum": 0}),
-        tool("get", "Read exact IDs, ID#section, ID@field or proof fragments.", "addresses",
-             addresses={"type": "array", "items": STRING, "minItems": 1}),
+        tool("get", "Read exact IDs, ID#section, ID@field or proof fragments.", "addresses", addresses=ADDRESSES),
+        tool("outline", "List section keys of records or cited proofs.", "addresses",
+             addresses=ADDRESSES, fields={"type": "boolean"}),
         tool("context", "Read a record with its assumptions, evidence and limits.", "id", id=STRING),
         tool("impact", "Review reverse dependencies and mentions.", "id", id=STRING,
              depth={"type": "integer", "minimum": 1})
@@ -42,6 +44,12 @@ def call(name, arguments):
     flags = []
     for option, n in arguments.items():
         if option != key:
+            if option == "fields":
+                if type(n) is not bool:
+                    raise ValueError("expected boolean for fields")
+                if n:
+                    flags.append("--fields")
+                continue
             if type(n) is not int or n < schema["properties"][option]["minimum"]:
                 raise ValueError("invalid integer for " + option)
             flags.extend(["--" + option.replace("_", "-"), str(n)])

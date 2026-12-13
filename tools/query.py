@@ -13,7 +13,8 @@ import retrieve
 import session_state
 
 SCHEMA = "researchgraph/1"
-READS = ("get", "context", "find", "start", "work", "impact", "timeline", "changes", "status", "sync", "validate")
+READS = ("get", "outline", "context", "find", "start", "work", "impact", "timeline", "changes",
+         "status", "sync", "validate")
 
 
 def dumps(value):
@@ -63,6 +64,9 @@ def parser(command):
     if command == "get":
         p.add_argument("addresses", nargs="+", help="ID, ID#section, ID@field or proof file#section")
         p.add_argument("--body", action="store_true", help="one section with no header, ready to quote")
+    elif command == "outline":
+        p.add_argument("addresses", nargs="+", help="record IDs or paths of cited proofs")
+        p.add_argument("--fields", action="store_true", help="include field names on records")
     elif command == "find":
         p.add_argument("query")
         p.add_argument("--limit", type=positive, default=5)
@@ -99,7 +103,7 @@ def select(g, command, a):
         errors = list(g.errors)
         if command == "validate" and not errors:
             import check
-            errors.extend(check.run(generated=False).errors)
+            errors.extend(check.run(generated=False, graph=g).errors)
         if errors:
             raise ValueError("\n".join(errors))
         out.add("index", f"{command} ok | in-memory {g.revision} | {len(g.records)} records, "
@@ -113,6 +117,8 @@ def select(g, command, a):
             raise ValueError("--body takes one section, without JSON or receipts")
         for address in (a.addresses if command == "get" else [a.ident]):
             out.add(address, g.get(address, body=body))
+    elif command == "outline":
+        return retrieve.outline(g, a.addresses, fields=a.fields)
     elif g.errors:
         raise ValueError("invalid graph, run validate: " + g.errors[0])
     elif command == "find":

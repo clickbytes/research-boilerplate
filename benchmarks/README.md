@@ -48,6 +48,18 @@ These are observed tool responses in `o200k_base`. Receipt hashes depend on the 
 
 The short acknowledgement assumes the previous answer remains available. The measurements exclude requests, reasoning, any extra evidence reads and model output. Use an exact read when the desired address is already known. The earlier model trials below predate these changes.
 
+## Looking up a section name
+
+[T-0008](../tasks/T-0008.md) measures a reader who knows the record ID or proof file but needs to discover one section. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/outline.py` to replay `8cd0dc7`. The script reads an outline, looks up the expected key, then compares the exact body with the original file.
+
+| Target | Full read | Outline | Selected body | Two reads combined |
+| --- | ---: | ---: | ---: | ---: |
+| C-0013 falsifier | 218 | 34 | 27 | 61 |
+| I-0002 prediction | 517 | 22 | 86 | 108 |
+| Exact transfer in the grid proof | 684 | 24 | 270 | 294 |
+
+These are returned tokens in `o200k_base`. The evaluator knows the correct target. No model selected a key. The comparison excludes request costs and uses a full file or record as its baseline. A targeted heading search can be cheaper. When the complete address is known, skip the outline.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.

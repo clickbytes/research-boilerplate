@@ -171,6 +171,7 @@ CASES = {
     "evidence": (lambda r: claim(r, "tools/check.py", "tools/check.py::no_such_function"), "claims/C-9001.md"),
     "sources": (lambda r: claim(r, "statement_check: not compared", "statement_check: found"), "claims/C-9001.md"),
     "ids": (lambda r: write(r, "HYPOTHESIS.md", read(r, "HYPOTHESIS.md") + "\nSee T-9999.\n"), "HYPOTHESIS.md"),
+    "anchors": (lambda r: claim(r, "A statement.", "See [missing](#missing)."), "claims/C-9001.md"),
     "version": (lambda r: sub(r, "HYPOTHESIS.md", "**Version:** ", "**Version:** 9."), "HYPOTHESIS.md"),
     "changelog": (lambda r: sub(r, "CHANGELOG.md", "## Unreleased", "## Unreleased\n\n- An entry with no direction."),
                   "CHANGELOG.md"),
