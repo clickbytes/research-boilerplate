@@ -263,6 +263,11 @@ def check_ids(s):
                   for n in sorted(os.listdir(mdir)) if n.endswith(".md")]
     known = {r["id"] for r in s.records}
     for where, text in texts:
+        # A GitHub project or owner can itself be named Q-2026. Only the prose cites records.
+        if where == "HYPOTHESIS.md":
+            text = re.sub(r"\A# .+: the hypothesis\n", "", text)
+        elif where == "manuscript/00-front.md":
+            text = re.sub(r"\A# .+\n\n[^\n]+\n", "", text)
         for m in R.ID_RE.finditer(text):
             if m.group(0) not in known:
                 s.err("ids", where, "mentions %s, and no such record exists" % m.group(0))
@@ -368,7 +373,8 @@ def check_readme(s):
     for name in README_MARKERS:
         if "<!-- %s -->" % name not in text:
             s.warn("readme", rel, "marker '%s' is missing: that part of the README has no source" % name)
-    prose = re.sub(r"CC0( 1\.0)?|<3", "", _prose(text))  # the licence name and the heart of the licence note
+    # The project title comes from the author or repository name and may contain numbers.
+    prose = re.sub(r"CC0( 1\.0)?|<3", "", _prose(re.sub(r"\A# .+\n", "", text)))
     digit = re.search(r"\S*\d\S*", prose)
     if digit:
         s.warn("readme", rel, "'%s' is a number or a date typed into the template; it comes from the records" % digit.group(0))

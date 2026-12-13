@@ -2,7 +2,7 @@
 
 # Research Boilerplate
 
-AUTHOR NAME
+clickbytes
 
 **Version 0.1.0** · a research programme, not peer reviewed
 

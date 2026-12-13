@@ -1,6 +1,6 @@
 # Research Boilerplate
 
-AUTHOR NAME
+clickbytes
 
 <!-- version -->
 

@@ -3,7 +3,7 @@
 # The index (github.com/clickbytes/clickbytes) reads the findings itself, with `python tools/findings.py` on a
 # fresh clone. This job checks that the command runs on what was pushed, then sends the signal. Without the secret
 # CLICKBYTES_DISPATCH_TOKEN (a fine-grained token with "Contents: read and write" on the index repository) the
-# signal is skipped, and the index picks the change up on its daily run. Nothing here fails the push.
+# signal is skipped. Outside clickbytes, set CLICKBYTES_INDEX to opt into a specific index.
 name: findings
 
 on:
@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   notify:
+    if: github.repository_owner == 'clickbytes' || vars.CLICKBYTES_INDEX != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

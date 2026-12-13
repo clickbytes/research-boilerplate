@@ -7,8 +7,8 @@ abstract: >-
   with their evidence and status, the open questions, the decisions that
   reformulated it, and the code for every number the manuscript states.
 authors:
-  - name: "AUTHOR NAME"
-repository-code: "https://github.com/OWNER/REPO"
+  - name: "clickbytes"
+repository-code: "https://github.com/clickbytes/research-boilerplate"
 license: CC0-1.0
 version: "0.1.0"
 date-released: "2026-12-03"

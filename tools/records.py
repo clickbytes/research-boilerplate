@@ -234,6 +234,12 @@ def repo_url():
     return m.group(1).rstrip("/") if m else ""
 
 
+def is_template(root=ROOT):
+    """Only the uninitialised template contains the one-time fork instructions."""
+    p = os.path.join(root, "tools", "readme-template.md")
+    return os.path.isfile(p) and "<!-- fork:start -->" in read_text(p).splitlines()
+
+
 def branch():
     """The branch this checkout stands for, or '' when it is not known.
 
