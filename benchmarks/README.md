@@ -178,6 +178,8 @@ The unbudgeted response omits the encoding label. Its text was identical at ever
 
 ## Reproduction
 
+Use the [walkthrough clone command](../docs/WALKTHROUGH.md#open-the-example) to fetch the full history of both research branches. The startup comparison reads a snapshot from `research/fork-bootstrap` as well as snapshots from `research/newton`. A ZIP download lacks the Git objects, and a shallow or single-branch clone may lack some snapshots.
+
 Use an external output directory for transcripts. The commands below assume an empty working directory for the output paths and a shell variable `OUT` pointing to it. Run the scripts from the checkout root. The optional tokenizer needs an initial download of its vocabulary. No external model service is used.
 
 ```sh

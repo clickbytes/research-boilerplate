@@ -2,7 +2,9 @@
 
 ## Set up the clone
 
-Fork the template on GitHub, then make a full Git clone of your fork. Run this once at the root of the clean clone with Git and Python 3.10 or later installed.
+Use Git and Python 3.10 or later. Make a full clone of your GitHub fork, including the branch containing the template. Follow the branch selection instructions in the template README. A completed example project already has a name and cannot be initialised a second time.
+
+Run this once at the root of the clean template checkout.
 
 ```sh
 python init.py --fork
@@ -19,6 +21,18 @@ python init.py --fork --name "Estuary study" --author "A. Researcher"
 For an SSH host alias or a local remote, add `--repo owner/repository`. Use `--slug` to override the Python package name. Use `--keep-examples` to retain the sample calculation and records. By default the example is removed, leaving the initial framework decision, author task and formulation question.
 
 The first draft starts at `0.1.0` when that number is free. The script checks local tags, local version branches and the version branches fetched from `origin`. It starts after the highest occupied iteration, including the example if kept. For instance, a clone with `v0.1.0` starts on `version/0.2`. The project's changelog starts empty in both cases.
+
+## Check the result
+
+```sh
+git status --short --branch
+python research.py start
+python build.py --check
+```
+
+Expect a local `version/0.Y` branch with setup changes ready for review. In the default setup the author still needs to choose a formulation. A queue with no unaided work is expected. Use [the CLI guide](CLI.md) to read individual records and follow their evidence.
+
+If setup refuses the checkout, inspect `git remote get-url origin` and `git status --short --branch`. The remote must identify your fork unless you supply `--repo`. Save any existing edits before trying again. For an already named project, use `python init.py` without `--fork` to install the local check and rebuild.
 
 ## Start the first iteration
 
