@@ -20,12 +20,25 @@ class Selection:
     optional: dict = field(default_factory=dict)
     omitted: dict = field(default_factory=dict)
     more: str = ""
+    headers: dict = field(default_factory=dict)
 
     def add(self, address, text, *, optional=False):
         if not optional:
             self.optional.pop(address, None)
         if address not in self.required:
             (self.optional if optional else self.required)[address] = text
+
+    def grouped(self, passages):
+        """Only emit a group heading when its first row made the page."""
+        if not self.headers:
+            return passages
+        out = {}
+        for ident, text in passages.items():
+            if ident in self.headers:
+                group, heading = self.headers[ident]
+                out[group] = heading
+            out[ident] = text
+        return out
 
 
 def words(s):

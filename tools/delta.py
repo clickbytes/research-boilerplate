@@ -221,6 +221,7 @@ class Receipt:
     invalidated: list[str]
     review: dict[str, list[str]]
     unchanged: bool
+    reordered: bool
 
     def save(self):
         """Publish the exact preview after the complete reply has passed its limit."""
@@ -239,20 +240,21 @@ class Receipt:
             raise ValueError("cannot access the local receipt directory") from exc
 
 
-def _checkout(root):
+def checkout():
     """Bind detached checkouts to an object even when no branch name is available."""
     branch = R.branch()
-    if not branch and (root / ".git").exists():
+    if not branch and (Path(R.ROOT) / ".git").exists():
         return "detached:" + _git("rev-parse", "--verify", "HEAD").decode("ascii").strip()
     return branch
 
 
-def preview(graph, scope, passages, previous=None, *, context=False, summary=""):
+def preview(graph, scope, passages, previous=None, *, context=False, summary="", branch=None):
     """Build the reply without writing. Context receipts also track the basis for reuse."""
     root = Path(R.ROOT).resolve()
     directory = root / ".researchgraph" / "receipts"
     identity = {"schema": "researchgraph-receipt/2" if context else "researchgraph-receipt/1",
-                "project": _digest(os.path.normcase(str(root))), "branch": _digest(_checkout(root)),
+                "project": _digest(os.path.normcase(str(root))),
+                "branch": _digest(checkout() if branch is None else branch),
                 "scope": _digest(scope)}
     try:
         if directory.resolve() != directory:
@@ -262,7 +264,8 @@ def preview(graph, scope, passages, previous=None, *, context=False, summary="")
     saved = _receipt(directory, previous, identity) if previous is not None else {}
     old = saved.get("passages", {})
     hashes = {key: _digest(value) for key, value in passages.items()}
-    content = dict(identity, revision=graph.revision, passages=hashes)
+    order = _digest(json.dumps(list(hashes), separators=(",", ":")))
+    content = dict(identity, revision=graph.revision, passages=hashes, order=order)
     review = {}
     if context:
         content["support"], review = _support(graph, passages, saved.get("support", {}))
@@ -270,10 +273,11 @@ def preview(graph, scope, passages, previous=None, *, context=False, summary="")
     raw = json.dumps(content, sort_keys=True, separators=(",", ":"))
     changed = {k: v for k, v in passages.items() if old.get(k) != hashes[k]}
     reused = [k for k in passages if k not in changed]
-    unchanged = bool(saved) and hashes == old and content.get("support") == saved.get("support") and (
+    reordered = bool(saved) and order != saved.get("order")
+    unchanged = bool(saved) and not reordered and hashes == old and content.get("support") == saved.get("support") and (
         content.get("summary") == saved.get("summary"))
     return Receipt(directory, raw, _digest(raw)[:20], changed, reused,
-                   sorted(old.keys() - hashes.keys()), review, unchanged)
+                   sorted(old.keys() - hashes.keys()), review, unchanged, reordered)
 
 
 def compare(graph, scope: str, passages: dict[str, str], previous: str | None = None,

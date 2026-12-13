@@ -75,6 +75,8 @@ def parser(command):
         p.add_argument("--focus", default="")
     elif command == "work":
         p.add_argument("--state", choices=("actionable", "blocked", "active"))
+        p.add_argument("--limit", type=positive, help="maximum number of work items")
+        p.add_argument("--offset", type=nonnegative, default=0, help="skip already seen work items")
     elif command in ("context", "impact"):
         p.add_argument("ident")
         if command == "impact":
@@ -126,7 +128,7 @@ def select(g, command, a):
     elif command == "start":
         return session_state.start(g, a.focus)
     elif command == "work":
-        return session_state.work(g, a.state)
+        return session_state.work(g, a.state, a.limit, a.offset)
     elif command == "context":
         return retrieve.context(g, a.ident)
     elif command == "impact":
@@ -139,37 +141,94 @@ def select(g, command, a):
     return out
 
 
+def _text(command, args, unit, exact, passages, omitted, more, meta):
+    lines = list(passages.values())
+    if not lines and not meta:
+        lines.append("No matches.")
+    footer = []
+    if not exact and command in ("context", "start"):
+        footer.append("complete")
+    if command in ("find", "work") and omitted:
+        footer.append(f"more {sum(omitted.values())} {more}")
+    elif set(omitted) == {"extra"}:
+        footer.append(f"{omitted['extra']} optional sections available")
+    elif omitted:
+        footer.append("omitted " + ", ".join(f"{n} {reason}" for reason, n in omitted.items()))
+    if more and command not in ("find", "work"):
+        footer.append("more " + more)
+    if args.budget and not getattr(args, "body", False):
+        footer.append(unit)
+    if footer:
+        lines.append(" | ".join(footer))
+    for key, value in meta.items():
+        if key == "review":
+            for cause, affected in value.items():
+                lines.append("review " + cause + (" -> " + ", ".join(affected) if affected else ""))
+        elif value:
+            lines.append(key + " " + (value if isinstance(value, str) else ", ".join(value)))
+    return "\n".join(lines)
+
+
+def _pack(count, fits):
+    """Use geometric probes so a small page never has to format a long tail."""
+    if count <= 8:
+        # Short replies may change footer size markedly as optional sections drop.
+        return next((n for n in range(count, -1, -1) if fits(n)), None)
+    low, high = -1, 1
+    while high < count and fits(high):
+        low, high = high, min(count, high * 2)
+    # A complete page loses its continuation. Check it near the boundary.
+    if count - high <= 8 and fits(count):
+        return count
+    while low + 1 < high:
+        n = (low + high) // 2
+        if fits(n):
+            low = n
+        else:
+            high = n
+    return low if low >= 0 else None
+
+
 def render(g, command, args, selection):
-    """Add optional material only in whole passages. Never issue a receipt for unseen text."""
+    """Keep whole passages, measuring the final wire representation including LF."""
     limit = args.budget or args.max_bytes
     unit = "o200k_base" if args.budget else "bytes"
     encoder = tokenizer() if args.budget else None
-    def size(text):
-        return len(encoder.encode_ordinary(text)) if encoder else len(text.encode("utf-8"))
-
     exact = command == "get" or (command == "context" and ("#" in args.ident or "@" in args.ident))
     optional = list(selection.optional.items())
-    keep = len(optional) if command != "context" or args.details else 0
-    scope = dumps([command, {k: v for k, v in vars(args).items() if k not in ("receipt", "since_receipt")}])
-    # Receipts cover a fixed selection. Never shrink it based on the previous diff.
+    details = command != "context" or args.details
+    count = len(optional) if details else 0
+    tracked = command == "context" and not exact
     with_receipt = args.receipt or args.since_receipt is not None
-    while True:
+    if with_receipt:
+        branch = delta.checkout()
+        scope = dumps([command, {k: v for k, v in vars(args).items() if k not in ("receipt", "since_receipt")}])
+
+    def fits(text):
+        if not limit:
+            return True
+        size = len(encoder.encode_ordinary(text)) if encoder else len(text.encode("utf-8"))
+        return size <= limit
+
+    def reply(keep, previous=None):
         passages = {**selection.required, **dict(optional[:keep])}
         omitted = dict(selection.omitted)
         more = selection.more
         if keep < len(optional):
-            omitted["extra" if command == "context" and not args.details else "budget"] = len(optional) - keep
+            omitted["budget" if details else "extra"] = len(optional) - keep
             more = more or optional[keep][0]
-        if command == "find" and omitted:
+        if command in ("find", "work") and omitted:
             more = f"--offset {args.offset + len(passages)}"
+        passages = selection.grouped(passages)
         meta = {}
         receipt = None
         if with_receipt:
-            tracked = command == "context" and not exact
-            receipt = delta.preview(g, scope, passages, args.since_receipt, context=tracked,
-                                    summary=dumps([omitted, more]))
-            passages = receipt.changed
+            receipt = delta.preview(g, scope, passages, previous, context=tracked,
+                                    summary=dumps([omitted, more]), branch=branch)
             meta = {"receipt": receipt.token, "reused": receipt.reused, "invalidated": receipt.invalidated}
+            if receipt.reordered and receipt.changed and receipt.reused:
+                meta["order"] = list(passages)
+            passages = receipt.changed
             if tracked:
                 meta["review"] = receipt.review
         if args.json:
@@ -182,41 +241,38 @@ def render(g, command, args, selection):
                 result += " | " + unit
             result += "\nreceipt " + receipt.token
         else:
-            lines = list(passages.values())
-            if not lines and not with_receipt:
-                lines.append("No matches.")
-            footer = []
-            if not exact and command in ("context", "start"):
-                footer.append("complete")
-            if command == "find" and omitted:
-                footer.append(f"more {sum(omitted.values())} {more}")
-            elif set(omitted) == {"extra"}:
-                footer.append(f"{omitted['extra']} optional sections available")
-            elif omitted:
-                footer.append("omitted " + ", ".join(f"{n} {reason}" for reason, n in omitted.items()))
-            if more and command != "find":
-                footer.append("more " + more)
-            if args.budget and not getattr(args, "body", False):
-                footer.append(unit)
-            if footer:
-                lines.append(" | ".join(footer))
-            for key, value in meta.items():
-                if key == "review":
-                    for cause, affected in value.items():
-                        lines.append("review " + cause + (" -> " + ", ".join(affected) if affected else ""))
-                elif value:
-                    lines.append(key + " " + (value if isinstance(value, str) else ", ".join(value)))
-            result = "\n".join(lines)
-        result += "\n"
-        if not limit or size(result) <= limit:
-            if receipt and receipt.token != args.since_receipt:
-                receipt.save()
-            return result
-        if keep == 0 or with_receipt:
-            raise ValueError(f"incomplete: budget {limit} {unit} cannot fit required evidence. "
-                             "Increase the limit or get one section.")
-        keep -= 1
+            result = _text(command, args, unit, exact, passages, omitted, more, meta)
+        return result + "\n", receipt
 
+    failure = (f"incomplete: budget {limit} {unit} cannot fit required evidence. "
+               "Start a fresh read with a larger limit or get one section.")
+    best = None
+
+    def try_prefix(n):
+        nonlocal best
+        candidate = reply(n)
+        if fits(candidate[0]):
+            best = candidate
+            return True
+        return False
+
+    keep = count
+    if limit and (count or args.since_receipt is not None):
+        # Pick the same prefix as a fresh read, never a larger one just because
+        # the caller happens to have retained some of the passages.
+        keep = _pack(count, try_prefix)
+        if keep is None:
+            raise ValueError(failure)
+    if best is not None and args.since_receipt is None:
+        result, receipt = best
+    else:
+        result, receipt = reply(keep, args.since_receipt)
+        if not fits(result):
+            # A long review or invalidation list cannot be truncated to fit.
+            raise ValueError(failure)
+    if receipt and receipt.token != args.since_receipt:
+        receipt.save()
+    return result
 
 def execute(command, argv, graph=None):
     if command not in READS:
