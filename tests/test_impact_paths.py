@@ -64,10 +64,72 @@ class ImpactPaths(unittest.TestCase):
             "no dependency, historical reconstruction only | C-5005 reconstructions C-5004 | reported",
             "mention only | C-5007 mentions C-5004 | withdrawn",
         ]
-        self.assertEqual(query.execute("impact", ["C-5001"]).splitlines(), expected[:3])
+        limited = query.execute("impact", ["C-5001"])
+        self.assertEqual(limited.splitlines(), expected[:3] + ["omitted 3 unexpanded | more --depth 3"])
+        for flags in ([], ["--json"]):
+            args = ["C-5001", *flags]
+            reply = query.execute("impact", args)
+            size = len(reply.encode())
+            self.assertEqual(query.execute("impact", [*args, "--max-bytes", str(size)]), reply)
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                query.execute("impact", [*args, "--max-bytes", str(size - 1)])
         text = query.execute("impact", ["C-5001", "--depth", "10"])
         self.assertEqual(text.splitlines(), expected)
         self.assertEqual(self.expand("C-5001", text), Graph().impact("C-5001", 10))
+
+    def test_frontier_equals_new_or_promoted_rows_one_hop_later(self):
+        root = "C-7001"
+        self.put(root, "status: open\nassumes: [C-7004]")
+        self.put("C-7002", "status: checked\nassumes: [C-7001]")
+        self.put("C-7003", "status: checked\nassumes: [C-7001]")
+        # A mention and a reconstruction become reviews. A mention becomes a reconstruction.
+        self.put("C-7004", "status: checked\nassumes: [C-7002, C-7003]", "See C-7001.")
+        self.put("C-7005", "status: checked\nassumes: [C-7002]\nreconstructions: [C-7001]")
+        self.put("C-7006", "status: reported\nreconstructions: [C-7002, C-7003]", "See C-7001.")
+        # Equal or weaker paths do not change a label. Terminal links never expose C-7010.
+        self.put("C-7007", "status: reported\nreconstructions: [C-7001, C-7002]", "See C-7003.")
+        self.put("C-7008", "status: open", "See C-7001 and C-7002.")
+        self.put("C-7009", "status: open", "See C-7002 and C-7003.")
+        self.put("C-7010", "status: open\nassumes: [C-7006, C-7009]")
+        self.put("C-7011", "status: open\nassumes: [C-7005]")
+        self.put("Q-7101", "status: open\nanswered_by: [C-7002, C-7003]\nblocked_by: [Q-7102]")
+        self.put("Q-7102", "status: open\nblocks: [Q-7101]")
+        graph = Graph()
+        self.assertEqual(graph.errors, [])
+
+        def labels(rows):
+            return {path.split()[0]: label for label, path, _ in (line.split(" | ") for line in rows)}
+
+        for depth in range(5):
+            current = graph.impact(root, depth)
+            before, after = labels(current), labels(graph.impact(root, depth + 1))
+            expected = {key for key, label in after.items() if before.get(key) != label}
+            for compact in (True, False):
+                frontier = set()
+                lines = graph.impact(root, depth, compact=compact, frontier=frontier)
+                self.assertEqual(frontier, expected)
+                self.assertEqual(self.expand(root, "\n".join(lines)) if compact else lines, current)
+            if depth == 1:
+                self.assertEqual(frontier, {"C-7004", "C-7005", "C-7006", "C-7009", "Q-7101"})
+            if depth == 2:
+                self.assertEqual(frontier, {"C-7011"})
+                self.assertEqual(list(before), [
+                    "C-7002", "C-7003", "Q-7101", "C-7004", "C-7005",  # review, field then ID per parent
+                    "C-7007", "C-7006", "C-7008", "C-7009",  # reconstructions, then mentions
+                ])
+            if depth:
+                result = json.loads(query.execute("impact", [root, "--depth", str(depth), "--json"]))
+                self.assertTrue(result["complete"])
+                self.assertEqual(list(result["passages"].values()), current)
+                self.assertEqual(result["omitted"], {"unexpanded": len(expected)} if expected else {})
+                self.assertEqual(result["continuation"], f"--depth {depth + 1}" if expected else None)
+
+    def test_ignored_supersession_mirror_does_not_open_a_frontier(self):
+        self.put("D-9001", "status: superseded\nsuperseded_by: D-9002")
+        self.put("D-9002", "status: accepted\nsupersedes: [D-9001]")
+        frontier = set()
+        self.assertEqual(Graph().impact("D-9002", 0, frontier=frontier), [])
+        self.assertEqual(frontier, set())
 
     def test_compact_chain_fits_where_expanded_paths_do_not(self):
         args = self.chain()

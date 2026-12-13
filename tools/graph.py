@@ -379,34 +379,56 @@ class Graph(Documents):
             if targets:
                 yield field, targets
 
-    def impact(self, ident, depth=2, *, deleted=False, compact=False):
-        """Breadth first. Compact rows link to a prior row or the requested root."""
+    def impact(self, ident, depth=2, *, deleted=False, compact=False, frontier=None):
+        """Breadth first. Compact rows link to a prior row or the requested root.
+
+        If supplied, frontier collects IDs added or promoted one level deeper.
+        """
         if not (deleted and R.ID_RE.fullmatch(ident)):
             self._require(ident)
         if depth < 0:
             raise ValueError("depth must be nonnegative")
+
+        def incoming(target):
+            # Each relation comes from one record kind, loaded in ID order.
+            # Sorting just the fixed set of fields preserves the old tie order.
+            groups = defaultdict(list)
+            for field, source in self.inverse.get(target, ()):
+                if field not in ("blocks", "superseded_by"):
+                    groups[field].append(source)
+            for field in sorted(groups):
+                for source in groups[field]:
+                    yield field, source
+            for source in self._mentioned_by.get(target, ()):
+                yield "mentions", source
+
         paths = {ident: ident}
         queue = deque([(ident, 0)])
         related, mentions = {}, {}
+        terminal = {"mentions": mentions, "reconstructions": related}
         while queue:
             target, level = queue.popleft()
-            if level >= depth:
-                continue
+            if level >= depth and frontier is None:
+                break
             # Do not build repeated suffixes in compact mode. Every parent on
             # the selected shortest path already has a review row or is the root.
             parent = target if compact else paths[target]
-            for field, source in sorted(self.inverse.get(target, [])):
-                if field in ("blocks", "superseded_by") or source in paths:
+            for field, source in incoming(target):
+                if source in paths:
                     continue
-                path = "%s %s %s" % (source, field, parent)
-                if field == "reconstructions":
-                    related.setdefault(source, path)
-                else:
-                    paths[source] = path
+                if field in terminal and source in related:
+                    continue
+                if field == "mentions" and source in mentions:
+                    continue
+                # By the time we reach the boundary all rows within scope are
+                # known. Inspect their neighbours without changing those rows.
+                if level >= depth:
+                    frontier.add(source)
+                    continue
+                group = terminal.get(field, paths)
+                group[source] = "%s %s %s" % (source, field, parent)
+                if group is paths:
                     queue.append((source, level + 1))
-            for source in self._mentioned_by.get(target, []):
-                if source not in mentions:
-                    mentions[source] = "%s mentions %s" % (source, parent)
         seen, lines = {ident}, []
         for group, label in ((paths, "review"), (related, "no dependency, historical reconstruction only"),
                              (mentions, "mention only")):

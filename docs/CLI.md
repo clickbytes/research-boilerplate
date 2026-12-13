@@ -1,6 +1,6 @@
 # Read a project with ResearchGraph
 
-Start with `python init.py --fork` once in a clean clone of the [template](FORK.md). An existing, named project is already readable. Run commands from the checkout root with Python 3.10 or later. No account, installation, network access or index service is needed to read the project.
+Run `python research.py start` to read an existing project. To create a project, follow the [one-time fork setup](FORK.md) in a clean template clone. Run commands from the checkout root with Python 3.10 or later. No account, installation, network access or index service is needed to read the project.
 
 ```sh
 python research.py start
@@ -37,6 +37,7 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
 | `trace ID [--depth N]` | A map of support with statuses, tests, proof locations and source reading levels. Follow outgoing `answered_by`, `assumes` and `sources` links, two steps by default. |
 | `impact ID [--depth N] [--paths]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
+| `review ID [--details or --reverse]` | Read a recursive evidence list or follow reverse dependencies through all levels. See [resuming a review](#resuming-a-review). |
 | `changes [--since REV]` | Compare the local Git commit with today's canonical records and referenced proofs, including staged, unstaged and untracked content. The default revision is HEAD. Renames appear as removal plus addition. Review affected records with `context`. |
 | `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
 | `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
@@ -64,6 +65,22 @@ The `anchors` check in `python build.py --check` uses the same address registry 
 Plain text `get` with record addresses, `outline` with record IDs and exact `context ID#section` or `context ID@field` read only the requested records. A claim outline also reads its cited proof to resolve the locator. Passing a proof path, asking for JSON or using receipts requires the full project snapshot. Use `validate` to check the whole project. Successfully reading one field says nothing about unrelated records.
 
 For verbatim delivery, use `python research.py get ADDRESS --body` with a single section. Keep its address beside the quotation. Let the client display this output directly to preserve Markdown and math. This form omits headers and accounting labels. It accepts a size bound and rejects JSON and receipt flags.
+
+## Resuming a review
+
+```sh
+python research.py review Q-0001 --details --limit 3
+python research.py review Q-0001 --details --limit 3 --resume TOKEN
+python research.py review Q-0001 --reverse --json
+```
+
+Replace TOKEN with the value following `--resume` when a page ends in `partial`. Stop at `end of evidence list` or `end of review list`. In JSON, follow `continuation` while `complete` is false. Use `omitted.pending` and `next` to see what remains. Keep earlier pages. The final page completes the sequence.
+
+- Default review follows the context, includes cited proofs, challenges and source limits where recorded, and flags unanswered questions. Related leads can still appear. Add `--details` for available comparisons, extracts, iteration sections and question history.
+- Use `--reverse` separately to see affected records and additional parents marked `also`. A shallow `impact` can show a mention that becomes a dependency one level deeper. Its unexpanded count includes such changes. A full reverse review settles those links before paging.
+- Keep the same checkout, branch, revision, ID, mode and output format. You may adjust `--limit`, `--max-bytes` or `--budget` between pages. Increase the budget if a whole passage does not fit. Restart without the cursor after a stale cursor error. Review uses cursors and accepts no receipts.
+
+A completed list covers the selected passages in this checkout. Check missing evidence, cycles, source texts and executable tests separately.
 
 ## Budgets and repeated reads
 
@@ -115,6 +132,6 @@ For an MCP client, configure stdio with the absolute path to the Python interpre
 }
 ```
 
-The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)`, `trace(id, depth?)` and `impact(id, depth?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
+The server exposes `find(query, limit?, offset?)`, `get(addresses)`, `outline(addresses, fields?)`, `context(id)`, `trace(id, depth?)`, `impact(id, depth?)` and `review(id, reverse?, details?, limit?, resume?)`. Each accepts either `budget` or `max_bytes` on returned text. The JSON-RPC envelope and client tool descriptions cost additional tokens. There are no tools for edits, receipts, arbitrary paths or executing tests. Each call observes the live checkout.
 
 Existing workflows keep `show`, `work`, `stat`, `new`, `set`, `check ID` and `python tools/findings.py`. Only run evidence explicitly, in trusted projects.

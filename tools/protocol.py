@@ -24,6 +24,9 @@ TOOLS = {
         tool("outline", "List section keys of records or cited proofs.", "addresses",
              addresses=ADDRESSES, fields={"type": "boolean"}),
         tool("context", "Read a record with its assumptions, evidence and limits.", "id", id=STRING),
+        tool("review", "Read proof and source limits or full reverse impact. Resume partial pages.", "id",
+             id=STRING, reverse={"type": "boolean"}, details={"type": "boolean"},
+             resume=STRING, limit={"type": "integer", "minimum": 1}),
         tool("trace", "Map supporting records and verification locations without prose.", "id", id=STRING,
              depth={"type": "integer", "minimum": 1}),
         tool("impact", "Review reverse dependencies and mentions.", "id", id=STRING,
@@ -46,15 +49,22 @@ def call(name, arguments):
     flags = []
     for option, n in arguments.items():
         if option != key:
-            if option == "fields":
+            if option == "resume":
+                if not isinstance(n, str) or not n:
+                    raise ValueError("expected review cursor")
+                flags.append("--resume=" + n)
+                continue
+            if option in ("fields", "reverse", "details"):
                 if type(n) is not bool:
-                    raise ValueError("expected boolean for fields")
+                    raise ValueError("expected boolean for " + option)
                 if n:
-                    flags.append("--fields")
+                    flags.append("--" + option)
                 continue
             if type(n) is not int or n < schema["properties"][option]["minimum"]:
                 raise ValueError("invalid integer for " + option)
             flags.extend(["--" + option.replace("_", "-"), str(n)])
+    if arguments.get("reverse") and arguments.get("details"):
+        raise ValueError("choose reverse or details")
     return query.execute(name, [*flags, "--", *values])
 
 
