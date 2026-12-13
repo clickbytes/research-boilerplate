@@ -6,4 +6,14 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 
 | Id | Claim | Type | Status | Novelty | Against its source |
 | --- | --- | --- | --- | --- | --- |
-| | No claim is recorded yet. | | | | |
+| [C-0001](../claims/C-0001.md) | Newton gave Stukeley his birthday in a conversation decades later | observation | reported | known | found |
+| [C-0002](../claims/C-0002.md) | Why Newton has a December and a January birthday | observation | reported | known | found |
+| [C-0003](../claims/C-0003.md) | Stukeley traces Newton's model mill to a building site near Grantham | observation | reported | known | found |
+| [C-0004](../claims/C-0004.md) | Stukeley leaves the motion of Newton's water clock uncertain | observation | reported | known | found |
+| [C-0005](../claims/C-0005.md) | Conduitt describes Newton drawing from pictures and from life | observation | reported | known | found |
+| [C-0006](../claims/C-0006.md) | Newton dated the ownership leaf of his pocket book | observation | reported | known | found |
+| [C-0007](../claims/C-0007.md) | Newton's notes describe two ways to transfer outlines by contact | observation | reported | known | found |
+| [C-0008](../claims/C-0008.md) | Newton's grid rule for changing the size of a drawing | observation | reported | known | found |
+| [C-0009](../claims/C-0009.md) | Conduitt's draft places Newton's Trinity admission a year early in the working chronology | observation | reported | known | found |
+| [C-0010](../claims/C-0010.md) | The Cambridge catalogue separates Newton's admission and matriculation | observation | reported | known | found |
+| [C-0011](../claims/C-0011.md) | Brewster challenges Conduitt's date for Newton's admission | observation | reported | known | found |

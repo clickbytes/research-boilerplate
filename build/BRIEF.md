@@ -8,7 +8,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 
 | | |
 | --- | --- |
-| Claims | 0: none |
+| Claims | 11: 11 reported |
 | Questions | 4 open or proposed, of 4 |
 | Decisions | 3 in force, 0 superseded |
 | Iterations | 2: 1 running, 1 abandoned |
@@ -22,7 +22,17 @@ Nothing yet.
 
 ## What stands
 
-Nothing yet.
+- [C-0001](../claims/C-0001.md) · observation, reported · William Stukeley reports that Newton gave Christmas Day 1642 as his birthday when the two spoke in 1726.
+- [C-0002](../claims/C-0002.md) · observation, reported · The Newton Project converts 25 December 1642 in the Julian calendar to 4 January 1643 in the Gregorian calendar.
+- [C-0003](../claims/C-0003.md) · observation, reported · Stukeley relates that Newton watched a windmill being built near Grantham and made a working model.
+- [C-0004](../claims/C-0004.md) · observation, reported · In Stukeley's account, the household could consult a water clock Newton had made, but the account leaves the direction of the wooden indicator drive uncertain.
+- [C-0005](../claims/C-0005.md) · observation, reported · Conduitt describes recollections of Newton drawing both from existing pictures and from life.
+- [C-0006](../claims/C-0006.md) · observation, reported · The ownership inscription in Newton's pocket notebook bears the year 1659.
+- [C-0007](../claims/C-0007.md) · observation, reported · The drawing notes in MA 318 describe transferring outlines with a tracing and, in a second procedure, by pressing one surface against another.
+- [C-0008](../claims/C-0008.md) · observation, reported · On folio 4v Newton records a way to enlarge or reduce a picture by copying it between corresponding squares on two grids.
+- [C-0009](../claims/C-0009.md) · observation, reported · Conduitt's draft gives 5 June 1660 for Newton's admission to Trinity College.
+- [C-0010](../claims/C-0010.md) · observation, reported · Cambridge University Library's catalogue dates Newton's admission to Trinity to 5 June 1661 and his matriculation to 8 July of that year.
+- [C-0011](../claims/C-0011.md) · observation, reported · David Brewster explicitly challenges Conduitt's year of admission and separates a June admission from a July matriculation in 1661.
 
 ## Open questions
 
