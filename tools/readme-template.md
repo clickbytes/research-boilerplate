@@ -1,21 +1,5 @@
-# Research Boilerplate
+# Newton in the making
 
-<!-- fork:start -->
-## Start a research project
-
-Fork this repository on GitHub and make a full clone of **your fork**. In the clone, run the following command with Git and Python `3.10+` available.
-
-```sh
-python init.py --fork
-```
-
-The command reads the GitHub owner and repository name from `origin`, creates a local `version/0.Y` branch, removes the worked example, installs the commit check and builds the project. It leaves the changes for you to review and commit. Existing branches and tags stay in place. Nothing is pushed.
-
-The repository name becomes the title and the owner becomes the credited author. To choose another title or byline, pass `--name "Project title" --author "Author name"` on the same command. Use `--keep-examples` to retain the demonstration. See [the fork guide](docs/FORK.md) for the first iteration and release.
-
-**Contributing to an existing project?** Run `python init.py` without `--fork`. The records below demonstrate the workflow.
-
-<!-- fork:end -->
 This is a research compendium. What the project knows is held in records, one file each: claims with their evidence and status, open questions with what would close them, decisions, sources with how far each was read, and outstanding work. Evidence is append-only; a claim changes status and is never reworded to earn one; a wrong claim stays, marked as refuted. Every statement below the title is either a fixed description of this form or computed from those records.
 
 ## What the project proposes

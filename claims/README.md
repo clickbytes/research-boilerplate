@@ -6,5 +6,4 @@ One file per claim. A claim changes status, never statement; a wrong claim stays
 
 | Id | Claim | Type | Status | Novelty | Against its source |
 | --- | --- | --- | --- | --- | --- |
-| [C-0001](../claims/C-0001.md) | Example: the Monte Carlo estimator returns 3.14700 for pi at 100,000 draws with the fixed seed | computation | computed | known | not compared |
-| [C-0002](../claims/C-0002.md) | Example: Python's seeded generator returns the same sequence on every supported version | assumption | assumed | known | not compared |
+| | No claim is recorded yet. | | | | |

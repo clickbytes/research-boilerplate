@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Research Boilerplate"
+title: "Newton in the making"
 message: "This is an unpublished research programme that has not been peer reviewed. Cite the version you read, by tag."
 type: software
 abstract: >-
@@ -10,5 +10,4 @@ authors:
   - name: "clickbytes"
 repository-code: "https://github.com/clickbytes/research-boilerplate"
 license: CC0-1.0
-version: "0.1.0"
-date-released: "2026-12-03"
+version: "0.2.0"

@@ -12,4 +12,4 @@ Generated from the question records in `questions/`: where the thinking forks, w
 
 ## Settled
 
-- [Q-0002](questions/Q-0002.md) · Example: does the estimator reproduce its saved table from the seed? · answered by C-0001, I-0001
+None yet.

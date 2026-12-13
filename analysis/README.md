@@ -15,11 +15,6 @@ How a reader reproduces each number. Every calculation the records or the manusc
 
 One table row per calculation, with these columns: the claim, the script, its inputs, the command, and what a run verifies.
 
-<!-- example:start -->
-| Claim | Script | Inputs | Command | What a run verifies |
-| --- | --- | --- | --- | --- |
-| C-0001 | `analysis/example_estimate.py` | none; seed 20261203 | `python research.py check C-0001` | the saved table `analysis/results/example.csv`, cell by cell, and the last estimate against pi |
-<!-- example:end -->
 
 ## Simulations
 
