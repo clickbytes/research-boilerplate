@@ -10,6 +10,8 @@ Use English for repository text. Preserve original sources with translations whe
 
 After startup run `python research.py handoff`. Read the selected packet or checkpoint. Use `python research.py discover` and [the agent guide](docs/AGENTS-CLI.md) for structured operations. Where the user asks to start a new project in their clean fork, run `python init.py --fork` once before adding records. Use the user's language to explain the current finding, its limits and any decision that needs them. Handle routine commands yourself.
 
+During setup or first use of a named project, follow [framework consent](docs/upgrade.md#framework-consent). Check the author's instructions and local preference first. If undecided, ask the README question in the user's language. Continue research without changing the framework while awaiting a choice. Keep permission to maintain this project separate from permission to contribute upstream.
+
 **Before switching threads, record anything unresolved.** Use `python research.py new task "TITLE"` for work owed, or `python research.py new question "TITLE"` for a fork in the thinking. Never delete or renumber records.
 
 Before handoff, [record significant findings](docs/RECORDS.md#record-significant-findings-before-handoff), including negative and inconclusive results. Give the relevant IDs and the next question.

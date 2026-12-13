@@ -53,6 +53,7 @@ class Fork(unittest.TestCase):
     def test_fresh_clone(self):
         template = self.read("README.md")
         self.assertIn("python init.py --fork", template)
+        self.assertIn("May I help improve the research format", template)
         self.assertNotIn("research/fork-bootstrap", template)
         self.assertEqual(self.git("branch", "--show-current"), "main")
         self.git("remote", "set-url", "origin", "https://github.com/example/My-Study.git")
@@ -68,6 +69,8 @@ class Fork(unittest.TestCase):
         readme = self.read("README.md")
         for marker in ("--fork", "Newton", "Q-0002", "C-0002", "OWNER/REPOSITORY"):
             self.assertNotIn(marker, readme)
+        self.assertIn("May I help improve the research format", readme)
+        self.assertIn("docs/upgrade.md", readme)
         for guide in ("WORKFLOW", "RESEARCHGRAPH", "OPTIMIZATION"):
             self.assertIn(f"docs/{guide}.md", readme)
             self.assertTrue((self.clone / f"docs/{guide}.md").is_file())

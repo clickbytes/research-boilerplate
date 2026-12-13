@@ -23,6 +23,16 @@ Git and Python `3.10+` are enough to start. Your assistant can run `python init.
 
 Start with the [paper](build/paper.md) or [brief](build/BRIEF.md). Every research record has a stable ID. Git keeps the history. You can follow each conclusion back to its evidence and assumptions.
 
+## Can my assistant improve ResearchGraph?
+
+During setup, your assistant should ask the following question in your language.
+
+> May I help improve the research format and tools in this project? I can leave them unchanged, suggest updates for your review, or apply and test updates locally.
+
+You can change your answer at any time. Without an answer, the assistant continues the research and leaves the tools alone. You can [update your fork](docs/upgrade.md) while keeping your manuscript, records and data.
+
+Sharing improvements is a separate choice. If a change could help other projects, the assistant should ask before sending anything to the shared template. You can receive updates without sharing your research.
+
 <details>
 <summary>Commands and guides for agents and maintainers</summary>
 
