@@ -126,7 +126,7 @@ class Drafts(unittest.TestCase):
 
         def faulty(path, text):
             write(path, text)
-            if Path(path) == failing:
+            if Path(path).samefile(failing):
                 raise OSError("test failure")
 
         changes = {"created.md": "first", "existing.md": "new", "last.md": "partial"}

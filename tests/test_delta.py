@@ -173,6 +173,7 @@ class Changes(Project):
         self.assertEqual(delta.changes(Graph()), [])
         self.assertIn("deleted proofs/new.md", delta.changes(Graph(), "alternate"))
 
+    @patch.dict(os.environ, GITHUB_REF_NAME="main", GITHUB_HEAD_REF="topic")
     def test_detached_revisions_do_not_share_receipts(self):
         self.git("commit", "--allow-empty", "-qm", "same files")
         self.git("switch", "--detach", "HEAD")
