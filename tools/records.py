@@ -9,8 +9,10 @@ sections. The validator, the generators and the command line all read it here:
 two parsers of one fact is a defect, not a convenience.
 """
 
+from contextlib import contextmanager
 import io
 import os
+from pathlib import Path
 import re
 import subprocess
 
@@ -33,7 +35,7 @@ KINDS = {
         "prefix": "C",
         "required": ["id", "kind", "title", "type", "status", "novelty",
                      "statement_check", "introduced", "sources", "assumes", "evidence"],
-        "lists": ["sources", "assumes", "evidence"],
+        "lists": ["sources", "assumes", "evidence", "reconstructions"],
         "enums": {
             "type": ["assumption", "observation", "computation", "theorem", "conjecture"],
             "status": ["assumed", "reported", "checked", "reproduced", "computed",
@@ -100,6 +102,10 @@ KINDS = {
 }
 
 PREFIX_KIND = {spec["prefix"]: kind for kind, spec in KINDS.items()}
+SCALARS = {kind: (set(spec["required"]) | set(spec["enums"])) - set(spec["lists"])
+           for kind, spec in KINDS.items()}
+SCALARS["claim"].update(("proof", "event", "witness", "basis", "period", "figure"))
+SCALARS["decision"].add("superseded_by")
 ID_RE = re.compile(r"\b([%s])-(\d{4})\b" % "".join(sorted(PREFIX_KIND)))
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MINOR_RE = re.compile(r"^\d+\.\d+$")          # an iteration's version: 0.Y
@@ -127,6 +133,61 @@ def path(*parts):
     return os.path.join(ROOT, *parts)
 
 
+@contextmanager
+def writer_lock():
+    """Keep ID allocation, validation and rollback together across local new/set calls."""
+    lock = Path(ROOT).resolve() / ".researchgraph" / "writer.lock"
+    if lock.resolve() != lock:
+        raise ValueError("unsafe writer lock path")
+    lock.parent.mkdir(exist_ok=True)
+    with lock.open("a+b") as handle:
+        # The OS releases the lock on close or process exit. Never unlink the
+        # shared file while another process could already have opened it.
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise OSError("cannot acquire the project writer lock. Retry after the other edit finishes") from exc
+        yield
+
+
+def write_batch(changes, *, create=None):
+    """Keep earlier files recoverable until a related group of writes succeeds."""
+    root = Path(ROOT).resolve()
+    before = {}
+    try:
+        for rel, text in changes.items():
+            target = root / rel
+            if target.resolve() != target or not target.is_relative_to(root) or ".." in target.parts:
+                raise ValueError(f"unsafe output path {rel}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if rel == create or not target.exists():
+                with target.open("x", encoding="utf-8", newline="\n") as out:
+                    before[target] = None
+                    out.write(text)
+            else:
+                before[target] = target.read_bytes()
+                write_text(target, text)
+    except BaseException:  # Restore earlier writes on interruption, then re-raise.
+        failures = []
+        for target, original in reversed(before.items()):
+            try:
+                if original is None:
+                    target.unlink(missing_ok=True)
+                elif not target.exists() or target.read_bytes() != original:
+                    target.write_bytes(original)
+            except OSError as exc:
+                failures.append(str(exc))
+        if failures:
+            raise OSError("could not restore files: " + ", ".join(failures))
+        raise
+
+
 def parse(text):
     """Return (fields, body); fields is None when there is no frontmatter."""
     text = text.replace("\r\n", "\n")
@@ -148,12 +209,53 @@ def parse(text):
     return fields, text[end + 5:]
 
 
+def prose_lines(text):
+    """Keep offsets while ignoring fenced examples and Markdown comments."""
+    fence = ""
+    if "<!--" in text:
+        text = re.sub(r"<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m[0]), text, flags=re.S)
+    for line in re.finditer(r"^.*$", text, re.M):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line[0])
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[0][marker.end():].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        else:
+            yield line
+
+
+def headings(text):
+    """Only level-two headings outside fenced Markdown examples are addresses."""
+    for line in prose_lines(text):
+        if line[0].startswith("## "):
+            yield line
+
+
+def reference_text(text):
+    """External URLs can themselves contain strings shaped like record IDs."""
+    prose = "\n".join(line[0] for line in prose_lines(text))
+    return re.sub(r"(?:\b[a-zA-Z][\w+.-]*:)?//[^\s<>()]+|\bmailto:[^\s<>()]+", "", prose)
+
+
+def record_references(text):
+    """Proof paths can themselves look like record references."""
+    return re.sub(r"(?<![\w.-])proofs/[^\s)>]+\.md(?:#[\w-]+)?", "", text)
+
+
 def section(body, name):
-    """The text under a `## name` heading, with comments removed, or None."""
-    m = re.search(r"^## %s[ \t]*\n(.*?)(?=^## |\Z)" % re.escape(name), body, re.S | re.M)
-    if not m:
+    """The text under a schema heading, with comments removed, or None."""
+    begin = None
+    end = len(body)
+    for match in headings(body):
+        if begin is not None:
+            end = match.start()
+            break
+        if re.sub(r"\s*\{#[\w-]+\}$", "", match[0][3:].strip()) == name:
+            begin = match.end()
+    if begin is None:
         return None
-    return re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
+    return re.sub(r"<!--.*?-->", "", body[begin:end], flags=re.S).strip()
 
 
 def one_line(text, limit=0):
@@ -198,6 +300,19 @@ def aslist(rec, key):
     return value if isinstance(value, list) else ([value] if value else [])
 
 
+def scalar_errors(kind, fields):
+    """Validate schema scalars only. Custom fields may legitimately hold lists."""
+    for key in sorted(SCALARS[kind].intersection(fields)):
+        if isinstance(fields[key], list):
+            yield f"field '{key}' requires a single value. Quote text that starts and ends with brackets."
+
+
+def record_status(rec):
+    """Source qualification is the reading level even if a project adds extra fields."""
+    key = "reading_level" if rec["kind"] == "source" else "status"
+    return rec["fields"].get(key) or "?"
+
+
 def version():
     m = re.search(r'^version\s*=\s*"([^"]+)"', read_text(path("pyproject.toml")), re.M)
     return m.group(1) if m else ""
@@ -232,6 +347,12 @@ def released(log=None):
 def repo_url():
     m = re.search(r'^repository-code:\s*"?([^"\s]+)"?', read_text(path("CITATION.cff")), re.M)
     return m.group(1).rstrip("/") if m else ""
+
+
+def is_template(root=ROOT):
+    """Only the uninitialised template contains the one-time fork instructions."""
+    p = os.path.join(root, "tools", "readme-template.md")
+    return os.path.isfile(p) and "<!-- fork:start -->" in read_text(p).splitlines()
 
 
 def branch():

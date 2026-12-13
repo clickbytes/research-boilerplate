@@ -22,6 +22,8 @@ import records as R  # noqa: E402
 PROSE = ["HYPOTHESIS.md", "CHANGELOG.md", "analysis/README.md"]
 
 import generate  # noqa: E402
+from graph import Graph  # noqa: E402
+import timeline  # noqa: E402
 
 MARKERS = generate.MARKERS
 MARKER_RE = generate.ANY_MARKER_RE
@@ -34,11 +36,20 @@ JUDGEMENT = re.compile(r"\b(best|better|worse|excellent|robust|significant(ly)?|
 
 
 class State:
-    def __init__(self):
+    def __init__(self, graph=None):
+        self.graph = graph
         self.records = []
         for kind in R.KINDS:
             self.records.extend(R.load(kind))
-        self.good = [r for r in self.records if r["fields"] is not None]
+        self.good, self.invalid_shapes = [], []
+        for rec in self.records:
+            if rec["fields"] is None:
+                continue
+            errors = list(R.scalar_errors(rec["kind"], rec["fields"]))
+            if errors:
+                self.invalid_shapes.extend((rec["path"], message) for message in errors)
+            else:
+                self.good.append(rec)
         self.by_id = {r["id"]: r for r in self.good}
         self.errors = []
         self.warnings = []
@@ -73,6 +84,9 @@ def check_frontmatter(s):
 
 def check_fields(s):
     """Required fields are present, lists are lists, and every enumerated value is a known one."""
+    for path, error in s.invalid_shapes:
+        s.err("fields", path, error)
+    timeline.validate(s)
     for r in s.good:
         spec, f = R.KINDS[r["kind"]], r["fields"]
         for key in spec["required"]:
@@ -156,6 +170,7 @@ def check_links(s):
     for r in s.of("claim"):
         _refs(s, r, "assumes", ["claim"])
         _refs(s, r, "sources", ["source"])
+        _refs(s, r, "reconstructions", ["claim"])
     for r in s.of("question"):
         for t in _refs(s, r, "blocks", ["question"]):
             if r["id"] not in R.aslist(t, "blocked_by"):
@@ -253,19 +268,43 @@ def check_sources(s):
                   "was compared with and what was missing" % mark)
 
 
-def check_ids(s):
-    """An identifier mentioned in a record or in the prose names a record that exists."""
-    texts = [(r["path"], R.read_text(R.path(r["path"]))) for r in s.records]
-    texts += [(p, R.read_text(R.path(p))) for p in PROSE if os.path.isfile(R.path(p))]
+def _prose_files():
+    texts = [(p, R.read_text(R.path(p))) for p in PROSE if os.path.isfile(R.path(p))]
     mdir = R.path("manuscript")
     if os.path.isdir(mdir):
         texts += [("manuscript/" + n, R.read_text(os.path.join(mdir, n)))
                   for n in sorted(os.listdir(mdir)) if n.endswith(".md")]
-    known = {r["id"] for r in s.records}
     for where, text in texts:
-        for m in R.ID_RE.finditer(text):
+        # A GitHub project or owner can itself be named Q-2026. Only the prose cites records.
+        if where == "HYPOTHESIS.md":
+            text = re.sub(r"\A# .+: the hypothesis\n", "", text)
+        elif where == "manuscript/00-front.md":
+            text = re.sub(r"\A# .+\n\n[^\n]+\n", "", text)
+        yield where, R.reference_text(text)
+
+
+def check_ids(s):
+    """An identifier mentioned in a record or in the prose names a record that exists."""
+    known = {r["id"] for r in s.records}
+    texts = [(r["path"], R.reference_text(R.read_text(R.path(r["path"])))) for r in s.records]
+    for where, text in texts + list(_prose_files()):
+        for m in R.ID_RE.finditer(R.record_references(text)):
             if m.group(0) not in known:
                 s.err("ids", where, "mentions %s, and no such record exists" % m.group(0))
+
+
+def check_anchors(s):
+    """The build and the CLI must accept the same canonical research addresses."""
+    graph = s.graph or Graph()
+    for error in graph.errors:
+        where, _, problem = error.partition(": ")
+        match = R.ID_RE.match(where)
+        if match and match[0] in s.by_id:
+            where = s.by_id[match[0]]["path"]
+        s.err("anchors", where, problem or error)
+    for path, text in _prose_files():
+        for problem in graph.reference_errors(path, text):
+            s.err("anchors", path, problem)
 
 
 def check_version(s):
@@ -368,7 +407,8 @@ def check_readme(s):
     for name in README_MARKERS:
         if "<!-- %s -->" % name not in text:
             s.warn("readme", rel, "marker '%s' is missing: that part of the README has no source" % name)
-    prose = re.sub(r"CC0( 1\.0)?|<3", "", _prose(text))  # the licence name and the heart of the licence note
+    # The project title comes from the author or repository name and may contain numbers.
+    prose = re.sub(r"CC0( 1\.0)?|<3", "", _prose(re.sub(r"\A# .+\n", "", text)))
     digit = re.search(r"\S*\d\S*", prose)
     if digit:
         s.warn("readme", rel, "'%s' is a number or a date typed into the template; it comes from the records" % digit.group(0))
@@ -404,6 +444,7 @@ CHECKS = [
     ("evidence", check_evidence),
     ("sources", check_sources),
     ("ids", check_ids),
+    ("anchors", check_anchors),
     ("version", check_version),
     ("branch", check_branch),
     ("changelog", check_changelog),
@@ -413,8 +454,8 @@ CHECKS = [
 ]
 
 
-def run(generated=True):
-    s = State()
+def run(generated=True, *, graph=None):
+    s = State(graph)
     for name, fn in CHECKS:
         if name == "generated" and not generated:
             continue

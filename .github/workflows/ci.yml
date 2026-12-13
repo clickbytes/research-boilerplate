@@ -21,9 +21,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
 
@@ -40,33 +42,33 @@ jobs:
       - name: Every test suite
         run: python build.py --test
 
-  # Typesetting is not part of the validated build. This job prints the paper and a hello-world page
-  # with Pandoc and the browser of the runner, stamped as a draft with the commit; it fails nothing but itself.
+  # Exercise the optional publication stack separately from zero-install checks.
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Pandoc
         run: sudo apt-get update && sudo apt-get install -y pandoc
 
-      - name: Hello world, then the paper
+      - name: Compile every format and verify the offline site
         run: |
-          python tools/render.py --hello
-          python tools/render.py build/paper.md
+          python research.py export all
+          python research.py publish --dry-run
+          python research.py publish --verify
+          python tools/check_publication.py
 
       - name: Keep the printed draft, the paper and the brief
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: draft
           path: |
-            build/hello.pdf
-            build/paper.pdf
-            build/paper.html
-            build/paper.md
-            build/BRIEF.md
+            dist/exports/
+            dist/publication/release/

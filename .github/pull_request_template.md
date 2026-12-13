@@ -8,6 +8,10 @@
 
 <!-- The iteration's decision in one sentence, and the question it answers. -->
 
+## Key findings and evidence
+
+<!-- Link relevant claim and iteration IDs. Give the consequence and main limitation of each key finding, including informative failures. Say if there were no significant findings. -->
+
 ## Did the formulation change?
 
 <!-- yes/no. If yes, the decision record with `formulation: changed`. Its approval is the author's. -->

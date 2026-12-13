@@ -13,7 +13,7 @@ The state of the project in computed numbers, for a reviewer or an agent that st
 | Decisions | 1 in force, 0 superseded |
 | Iterations | 1: 1 closed |
 | Sources | 1: 1 not read |
-| Open tasks | 1, of which 1 wait for a decision or for someone outside |
+| Open tasks | 1, of which 1 are blocked or need outside input |
 | Changes, by the way each cut | 0 against, 0 for, 1 neutral |
 
 ## What has been overturned
@@ -27,15 +27,15 @@ Nothing yet.
 
 ## Open questions
 
-| Id | Question | Status | Needs | What would close it |
+| Id | Question | Status | Needs or iteration | What would close it |
 | --- | --- | --- | --- | --- |
-| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
+| [Q-0001](../questions/Q-0001.md) | What is the hypothesis, stated so that an observation could refute it? | proposed | blocked · author | A formulation in HYPOTHESIS.md with its assumptions recorded as claims of type `assumption`, at least one claim that carries a filled `What would end it`, and a decision that adopts the formulation. It is closed by nami… |
 
 ## Iterations under way
 
 None.
 
-## What waits for a decision or for someone outside
+## Blocked tasks and tasks needing outside input
 
 - [T-0001](../tasks/T-0001.md) · decide · needs author · Write the first formulation of the hypothesis and choose the question of the first iteration
 

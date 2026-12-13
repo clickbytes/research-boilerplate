@@ -6,6 +6,6 @@ One row per released version, newest first. Computed from `CHANGELOG.md`, the it
 
 | Version | Released | Iteration | Question | Decision | Formulation changed | Cut | Tag | Release |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.1.0 | 2026-12-03 | [I-0001](iterations/I-0001.md) | Q-0002 Example: does the estimator reproduce its saved table from the seed? | C-0001 is recorded as `computed` and Q-0002 as `answered`. | no | neutral | [v0.1.0](https://github.com/OWNER/REPO/tree/v0.1.0) | [notes](https://github.com/OWNER/REPO/releases/tag/v0.1.0) |
+| 0.1.0 | 2026-12-03 | [I-0001](iterations/I-0001.md) | Q-0002 Example: does the estimator reproduce its saved table from the seed? | C-0001 is recorded as `computed` and Q-0002 as `answered`. | no | neutral | [v0.1.0](https://github.com/clickbytes/research-boilerplate/tree/v0.1.0) | [notes](https://github.com/clickbytes/research-boilerplate/releases/tag/v0.1.0) |
 
 No version is in progress.

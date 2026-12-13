@@ -1,0 +1,37 @@
+# Project identity and version come from CITATION.cff and pyproject.toml.
+# Leave title empty to use the name assigned by init.py.
+[project]
+title = ""
+language = "en"
+discipline = "general"
+orcid = ""
+doi = ""
+
+[export]
+formats = ["md", "html", "docx", "pdf", "json"]
+bibliography = true
+table_of_contents = true
+math = true
+
+[website]
+enabled = false
+provider = "github-pages"
+theme = "academic"
+knowledge_graph = true
+timeline = true
+search = true
+
+[publication]
+github_releases = true
+zenodo = false
+require_author_approval = true
+
+[verification]
+validate_records = true
+check_citations = true
+reproduce_experiments = false
+
+[agents]
+delegation = true
+independent_review = true
+track_costs = true

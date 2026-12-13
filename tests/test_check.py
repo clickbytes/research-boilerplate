@@ -142,6 +142,11 @@ def current_version(root):
     return re.search(r'^version\s*=\s*"([^"]+)"', read(root, "pyproject.toml"), re.M).group(1)
 
 
+def next_minor(root):
+    major, minor, _ = current_version(root).split(".")
+    return "%s.%d" % (major, int(minor) + 1)
+
+
 def in_progress(root):
     """Put the copy in the state 'version in progress', whatever state the repository is in."""
     write(root, "CHANGELOG.md", re.sub(r"^## \d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\)\n", "", read(root, "CHANGELOG.md"), flags=re.M))
@@ -166,14 +171,14 @@ CASES = {
     "evidence": (lambda r: claim(r, "tools/check.py", "tools/check.py::no_such_function"), "claims/C-9001.md"),
     "sources": (lambda r: claim(r, "statement_check: not compared", "statement_check: found"), "claims/C-9001.md"),
     "ids": (lambda r: write(r, "HYPOTHESIS.md", read(r, "HYPOTHESIS.md") + "\nSee T-9999.\n"), "HYPOTHESIS.md"),
+    "anchors": (lambda r: claim(r, "A statement.", "See [missing](#missing)."), "claims/C-9001.md"),
     "version": (lambda r: sub(r, "HYPOTHESIS.md", "**Version:** ", "**Version:** 9."), "HYPOTHESIS.md"),
     "changelog": (lambda r: sub(r, "CHANGELOG.md", "## Unreleased", "## Unreleased\n\n- An entry with no direction."),
                   "CHANGELOG.md"),
     "manuscript": (lambda r: write(r, "manuscript/99-stray.md", "## A section nobody listed\n"),
                    "manuscript/99-stray.md"),
     "generated": (lambda r: write(r, "TODO.md", read(r, "TODO.md") + "\n- a line typed by hand\n"), "TODO.md"),
-    # the repository is in progress at 0.1.0; a branch that is another version must refuse it
-    "branch": (released, "pyproject.toml", {"RESEARCH_BRANCH": "version/0.9"}),
+    "branch": (released, "pyproject.toml", {"RESEARCH_BRANCH": "version/" + next_minor(ROOT)}),
     "readme": (lambda r: write(r, "tools/readme-template.md", read(r, "tools/readme-template.md") + "\nIt has 37 claims.\n"),
                "tools/readme-template.md"),
 }
@@ -188,7 +193,7 @@ MORE = [
      "CITATION.cff"),
     ("fields", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: one"), "I-9001"),
      "iterations/I-9001.md"),
-    ("version", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: 0.9"), "I-9001"),
+    ("version", lambda r: add(r, "iterations/I-9001.md", ITERATION.replace("version: 0.1", "version: " + next_minor(r)), "I-9001"),
      "iterations/I-9001.md"),
     ("readme", lambda r: write(r, "tools/readme-template.md",
                                read(r, "tools/readme-template.md").replace("<!-- open -->\n", "")), "tools/readme-template.md"),

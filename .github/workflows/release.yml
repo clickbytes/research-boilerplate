@@ -2,12 +2,10 @@
 #
 # tools/release.py --decide answers one of three things:
 #   release vX.Y.Z   the version is released (the changelog has its section) and has no tag yet: check, tag, publish
-#   nothing          the reader's files are as they were at the tag (tooling takes no number), or no tag has ever been set and the first version is in progress (the bootstrap push of a new project)
+#   nothing          the template, a first draft with only inherited template tags, or an unchanged tagged version
 #   refuse           the reader's files changed under a number already tagged, or main holds a version still in progress after an earlier tag: the job fails
 #
-# NOT YET EXERCISED ON A RUNNER. The decision is tested by `python tools/release.py
-# --self-test`; the steps below that tag and publish have not run anywhere. Watch
-# the first release, and remove this note when it has been seen to work.
+# The self-test simulates Git history locally. Check attachments on the first real release.
 name: release
 
 on:
@@ -15,19 +13,22 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  check:
+    outputs:
+      answer: ${{ steps.decide.outputs.answer }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -40,6 +41,10 @@ jobs:
         id: decide
         run: |
           answer="$(python tools/release.py --decide)"
+          if [[ "$answer" == release* ]] && ! python -c "import sys; sys.path.insert(0,'tools'); import settings; sys.exit(0 if settings.load()['publication']['github_releases'] else 1)"; then
+            echo "GitHub Releases disabled in research.toml"
+            answer=nothing
+          fi
           echo "$answer"
           echo "answer=$answer" >> "$GITHUB_OUTPUT"
 
@@ -51,14 +56,44 @@ jobs:
         if: startsWith(steps.decide.outputs.answer, 'release ')
         run: python build.py --test
 
-      - name: Tag and publish
+      - name: Build and verify the publication package
         if: startsWith(steps.decide.outputs.answer, 'release ')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          python research.py publish --prepare release
+          python research.py publish --verify
+          python tools/release.py --notes > dist/publication/notes.md
+
+      - uses: actions/upload-artifact@v6
+        if: startsWith(steps.decide.outputs.answer, 'release ')
+        with:
+          name: reviewed-publication
+          if-no-files-found: error
+          path: |
+            dist/publication/notes.md
+            dist/publication/release/
+
+  publish:
+    needs: check
+    if: startsWith(needs.check.outputs.answer, 'release ')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: reviewed-publication
+      - name: Verify artifact and publish the exact merge commit
         env:
           GH_TOKEN: ${{ github.token }}
-          ANSWER: ${{ steps.decide.outputs.answer }}
+          GH_REPO: ${{ github.repository }}
+          ANSWER: ${{ needs.check.outputs.answer }}
         run: |
           tag="${ANSWER#release }"
-          python tools/release.py --notes > notes.md
-          git tag "$tag"
-          git push origin "$tag"
-          gh release create "$tag" --title "$tag" --notes-file notes.md build/paper.md build/BRIEF.md
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s notes.md
+          (cd release && sha256sum --check SHA256SUMS)
+          gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md release/*

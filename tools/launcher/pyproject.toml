@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "researchgraph-local"
+version = "1.0"
+description = "Launch the ResearchGraph runner of the current checkout"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+tokens = ["tiktoken==0.12.0"]
+
+[project.scripts]
+researchgraph = "researchgraph_launcher:main"
+
+[tool.setuptools]
+py-modules = ["researchgraph_launcher"]

@@ -4,7 +4,7 @@
     python tools/release.py --open 0.Y --question Q-NNNN   on main: the branch version/0.Y, version 0.Y.0, an iteration
     python tools/release.py --close                        on version/0.Y: close the version (changelog, citation, views)
     python tools/release.py --decide                       for the pipeline: prints `release vX.Y.Z`, `nothing` or `refuse`
-    python tools/release.py --notes                        the newest released section of the changelog, as release notes
+    python tools/release.py --notes                        release notes for the current closed version
     python tools/release.py --self-test
 
 The model: `main` is an index and always holds the highest released version. One iteration is one branch,
@@ -14,6 +14,7 @@ read from the files: *in progress* (the changelog has no section for it) and *re
 
 A version number means a change to what a reader is given. So:
 
+- the uninitialised template never publishes its worked example as a project release;
 - a version with no tag yet is a release, and the pipeline sets the tag;
 - a push that leaves the reader's files as they were at the tag releases nothing (tooling takes no number);
 - a push that changes them under a number already tagged is refused, and so is a push that holds a version
@@ -61,25 +62,45 @@ def _is_released(root):
     return os.path.isfile(p) and _version_of(root) in _released_in(R.read_text(p))
 
 
+def _template_tag(root, tag):
+    """A fork can inherit the template's tags, including the original release before --fork existed."""
+    ref = "refs/tags/" + tag
+    page = _git(root, "show", ref + ":tools/readme-template.md")
+    if "<!-- fork:start -->" in page.stdout.splitlines():
+        return True
+    citation = _git(root, "show", ref + ":CITATION.cff")
+    return ('title: "Research Boilerplate"' in citation.stdout.splitlines()
+            and 'repository-code: "https://github.com/OWNER/REPO"' in citation.stdout.splitlines())
+
+
 def decide(root):
+    if R.is_template(root):
+        return "nothing"
     tag = "v" + _version_of(root)
-    tags = _git(root, "tag", "--list").stdout.split()
+    result = _git(root, "tag", "--list")
+    if result.returncode:
+        sys.exit("cannot check release tags: " + result.stderr.strip())
+    tags = result.stdout.split()
     if tag not in tags:
         if _is_released(root):
             return "release " + tag
-        # The bootstrap push of a new project: no tag has ever been set and the first version is in progress. That is
-        # the state `init.py` leaves, not an error; once any tag exists, an untagged version in progress is refused.
-        return "refuse" if tags else "nothing"
-    present = [p for p in READER if os.path.exists(os.path.join(root, p))]
-    changed = _git(root, "diff", "--quiet", tag, "HEAD", "--", *present).returncode != 0
+        # Only the very first draft may coexist with inherited template tags.
+        released = _released_in(R.read_text(os.path.join(root, "CHANGELOG.md")))
+        if not released and all(_template_tag(root, t) for t in tags):
+            return "nothing"
+        return "refuse"
+    if not _is_released(root):
+        return "refuse"
+    changed = _git(root, "diff", "--quiet", "refs/tags/" + tag, "HEAD", "--", *READER).returncode != 0
     return "refuse" if changed else "nothing"
 
 
 def notes():
-    for heading, entries in R.changelog():
-        if heading != "Unreleased":
+    version = R.version()
+    for number, _, entries in R.released():
+        if number == version and entries:
             return "\n".join("- " + e for e in entries)
-    return ""
+    sys.exit("no release notes for version " + version)
 
 
 def set_version_files(new, date=None):
@@ -151,12 +172,21 @@ def open_version(minor, question, base="main"):
 
 
 def close_version(today=None):
+    if R.is_template():
+        sys.exit("initialise a project before closing a version")
+    expected = "version/" + R.minor_of(R.version())
+    here = _git(R.ROOT, "branch", "--show-current")
+    if here.returncode or here.stdout.strip() != expected:
+        sys.exit("close this version on " + expected)
     if R.state() != "in progress":
         sys.exit("version %s is released already; nothing is open to close" % R.version())
     log = R.read_text(R.path("CHANGELOG.md"))
     m = re.search(r"^## Unreleased[ \t]*\n(.*?)(?=^## |\Z)", log, re.S | re.M)
-    if not m or not re.search(r"^- ", m.group(1), re.M):
-        sys.exit("'## Unreleased' in CHANGELOG.md holds no entry: a version says what changed and which way it cut")
+    sections = R.changelog()
+    if not m or not sections or sections[0][0] != "Unreleased" or not sections[0][1]:
+        sys.exit("'## Unreleased' in CHANGELOG.md needs an entry before closing")
+    if any(not re.match(r"^\[(%s)\] \S" % "|".join(R.DIRECTIONS), entry) for entry in sections[0][1]):
+        sys.exit("each Unreleased entry needs a direction and text")
     minor = R.minor_of(R.version())
     done = [r for r in R.load("iteration") if r["fields"] and r["fields"].get("version") == minor
             and r["fields"].get("status") == "closed"]
@@ -164,7 +194,7 @@ def close_version(today=None):
         sys.exit("no iteration of version %s is closed: close the iteration first" % minor)
     today = today or datetime.date.today().isoformat()
     R.write_text(R.path("CHANGELOG.md"),
-                 log.replace("## Unreleased", "## Unreleased\n\n## %s (%s)" % (R.version(), today), 1))
+                 log[:m.start()] + "## Unreleased\n\n## %s (%s)\n" % (R.version(), today) + log[m.start(1):])
     set_version_files(R.version(), today)
     import generate
     generate.write()
@@ -261,6 +291,9 @@ def self_test():
         assert decide(repo) == "release v0.1.0", decide(repo)
         _git(repo, "tag", "v0.1.0")
         assert decide(repo) == "nothing", decide(repo)
+        R.write_text(os.path.join(repo, "CHANGELOG.md"), "## Unreleased\n")
+        assert decide(repo) == "refuse", "a tagged version lost its release section"
+        R.write_text(os.path.join(repo, "CHANGELOG.md"), released("0.1.0"))
         R.write_text(os.path.join(repo, "tools", "x.py"), "print(1)\n")
         _git(repo, "commit", "-q", "-am", "tooling")
         assert decide(repo) == "nothing", "tooling takes no version number"
@@ -274,35 +307,60 @@ def self_test():
 
         copy = os.path.join(tmp, "copy")
         shutil.copytree(R.ROOT, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", ".venv"))
+        git = lambda *a: _git(copy, *a)
+        rel = lambda *a, **env: _run(copy, env, "tools/release.py", *a)
+        on = lambda branch: {"RESEARCH_BRANCH": branch}
+        git("init", "-q", "-b", "main")
+        if R.is_template(copy):
+            # Start the cycle as a fork with the upstream tag, just like a fresh full clone.
+            git("add", "-A")
+            git("commit", "-q", "-m", "template")
+            git("tag", "v0.1.0")
+            git("remote", "add", "origin", "git@github.com:tester/research-boilerplate.git")
+            assert decide(copy) == "nothing", "the template would publish an example"
+            assert rel("--close").returncode != 0, "the template closed its example"
+            setup = _run(copy, on(""), "init.py", "--fork")
+            assert setup.returncode == 0, setup.stdout + setup.stderr
+            assert git("branch", "--show-current").stdout.strip() == "version/0.2"
+            assert _version_of(copy) == "0.2.0"
+            assert git("config", "--local", "core.hooksPath").stdout.strip() == "tools/hooks"
+            assert git("rev-parse", "v0.1.0").stdout == git("rev-parse", "main").stdout
+            assert decide(copy) == "nothing", "inherited tags blocked the project's first draft"
+        cur = _version_of(copy)
+        a = R.minor_of(cur)
+        b = "0.%d" % (int(a.split(".")[1]) + 1)
         # The records the cycle needs are written here, so that the test holds in a project whose example is removed.
         R.write_text(os.path.join(copy, "questions", "Q-9001.md"), QUESTION_RECORD)
-        R.write_text(os.path.join(copy, "iterations", "I-9001.md"), ITERATION_RECORD)
+        R.write_text(os.path.join(copy, "iterations", "I-9001.md"), ITERATION_RECORD.replace("version: 0.1", "version: " + a))
         ids = os.path.join(copy, "IDS.txt")
         R.write_text(ids, R.read_text(ids).rstrip("\n") + "\nQ-9001\nI-9001\n")
         # Start from a version in progress, whatever state this repository is in.
         log = os.path.join(copy, "CHANGELOG.md")
-        R.write_text(log, re.sub(r"^## \d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\)\n", "", R.read_text(log), flags=re.M))
+        R.write_text(log, "# Changelog\n\n## Unreleased\n\n- [neutral] A change made by the self-test.\n")
         cff = os.path.join(copy, "CITATION.cff")
         R.write_text(cff, re.sub(r"^date-released:.*\n?", "", R.read_text(cff), flags=re.M))
-        git = lambda *a: _git(copy, *a)
-        rel = lambda *a, **env: _run(copy, env, "tools/release.py", *a)
-        on = lambda branch: {"RESEARCH_BRANCH": branch}
-
-        cur = _version_of(copy)
-        a = R.minor_of(cur)
-        b = "0.%d" % (int(a.split(".")[1]) + 1)
-        git("init", "-q", "-b", "main")
-        git("add", "-A")
-        git("commit", "-q", "-m", "base")
-        git("switch", "-q", "-c", "version/" + a)
-        assert rel("--close", **on("version/" + a)).returncode == 0, "0.1 was not closed"
+        if git("branch", "--show-current").stdout.strip() == "main":
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            assert rel("--close", **on("version/" + a)).returncode != 0, "closed on main"
+            git("switch", "-q", "-c", "version/" + a)
+        assert rel("--notes").returncode != 0, "a draft produced release notes"
+        draft = R.read_text(log)
+        malformed = draft + "- missing direction\n"
+        R.write_text(log, malformed)
+        assert rel("--close").returncode != 0 and R.read_text(log) == malformed, "closed a malformed changelog"
+        R.write_text(log, draft)
+        closed = rel("--close", **on("version/" + a))
+        assert closed.returncode == 0, closed.stdout + closed.stderr
+        assert rel("--notes").stdout.strip() == "- [neutral] A change made by the self-test."
         r = _run(copy, on("version/" + a), "tools/check.py")
         assert r.returncode == 0, "after closing a version the validator refuses the repository:\n" + r.stdout
         assert rel("--close", **on("version/" + a)).returncode != 0, "a released version was closed again"
         git("add", "-A")
-        git("commit", "-q", "-m", "close 0.1")
+        committed = git("commit", "-q", "-m", "close " + a)
+        assert committed.returncode == 0, committed.stdout + committed.stderr
         git("switch", "-q", "main")
-        git("merge", "-q", "--no-ff", "-m", "merge version/0.1", "version/" + a)
+        git("merge", "-q", "--no-ff", "-m", "merge version/" + a, "version/" + a)
         r = _run(copy, on("main"), "tools/check.py")
         assert r.returncode == 0, "main refuses its own released version:\n" + r.stdout
         answer = rel("--decide", **on("main"))
@@ -314,6 +372,7 @@ def self_test():
         assert rel("--open", b, "--question", "Q-9999", **on("main")).returncode != 0, "a question that is not there"
         done = rel("--open", b, "--question", question, **on("main"))
         assert done.returncode == 0, done.stdout + done.stderr
+        assert rel("--notes").returncode != 0, "the previous release supplied notes for a draft"
         assert git("branch", "--show-current").stdout.strip() == "version/" + b
         assert _version_of(copy) == b + ".0"
         iteration = [n for n in os.listdir(os.path.join(copy, "iterations")) if n.startswith("I-") and

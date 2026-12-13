@@ -7,8 +7,8 @@ description: Use when starting, continuing or closing a research iteration, incl
 
 ## Open
 
-1. Read `build/BRIEF.md` and `python research.py work`. If the user named no question, take the first one in *What remains* of `HYPOTHESIS.md` that needs only `data`.
-2. From `main`, with no other `version/*` branch in progress: `python tools/release.py --open 0.Y --question Q-NNNN`. It makes the branch `version/0.Y`, sets `0.Y.0` and makes the iteration. Parallel threads are `research/<name>` branches that enter this one, never `main`.
+1. Follow `AGENTS.md` and `docs/ITERATIONS.md`. Use `python research.py work --state actionable`. If no question was named, propose the first eligible one in *What remains* of `HYPOTHESIS.md`. Leave the first formulation and scope to the author.
+2. After `python init.py --fork`, use the existing version branch and run `python research.py new iteration "TITLE" --question Q-NNNN --status running` for the first iteration. For later versions, run `python tools/release.py --open 0.Y --question Q-NNNN` from `main` with no other `version/*` branch in progress. It makes the branch `version/0.Y`, sets `0.Y.0` and makes the iteration. Parallel threads are `research/<name>` branches that enter this one, never `main`.
 3. **Write the prediction before computing anything**: what each outcome would mean, the eligibility rule, the comparison. Commit it on its own, so that its date is in the history.
 4. Write the method: entities, preparation, observables; inputs with version or checksum; the command; the seed.
 
