@@ -12,7 +12,7 @@ cd newton-demo
 python research.py start
 ```
 
-The [scope decision](../decisions/D-0004.md) explains why open historical questions appear in the queue. Leave them open for this exercise. To start your own project, follow the [template setup](https://github.com/clickbytes/research-boilerplate/tree/research/fork-bootstrap) in a separate clone.
+The [scope decision](../decisions/D-0004.md) explains why open historical questions appear in the queue. Leave them open for this exercise. To start your own project, follow the [template setup](https://github.com/clickbytes/research-boilerplate/tree/main) in a separate clone.
 
 ## Locate the answer
 

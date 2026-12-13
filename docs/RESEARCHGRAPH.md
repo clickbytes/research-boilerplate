@@ -6,7 +6,7 @@ For work after M6, see the [optimization roadmap](OPTIMIZATION.md). It covers re
 
 **Scope** · [D-0004](../decisions/D-0004.md) · **First work item** · [T-0003](../tasks/T-0003.md) · **Test corpus** · Git snapshot `0a74f8a374b21798ff71e0d1b04377edfd07f2b4`
 
-**Implementation update, 2026-12-13.** M0 through M6 have been exercised. See the [CLI guide](CLI.md) for the shipped interface and [evaluation report](../benchmarks/README.md) for measurements and limits. The default entry point is `python research.py`. The short `researchgraph` launcher is optional. The reusable template lives on `research/fork-bootstrap`. This branch holds the worked example. The engineering work has no scientific release number.
+**Implementation update, 2026-12-13.** M0 through M6 have been exercised. See the [CLI guide](CLI.md) for the shipped interface and [evaluation report](../benchmarks/README.md) for measurements and limits. The default entry point is `python research.py`. The short `researchgraph` launcher is optional. The reusable template lives on `main`. This branch holds the worked example. The engineering work has no scientific release number.
 
 The original design and acceptance targets follow. The first example is a design sketch. The measured implementation returns 281 tokens for the budgeted question. The live comparison is too limited to guarantee a 30% saving across the workload.
 

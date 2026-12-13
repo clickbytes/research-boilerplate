@@ -3,7 +3,7 @@
 
 **[Try the worked example](docs/WALKTHROUGH.md)** · **[Start a new project](docs/FORK.md)** · [Framework changes](docs/FRAMEWORK-CHANGES.md)
 
-This checkout contains a worked study. Use the [reusable template](https://github.com/clickbytes/research-boilerplate/tree/research/fork-bootstrap) for a new subject. The historical questions below are [test cases](decisions/D-0004.md).
+This checkout contains a worked study. Use the [reusable template](https://github.com/clickbytes/research-boilerplate/tree/main) for a new subject. The historical questions below are [test cases](decisions/D-0004.md).
 
 ResearchGraph helps you answer three questions about a result. What supports it? What would overturn it? Which conclusions need another look if an input changes?
 
