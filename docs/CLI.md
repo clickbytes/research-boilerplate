@@ -36,7 +36,7 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
 | `get ADDRESS ...` | Read one or several distinct addresses in order. A bare ID asks for its full Markdown. `ID@status` returns the parsed field. `ID#statement` returns the exact passage, omitting template comments and outer whitespace. A linked `proofs/file.md#heading` reads that proof section alone. |
 | `trace ID [--depth N]` | A map of support with statuses, tests, proof locations and source reading levels. Follow outgoing `answered_by`, `assumes` and `sources` links, two steps by default. |
-| `impact ID [--depth N]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
+| `impact ID [--depth N] [--paths]` | Follow incoming typed links for two steps by default. Review paths, reconstruction links and mentions are distinct. A path never updates a status. |
 | `changes [--since REV]` | Compare the local Git commit with today's canonical records and referenced proofs, including staged, unstaged and untracked content. The default revision is HEAD. Renames appear as removal plus addition. Review affected records with `context`. |
 | `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
 | `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
@@ -46,6 +46,8 @@ An exact address such as `find Q-0001#the-question` verifies one target. A missi
 ### Following an argument
 
 Use `trace ID` to decide which records to open. Each expanded ID appears on one line. Shared premises keep their links from each result. Start at the question to see recorded answers or at a claim to inspect its inputs. To go in the opposite direction after a change, use `impact ID`.
+
+In plain text and MCP, `impact` lists each affected record once with the next link towards the requested ID. Follow that link to an earlier review row until you reach the requested ID. This reconstructs one shortest path per result. Mentions and historical reconstructions are terminal links. Use `impact ID --paths` to repeat the whole path on each line. JSON and receipt reads always include full paths so an isolated row remains interpretable.
 
 The map omits statements and arguments. Read `context ID` before drawing conclusions. A source comparison such as `found` is a comparison with what was read. A historical reconstruction or mention does not establish a result. The trace labels these separately and stops at them. An unanswered question can point to mentioned material without acquiring an answer. At the depth limit the footer counts the next distinct records left unexpanded. Repeat with the suggested depth to include them.
 

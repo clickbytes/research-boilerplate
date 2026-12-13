@@ -94,6 +94,20 @@ These are three samples per size on Windows, excluding interpreter startup. File
 
 These are returned tokens in `o200k_base`. The batched read gets the related IDs and field names in advance. The other routes start from one ID. The trace neither quotes the claims nor supplies enough evidence to decide them. For substantive questions use `context`. The MCP server now offers both `outline` and `trace`, so the schema costs from the earlier model trial below cover a smaller tool list.
 
+## Reverse paths
+
+[T-0014](../tasks/T-0014.md) compares `impact --paths` with the default text returned by `impact`. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/impact.py`. The expanded route reproduces the previous text format. For every row, the script follows the compact links and verifies the reconstructed response byte for byte, including order, labels and status.
+
+| Input | Rows | Full tokens | Compact tokens | Full ms | Compact ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Newton `0a74f8a`, C-0012, depth 2 | 5 | 88 | 78 | 0.263 | 0.258 |
+| Newton `0a74f8a`, S-0004, depth 2 | 7 | 117 | 102 | 0.255 | 0.261 |
+| Synthetic chain of 10 claims | 9 | 306 | 126 | 0.259 | 0.252 |
+| Synthetic chain of 100 claims | 99 | 25,641 | 1,386 | 0.605 | 0.345 |
+| Synthetic chain of 500 claims | 499 | 628,241 | 6,986 | 7.609 | 0.739 |
+
+Tokens count returned text including the final LF in `o200k_base`. Times are Windows medians over seven batches of ten queries on an already loaded graph. The small Newton timings are close. Deep chains expose the cost of repeating a growing path on every line. They are stress tests and do not estimate typical conversation savings. JSON, receipts and `changes` retain expanded paths.
+
 ## Deep and circular assumptions
 
 [T-0013](../tasks/T-0013.md) reproduces the former recursion failure with 1,100 linked claims. Run `python -m unittest tests.test_depth`. The unbounded response now includes each premise once, in dependency order. A 300-byte request for this chain fails with an explicit size diagnostic. A circular path remains available for inspection in `trace` and cannot become a completed `context` answer. The 35 existing comparison routes and six negative controls still pass.

@@ -83,6 +83,9 @@ def parser(command):
         p.add_argument("ident")
         if command in ("trace", "impact"):
             p.add_argument("--depth", type=positive, default=2)
+            if command == "impact":
+                p.add_argument("--paths", action="store_true", default=argparse.SUPPRESS,
+                               help="expand each path to the root (automatic for JSON and receipts)")
         else:
             p.add_argument("--details", action="store_true", help="include additional readings and falsifiers")
     elif command == "timeline":
@@ -134,7 +137,10 @@ def select(g, command, a):
     elif command == "trace":
         return retrieve.trace(g, a.ident, a.depth)
     elif command == "impact":
-        lines = g.impact(a.ident, a.depth)
+        # A receipt can return one changed row in isolation. Keep such rows
+        # self-contained, and preserve the original JSON passage format.
+        compact = not (getattr(a, "paths", False) or a.json or a.receipt or a.since_receipt is not None)
+        lines = g.impact(a.ident, a.depth, compact=compact)
         out.required = {line.split(" | ")[1].split()[0]: line for line in lines}
     elif command == "timeline":
         return retrieve.events(g, a.first, a.last, a.cutoff)
