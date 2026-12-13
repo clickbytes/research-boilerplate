@@ -60,6 +60,17 @@ The short acknowledgement assumes the previous answer remains available. The mea
 
 These are returned tokens in `o200k_base`. The evaluator knows the correct target. No model selected a key. The comparison excludes request costs and uses a full file or record as its baseline. A targeted heading search can be cheaper. When the complete address is known, skip the outline.
 
+## Bounded result lists
+
+[T-0009](../tasks/T-0009.md) compares JSON rendering with `76e0ddf` on synthetic ranked hit lists. Run `python benchmarks/packing.py` from the checkout root. The script checks exact output equality, the next offset, the final newline and that one more row would exceed 1,024 UTF-8 bytes.
+
+| Input hits | Earlier serializations | Current serializations | Hits returned | Response bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 489 | 8 | 12 | 960 |
+| 2,000 | 1,989 | 8 | 12 | 961 |
+
+Median rendering time over three local Windows runs at 2,000 hits fell from about 500 ms to 0.09 ms. This isolates the final rendering step and excludes startup, graph construction, ranking and tokenization. Output costs are identical. Paging `work` is a separate way to limit what reaches the reader. Its [tests](../tests/test_pages.py) cover completeness across group boundaries, mixed changes and reuse under a size limit.
+
 ## Decision
 
 Use the local CLI by default. Start with `get` for known addresses and `context` for a question involving multiple records. Use a receipt when changes are unknown and the listener retains the previous response. Prefer direct display of `get ADDRESS --body` for exact quotations. Keep the read-only MCP adapter optional. A specific scoped file search can beat general discovery.

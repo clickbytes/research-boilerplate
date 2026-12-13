@@ -21,8 +21,6 @@ import tempfile
 import time
 import zipfile
 
-import tiktoken
-
 from cases import ARGUMENT, CASES, ENGINEERING, GRID, GRID_LIMIT, STUDY
 
 
@@ -460,6 +458,8 @@ def exercise(report, root, fixture, baseline_only, encoding):
 
 
 def main():
+    import tiktoken
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-only", action="store_true")
     parser.add_argument("--output", type=Path, help="Local transcript JSON outside the fixture")

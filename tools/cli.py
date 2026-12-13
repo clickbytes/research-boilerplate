@@ -14,7 +14,7 @@
     python research.py timeline [--as-of YEAR]   date filter, also --from YEAR and --to YEAR
     python research.py status | sync | validate  inspect, refresh or validate the local index
     python research.py mcp                       read-only MCP over stdio
-    python research.py work [--state blocked]   actionable, active and blocked records
+    python research.py work [--state blocked]    actionable, active and blocked records, optional --limit and --offset
     python research.py new claim "TITLE"         a new record from its template, with the next identifier
     python research.py set T-0001 status done    change one field; undone if the validator refuses it
     python research.py check C-0001              run the tests a claim names as its evidence

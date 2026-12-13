@@ -61,17 +61,28 @@ def work_line(item):
     return f"{label(item.rec)} {detail(item)} | {item.rec['fields'].get('title', '')}"
 
 
-def work(g, state=None):
-    """An ID occurs once, even when it needs multiple kinds of help."""
+def work(g, state=None, limit=None, offset=0):
+    """Attach the full group count to its first visible row on each page."""
     queue = classify(g.records)
     result = Selection()
-    for group in ("actionable", "active", "blocked"):
-        if state and state != group:
-            continue
-        members = [x for x in queue if x.state == group]
-        result.add(group, f"{group} ({len(members)})")
-        for item in members:
-            result.add(item.ident, "  " + work_line(item))
+    groups = [state] if state else ["actionable", "active", "blocked"]
+    counts = Counter(item.state for item in queue)
+    programme = order()
+    rows = sorted((item for item in queue if item.state in groups),
+                  key=lambda item: (groups.index(item.state), priority(item, programme)))
+    page = rows[offset:None if limit is None else offset + limit]
+    previous = None
+    for item in page:
+        if item.state != previous:
+            previous = item.state
+            result.headers[item.ident] = (item.state, f"{item.state} ({counts[item.state]})")
+        result.add(item.ident, "  " + work_line(item), optional=bool(result.required))
+    remaining = len(rows) - offset - len(page)
+    if remaining > 0:
+        result.omitted["limit"] = remaining
+    if not rows:
+        for group in groups:
+            result.add(group, f"{group} (0)")
     return result
 
 

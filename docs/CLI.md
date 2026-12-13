@@ -29,7 +29,7 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | Command | What it returns |
 | --- | --- |
 | `start [--focus TEXT]` | Branch and HEAD, change count, version, latest or best matching accepted decision, reversals, current iterations and selected work. |
-| `work [--state STATE]` | Full queues or one of `actionable`, `active`, `blocked`, with reasons and iteration IDs. |
+| `work [--state STATE] [--limit N] [--offset N]` | Full queues or one of `actionable`, `active`, `blocked`, with reasons and iteration IDs. Group counts include all matching rows. |
 | `find TEXT [--limit N] [--offset N]` | Up to five ranked matches by default. Each lists its ID, status, matching section or field, matching words and title. Search uses literal words and phrases and filters common English function words when more specific terms are present. |
 | `outline ID ... [--fields]` | List canonical section keys, status and any proof locator, in the order of the requested records or indexed proof paths. Add `--fields` for field names. |
 | `context ID [--details]` | A question with its answer records, premises, verification locations and limits, or the main evidence for one record. The latest dated entry summarises closed work. Use `get ID#where-it-stands` for the whole log. Details add optional readings and falsifiers. The earlier summary is available with `--legacy`. |
@@ -39,7 +39,7 @@ Without focus, `start` gives actionable tasks priority, then uses the question o
 | `timeline [--from YYYY] [--to YYYY] [--as-of YYYY]` | The inclusive event range accepts overlapping and open intervals. The evidence cutoff requires both the event and witness to have ended by that year. An exclusion leaves the event undecided. These filters apply to this view only. For a historical replay use separate snapshots with later records physically absent. |
 | `status`, `sync`, `validate` | Inspect a fresh in-memory snapshot, force a new scan, or check records and references. All three are read-only. There is no persistent search database. Run `python build.py --check` to check generated files as well. |
 
-An exact address such as `find Q-0001#the-question` verifies one target. A missing target produces an error. For other queries the first page favours titles and defers lower-ranked body mentions. A footer such as `more 4 --offset 3` means four hits remain. Repeat the same query with `--offset 3` to skip the three results already seen. In JSON, `continuation` supplies this option. The offset counts delivered results even under a size limit. Restart from the first page if the working tree changes.
+An exact address such as `find Q-0001#the-question` verifies one target. A missing target produces an error. For other queries the first page favours titles and defers lower-ranked body mentions. A footer such as `more 4 --offset 3` means four hits remain. Repeat the same query with `--offset 3` to skip the three results already seen. In JSON, `continuation` supplies this option. The offset counts delivered results even under a size limit. The same paging options work on `work` and `work --state actionable`. Each page repeats the heading for any group it contains. The offset counts work items only. Restart from the first page if the working tree changes.
 
 ### Discovering an address
 
@@ -61,7 +61,7 @@ python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
 python research.py context Q-0001 --budget 300
 ```
 
-The token limit uses `o200k_base`. The bound includes metadata, serialization and the final LF on stdout. Missing vocabulary, an invalid request or insufficient space for essential evidence produces a diagnostic on stderr and exit code 2. A failed operation supplies no usable answer. Exact reads never fall back to a broader address. Optional items may be left out with a count. An empty search is a successful query.
+The token limit uses `o200k_base`. The bound includes metadata, serialization and the final LF on stdout. Missing vocabulary, an invalid request or insufficient space for essential evidence produces a diagnostic on stderr and exit code 2. A failed operation supplies no usable answer. Exact reads never fall back to a broader address. Optional items may be left out with a count. Search and work pages keep whole items. If the first item alone cannot fit with its metadata, increase the limit. An empty search is a successful query.
 
 For a follow-up that shares the previous result, add `--receipt` to the first read. Replace TOKEN below with the returned value.
 
@@ -78,6 +78,8 @@ Reuse the same command, order, options, project and branch. Keep the prior resul
 - A `review` line maps a changed input to the records that depend on it in this context. In JSON, `review` maps each cause to an array of IDs. A reused statement may still need review. Inspect the cause with `get` and use `impact` for dependencies outside this selection. Status changes remain manual.
 - Exact selectors, `get`, `changes` and other read commands compare only their returned passages. For example, a receipt on `changes` tracks its summary lines.
 - Context receipts made before supporting records were tracked require a fresh read. This upgrade affects only whole-record `context ID` calls.
+
+A bounded read with a receipt chooses the same passages as a fresh read with that receipt option. Reusing an earlier page never expands the selection to fill the spare space. If the review, invalidations or required evidence exceed the limit, no new receipt is written. Start a fresh read with a larger limit in that case. When a change mixes new and retained passages in a different order, `order` gives the new key sequence. Otherwise keep the prior order or use the sequence of the returned list if every entry was reused or replaced.
 
 The ignored `.researchgraph/receipts/` directory stores fingerprints, addresses and scope metadata. A missing, damaged or foreign receipt requires a fresh read. Ordinary reads never create this directory. The `--json` response schema is `researchgraph/1` with `revision`, `command`, `passages`, `complete`, `omitted`, `continuation` and `accounting`. Completeness describes the required evidence of this query. It does not certify the underlying research.
 
