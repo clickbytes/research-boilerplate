@@ -10,7 +10,7 @@ Generated from the task records in `tasks/`. A task is made with `python researc
 
 ## Work the project can do unaided
 
-- [T-0014](tasks/T-0014.md) · Bound the cost of reverse paths and repeated reads without losing review signals · needs data · raised in 0.2.0
+Nothing.
 
 ## Work that needs someone or something outside
 
@@ -22,4 +22,4 @@ Nothing.
 
 ## Closed
 
-12 done.
+13 done.

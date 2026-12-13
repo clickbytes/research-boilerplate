@@ -124,3 +124,19 @@ class Support(unittest.TestCase):
         self.assertFalse(result.get("review"))
         self.assertEqual(result["passages"], {})
         self.assertEqual(result["reused"], ["C-8602#statement"])
+
+    def test_short_text_diff_retains_changed_premise_and_proof_review(self):
+        first = query.execute("context", ["Q-8600", "--receipt"])
+        token = first.split("receipt ")[-1].strip()
+        self.edit(self.premise, "Steady", "Variable")
+        updated = query.execute("context", ["Q-8600", "--since-receipt", token])
+        self.assertIn("C-8601 assumed | Variable flow.", updated)
+        self.assertIn("review C-8601 -> C-8602, C-8604, Q-8600", updated)
+        self.assertIn("reused remaining 4", updated)
+        self.assertNotIn("unchanged", updated)
+        self.edit(self.proof, "Add two volumes", "Multiply by two")
+        token = updated.split("receipt ")[-1].split()[0]
+        review = query.execute("context", ["Q-8600", "--since-receipt", token])
+        self.assertIn("review proofs/rate.md#total -> C-8602, Q-8600", review)
+        self.assertIn("reused remaining 5", review)
+        self.assertNotIn("unchanged", review)

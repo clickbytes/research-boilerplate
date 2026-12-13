@@ -48,6 +48,23 @@ These are observed tool responses in `o200k_base`. Receipt hashes depend on the 
 
 The short acknowledgement assumes the previous answer remains available. The measurements exclude requests, reasoning, any extra evidence reads and model output. Use an exact read when the desired address is already known. The earlier model trials below predate these changes.
 
+## Repeated selections
+
+Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/reuse.py` to replay [T-0014](../tasks/T-0014.md) on the published Newton checkout `c6ca4e3`. Both versions receive the same records. The script checks the first responses and the number of passages retained by the client. The last two cases reuse the premise and proof edits above and check the exact review targets.
+
+| Follow-up | Previous body | Current body | Previous total | Current total |
+| --- | ---: | ---: | ---: | ---: |
+| Same three search hits | 31 | 8 | 43 | 21 |
+| Same three statements | 23 | 8 | 36 | 25 |
+| Same work queue | 66 | 8 | 78 | 22 |
+| Same timeline | 57 | 8 | 72 | 22 |
+| Same trace of Q-0003 | 27 | 8 | 41 | 22 |
+| Same impact of S-0004 | 37 | 8 | 51 | 25 |
+| Changed premise of Q-0003 | 133 | 108 | 149 | 123 |
+| Changed proof of Q-0003 | 80 | 48 | 93 | 63 |
+
+Values count `o200k_base` tokens in the second or later response. The body excludes the receipt line. Totals include it and vary with the checkout path and resulting hash. These savings require a retained response. The initial read, request and model output are outside this comparison. JSON keeps the explicit list of addresses. [Page tests](../tests/test_pages.py) also change an unseen search hit, reorder work and invalidate a passage.
+
 ## Looking up a section name
 
 [T-0008](../tasks/T-0008.md) measures a reader who knows the record ID or proof file but needs to discover one section. Run `uv run --no-project --with tiktoken==0.12.0 python benchmarks/outline.py` to replay `8cd0dc7`. The script reads an outline, looks up the expected key, then compares the exact body with the original file.

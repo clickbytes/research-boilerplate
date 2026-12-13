@@ -94,6 +94,48 @@ class Pages(unittest.TestCase):
         self.assertCountEqual(same["reused"], first["passages"].keys())
         self.assertEqual(same["continuation"], first["continuation"])
 
+    def test_text_reuse_checks_the_tail_even_if_every_visible_row_matches(self):
+        args = ["measure", "--limit", "3"]
+        first = query.execute("find", [*args, "--receipt"])
+        self.assertIn("more 14 --offset 3", first)
+        repeat = [*args, "--since-receipt", first.split("receipt ")[-1].strip()]
+        same = query.execute("find", repeat)
+        self.assertTrue(same.startswith("unchanged | reused all 3\n"))
+        self.assertNotIn("Q-0000", same)
+        self.put("T-9999", "status: open\nsort: work\nneeds: [data]")
+        changed = query.execute("find", repeat)
+        self.assertNotIn("unchanged", changed)
+        self.assertIn("more 15 --offset 3", changed)
+        self.assertNotIn("Measure café", changed)
+        again = query.execute("find", [*args, "--since-receipt", changed.split("receipt ")[-1].split()[0]])
+        self.assertTrue(again.startswith("unchanged | reused all 3\n"))
+
+    def test_acknowledgement_fits_the_same_limit_as_two_empty_fields(self):
+        self.put("C-0001", "status: open\na:\nb:")
+        args = ["C-0001@a", "C-0001@b", "--max-bytes", "53"]
+        first = query.execute("get", [*args, "--receipt"])
+        self.assertEqual(len(first.encode()), 53)
+        token = first.split("receipt ")[-1].strip()
+        follow = query.execute("get", [*args, "--since-receipt", token])
+        self.assertLessEqual(len(follow.encode()), 53)
+        self.assertEqual(follow, f"reused all 2\nreceipt {token}\n")
+
+    def test_text_reuse_preserves_reordered_and_invalidated_addresses(self):
+        args = ["--state", "actionable"]
+        first = query.execute("work", [*args, "--receipt"])
+        repeat = [*args, "--since-receipt", first.split("receipt ")[-1].strip()]
+        order = self.root / "HYPOTHESIS.md"
+        order.write_text("## What remains\nQ-0003\nQ-0000\n", encoding="utf-8")
+        moved = query.execute("work", repeat)
+        self.assertNotIn("unchanged", moved)
+        self.assertNotIn("reused remaining", moved)
+        self.assertLess(moved.index("Q-0003"), moved.index("Q-0000"))
+        self.put("T-0001", "status: done\nsort: work\nneeds: [data]")
+        changed = query.execute("work", repeat)
+        self.assertIn("invalidated T-0001", changed)
+        self.assertIn("order ", changed)
+        self.assertNotIn("reused remaining", changed)
+
     def test_reordering_and_editing_a_question_preserves_new_page_order(self):
         order = self.root / "HYPOTHESIS.md"
         order.write_text("## What remains\nQ-0000\nQ-0002\nQ-0003\n", encoding="utf-8")

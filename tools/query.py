@@ -243,12 +243,21 @@ def render(g, command, args, selection):
             result = dumps(dict(schema=SCHEMA, command=command, revision=g.revision, complete=True,
                                 accounting=unit, passages=passages, omitted=omitted,
                                 continuation=more or None, **meta))
-        elif receipt and tracked and receipt.unchanged:
+        elif receipt and receipt.unchanged and (tracked or len(receipt.reused) > 1):
             result = f"unchanged | reused all {len(receipt.reused)}"
             if args.budget:
                 result += " | " + unit
             result += "\nreceipt " + receipt.token
+            # Two empty fields can cost less than the normal acknowledgement.
+            if not fits(result + "\n"):
+                result = result.removeprefix("unchanged | ")
         else:
+            # The reader holds the previous ordered selection. In a context
+            # each changed passage identifies its record or section. Never
+            # abbreviate the address list when keys move, appear or disappear.
+            if (receipt and not receipt.reordered and len(receipt.reused) > 1
+                    and (tracked or not receipt.changed)):
+                meta["reused"] = f"remaining {len(receipt.reused)}"
             result = _text(command, args, unit, exact, passages, omitted, more, meta)
         return result + "\n", receipt
 

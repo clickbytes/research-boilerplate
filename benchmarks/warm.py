@@ -27,8 +27,8 @@ def edit(path, old, new):
     path.write_bytes(source.replace(old.encode(), new.encode()))
 
 
-def measure(root, route, encoding):
-    archive(root, SNAPSHOT)
+def measure(root, route, encoding, snapshot=SNAPSHOT):
+    archive(root, snapshot)
     if route == "candidate":
         install_candidate(root)
     session = Session(root, route, encoding, str)
@@ -68,7 +68,9 @@ def measure(root, route, encoding):
             errors.append("wrong change acknowledgement")
         if step.startswith("unchanged") and "reused all 5\n" not in response:
             errors.append("wrong reuse count")
+        body = response.replace(f"receipt {receipt}\n", "")
         results[step] = dict(receipt_tokens=warm_read.tokens, full_tokens=full_read.tokens,
+                             body_tokens=len(encoding.encode_ordinary(body)),
                              reviews=reviews, errors=errors)
     return results
 
