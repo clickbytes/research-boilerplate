@@ -493,7 +493,7 @@ def brief(k):
 
 def outputs():
     k = _by_kind()
-    return {
+    files = {
         "README.md": readme(k),
         "VERSIONS.md": versions_index(k),
         "TODO.md": todo(k),
@@ -502,6 +502,9 @@ def outputs():
         "build/paper.md": paper(k),
         "build/BRIEF.md": brief(k),
     }
+    if timeline.steps(k["claim"]):
+        files["build/timeline.html"] = timeline.page(k)
+    return files
 
 
 def write():

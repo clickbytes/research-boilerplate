@@ -64,3 +64,13 @@ class Timeline(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 cli.cmd_context(["C-9001#absent"])
         self.assertEqual(output.getvalue().splitlines(), ["C-9001#argument | reported | S-9000", "Reason"])
+
+    def test_browser_view_preserves_uncertainty_and_escapes_text(self):
+        early = observation(9003, "1659", "1659")
+        early["fields"]["title"] = "One < two & three"
+        uncertain = observation(9001, "1659", "undated")
+        src = dict(id="S-9000", path="sources/S-9000.md", body="## What it is\n\nA notebook.")
+        page = timeline.page({"source": [src], "claim": [early, uncertain]})
+        self.assertIn('id="C-9003" data-year="1659"', page)
+        self.assertIn('id="C-9001" data-year=""', page)
+        self.assertIn("One &lt; two &amp; three", page)

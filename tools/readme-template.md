@@ -2,6 +2,8 @@
 
 **[Read the opening chapter](build/paper.md#from-woolsthorpe-to-trinity)** · [Follow the grid proof](proofs/grid.md) · [Check the admission date](questions/Q-0004.md)
 
+Open [the interactive timeline](build/timeline.html) in a browser from your local clone. Select a year to see which dated accounts survive the cutoff.
+
 This is a chronological study of Isaac Newton's work. Follow a document from the problem it poses through the argument it can support. Keep the date of the account beside the date of the event. Read the modern proofs separately from the evidence about Newton.
 
 ![Two ways of copying the same marked diameter](analysis/results/grid.svg)

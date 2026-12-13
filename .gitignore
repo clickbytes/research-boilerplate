@@ -7,5 +7,6 @@ dist/
 external/
 # build/BRIEF.md and build/paper.md are generated and tracked; printed editions are not.
 build/*.html
+!build/timeline.html
 build/*.pdf
 build/hello.md
