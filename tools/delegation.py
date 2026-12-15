@@ -243,8 +243,10 @@ def _reserve(task_id, root):
 def record_attempt(assignment_id, *, status, input_tokens=0, output_tokens=0, actual_cost_usd=None,
                    result=None, error=None, root=None):
     """Persist a host LLM attempt and its measured usage, including failures."""
-    if status not in ("completed", "failed"):
-        raise ValueError("attempt status must be completed or failed")
+    if status not in ("completed", "failed", "cancelled"):
+        raise ValueError("attempt status must be completed, failed or cancelled")
+    if status == "cancelled" and (not isinstance(error, str) or not error.strip()):
+        raise ValueError("cancellation requires a reason in error")
     for value, name in ((input_tokens, "input_tokens"), (output_tokens, "output_tokens")):
         if type(value) is not int or value < 0:
             raise ValueError(name + " must be a nonnegative integer")
@@ -264,7 +266,7 @@ def record_attempt(assignment_id, *, status, input_tokens=0, output_tokens=0, ac
                    "result": result, "error": error,
                    "recorded_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
         row["attempts"].append(attempt)
-        row["status"] = "completed" if status == "completed" else "failed"
+        row["status"] = status
         row["reserved_cost_usd"] = 0
         _save_state(state, root)
     return {"assignment": row, "resources": summary(root)}

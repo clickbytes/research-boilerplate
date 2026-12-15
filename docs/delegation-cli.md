@@ -34,3 +34,9 @@ An optional root `agent-policy.json` overrides these defaults:
   "sensitive_terms": ["decide", "publication", "publish", "external contact", "scope"]
 }
 ```
+
+For a redundant reservation, stop or confirm absence of its worker first.
+Use `delegate settle` with status `cancelled` and a reason in `error`.
+Report zero cost only for confirmed unused reservations. The ledger records
+the outcome and releases the slot. It does not stop a process. A cancelled
+packet requires a fresh eligibility check and assignment if needed again.

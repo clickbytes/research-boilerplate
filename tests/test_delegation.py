@@ -46,6 +46,24 @@ class DelegationTests(unittest.TestCase):
             self.retry(item)
         self.assertEqual(D.summary(root=self.root)["active_assignments"], 0)
 
+    def test_failed_control_retires_redundant_packet(self):
+        baseline = self.run_assignment()
+        self.records["T-0002"] = dict(self.records["T-0001"], id="T-0002")
+        with patch.object(D.R, "ROOT", self.root), patch.object(D.R, "load_all", return_value=self.records), patch.dict(
+                sys.modules, {"agentflow": self.agentflow}):
+            redundant = D.run(["delegate", "T-0002"], root=self.root)["assignment"]
+        failed = D.record_attempt(baseline["assignment"]["id"], status="failed",
+                                  error="baseline mismatch", actual_cost_usd=0.01, root=self.root)
+        self.assertEqual(failed["assignment"]["attempts"][-1]["error"], "baseline mismatch")
+        result = D.run(["delegate", "settle", json.dumps(dict(
+            assignment_id=redundant["id"], status="cancelled", actual_cost_usd=0,
+            error="control failed before launch"))], root=self.root)
+        self.assertEqual(result["resources"]["active_assignments"], 0)
+        self.assertEqual(result["resources"]["used"]["cost_usd"], 0.01)
+        self.assertEqual(result["assignment"]["status"], "cancelled")
+        with self.assertRaises(ValueError):
+            self.retry(redundant)
+
     def test_assignment_reserves_budget_and_distinct_reviewer(self):
         result = self.run_assignment()
         self.assertEqual(result["status"], "assigned")

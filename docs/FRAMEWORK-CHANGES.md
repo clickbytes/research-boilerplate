@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Coordinate research in a fork.** The [research lead skill](../.agents/skills/lab-research/SKILL.md)
+  uses project handoffs and records. The [improvement graph](LAB-RESEARCH-PLAN.md)
+  records local fork tests and review limits. Upgrades include the owned
+  skill directory. [Session recovery](skill-session.md) preserves deadlines,
+  [delegation](delegation-cli.md) supports cancelled reservations and
+  [notifications](skill-audio.md) are optional.
+
 These changes concern the working method and tools. Research outcomes and their direction belong in the project's [changelog](../CHANGELOG.md).
 
 - **Recheck changed work.** A retry now rechecks task eligibility and iteration identity. Checkpoints include data files and declared reproduction inputs and outputs. The [maintenance backlog](ROADMAP.md) preserves the old planning branch separately from the study queue.

@@ -60,6 +60,14 @@ class Fork(unittest.TestCase):
         self.setup_project()
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.setup_project("--fork")
+        import json
+        skill = ".agents/skills/lab-research/SKILL.md"
+        self.assertIn("research.py handoff", self.read(skill))
+        self.assertIn(skill, self.read("AGENTS.md"))
+        for action in ("start", "handoff", "discover"):
+            output = self.run_in(self.clone, sys.executable, "-X", "utf8", "research.py", action)
+            if action == "handoff":
+                self.assertTrue(json.loads(output)["data"]["next"]["requires_human"])
         self.assertEqual(self.git("branch", "--show-current"), "version/0.1")
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "main"))
         self.assertEqual(self.git("config", "--local", "core.hooksPath"), "tools/hooks")
@@ -101,11 +109,47 @@ class Fork(unittest.TestCase):
         exact = self.run_in(self.clone, sys.executable, "research.py", "get", "T-0001@status")
         self.assertIn("open", exact)
         self.assertFalse((self.clone / ".researchgraph").exists())
+        self.run_in(self.clone, sys.executable, "research.py", "execute", "T-0001", ok=False)
         before = self.git("diff")
         self.setup_project("--fork", ok=False)
         self.setup_project()
         self.assertEqual(self.git("diff"), before)
         self.run_in(self.clone, sys.executable, "build.py", "--check")
+
+    def test_upgrade_named_fork_and_resume_clock_across_processes(self):
+        import json
+        folder = ".agents/skills/lab-research"
+        source = self.git("rev-parse", "HEAD")
+        self.git("rm", "-qr", folder)
+        self.git("-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "simulate earlier template")
+        base = self.git("rev-parse", "HEAD")
+        self.git("restore", "--source", source, "--", folder)
+        self.git("add", folder)
+        self.git("-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "restore skill upstream")
+        update = self.git("rev-parse", "HEAD")
+        self.git("switch", "-c", "named-study", base)
+        self.git("remote", "set-url", "origin", "https://github.com/example/My-Study.git")
+        self.setup_project("--fork", "--name", "Łódź Study")
+        hypothesis = self.read("HYPOTHESIS.md")
+        def run(*args):
+            return self.run_in(self.clone, sys.executable, "-X", "utf8", *args)
+        args = ("research.py", "upgrade", "--source", update)
+        self.assertIn("session.py", run(*args))
+        run(*args, "--apply", "--sha", update)
+        self.assertEqual(self.read("HYPOTHESIS.md"), hypothesis)
+        helper = folder + "/scripts/session.py"
+        run(helper, "start", "--goal", "Łódź", "--minutes", "60", "--task", "review",
+            "--next", "Check input", "--now", "2026-01-01T10:00:00Z")
+        def resume(time):
+            return json.loads(run(helper, "resume", "--now", "2026-01-01T" + time + ":00Z"))
+        self.assertEqual(resume("10:35")["remaining_seconds"], 1500)
+        (self.clone / "data").mkdir(exist_ok=True)
+        (self.clone / "data/change.csv").write_text("new input")
+        self.assertTrue(resume("10:36")["stale_inputs"])
+        self.assertEqual(resume("11:01")["action"], "handoff")
+        self.assertNotIn(".researchgraph", self.git("status", "--porcelain"))
 
     def test_inherited_branch_and_title_matching_template(self):
         self.git("update-ref", "refs/remotes/origin/version/0.8", "HEAD")

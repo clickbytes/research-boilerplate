@@ -1,0 +1,127 @@
+{
+  "base": "c5fb7d60469000b1b6222882eacb2380b08612d7",
+  "target": "S09",
+  "tasks": [
+    {
+      "id": "S01",
+      "depends_on": [],
+      "owner": "Template maintainer",
+      "title": "Ship the skill with the template",
+      "acceptance": "Resolve the skill from AGENTS.md in a standalone checkout. Validate front matter and all relative links.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_fork.py"
+    },
+    {
+      "id": "S02",
+      "depends_on": [
+        "S01"
+      ],
+      "owner": "Upgrade maintainer",
+      "title": "Deliver to existing forks",
+      "acceptance": "Preview and apply only the owned skill directory. Preserve unrelated skills. Exercise a local edit conflict and rollback.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_upgrade.py"
+    },
+    {
+      "id": "S03",
+      "depends_on": [
+        "S01"
+      ],
+      "owner": "CLI maintainer",
+      "title": "Test portable startup",
+      "acceptance": "Run start, handoff and discover on Windows and Linux with Unicode. Reject blocked author tasks. Distinguish template, new fork and named project.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_fork.py"
+    },
+    {
+      "id": "S04",
+      "depends_on": [
+        "S03"
+      ],
+      "owner": "Session maintainer",
+      "title": "Recover an interrupted goal",
+      "acceptance": "Use existing agentflow checkpoints. Persist start and deadline in UTC plus goal, task, revision and next action. Resume at minute 35 of 60 with 25 left. At minute 61 hand off. Test absent goal tools and changed inputs.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_skill_session.py"
+    },
+    {
+      "id": "S05",
+      "depends_on": [
+        "S03"
+      ],
+      "owner": "Research lead",
+      "title": "Select and challenge a hypothesis",
+      "acceptance": "Use find, trace, context and impact. Compare two explanations on a synthetic fixture. Freeze predictions and a discriminating control. Record why this test beats the next alternative.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_skill_evidence.py"
+    },
+    {
+      "id": "S06",
+      "depends_on": [
+        "S05"
+      ],
+      "owner": "Labs integrator",
+      "title": "Check cross-project evidence",
+      "acceptance": "Test two consumers sharing one evidence root, one mismatched revision and an incompatible unit. Flag the mismatch, count one source, quarantine unsupported transfers. Also run without Labs.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_skill_evidence.py"
+    },
+    {
+      "id": "S07",
+      "depends_on": [
+        "S04",
+        "S05"
+      ],
+      "owner": "Coordinator",
+      "title": "Reassign work after evidence changes",
+      "acceptance": "Simulate one failed baseline and one redundant assignment. Preserve failed attempts, cancel redundant work, recheck eligibility and limits. Verify exclusive file ownership, lead contribution and reviewer independence.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_delegation.py"
+    },
+    {
+      "id": "S08",
+      "depends_on": [
+        "S06",
+        "S07"
+      ],
+      "owner": "Records maintainer",
+      "title": "Check scientific status and provenance",
+      "acceptance": "Exercise supports, refutes, inconclusive, failed and not-run as trial outcomes. Verify owner IDs, evidence, summary and findings export. No automatic claim promotion or changes to sealed methods.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_skill_evidence.py"
+    },
+    {
+      "id": "S09",
+      "depends_on": [
+        "S02",
+        "S08"
+      ],
+      "owner": "Independent reviewer",
+      "title": "Accept a disposable fork",
+      "acceptance": "Exercise a clean main-only clone, upgraded named project and resumed thread. Compare against identical tasks without the skill. Report missed controls, duplicate work, unresolved questions, time and review limits. Require zero false closures and no private data exported.",
+      "state": "verified-local",
+      "optional": false,
+      "evidence": "tests/test_fork.py"
+    },
+    {
+      "id": "S10",
+      "depends_on": [
+        "S04"
+      ],
+      "owner": "Optional integration owner",
+      "title": "Announce meaningful milestones",
+      "acceptance": "Use an already configured notifier. Test mute, repeated events, missing backend and 80 of 100 trials. Never infer scientific progress from elapsed time.",
+      "state": "verified-local",
+      "optional": true,
+      "evidence": "tests/test_skill_notify.py"
+    }
+  ]
+}

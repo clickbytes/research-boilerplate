@@ -50,6 +50,10 @@ The source ref must still resolve to that SHA. If a write fails, the tool attemp
 
 ## First upgrade from an older fork
 
+If the installed runner excludes `.agents/skills/lab-research/`, use the
+reviewed runner from the selected source as described below before previewing
+the skill update. Other project skills remain outside this update.
+
 A project created before the upgrade command needs the runner once. Fetch the trusted upstream into a remote named `framework` and review the exact commit and its `tools/upgrade.py`. In a clean topic branch, copy that one reviewed file into `tools/` from the pinned revision. For example, use `git restore --source=FULL_SOURCE_SHA --worktree -- tools/upgrade.py` for a project that lacks this file. Run the following in the project root using that same SHA.
 
 ```sh
