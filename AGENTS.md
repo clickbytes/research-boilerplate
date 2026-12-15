@@ -4,6 +4,9 @@ Use English for repository text. Preserve original sources with translations whe
 
 ## Resume
 
+For sustained or resumed investigations use the [lab-research skill](.agents/skills/lab-research/SKILL.md).
+Its workflow follows the project rules below and works without a Labs checkout.
+
 1. Run `python research.py start` for current state, reversals, active iterations, blockers and next work. Use `python research.py work` for the full queue and [build/BRIEF.md](build/BRIEF.md) for a review. If startup fails, check `python research.py validate` and treat generated views as possibly stale.
 2. Run `git status --short --branch`. Compare with the handoff. If the branch moved, read intervening commits first. Preserve other contributors' edits.
 3. Read only what the task needs. With `python research.py`, use `find "words"` to locate IDs, `trace ID` for dependencies, `outline ID` for section names, `get ID#section` for exact text and `context ID` for evidence and limits. See [CLI](docs/CLI.md).

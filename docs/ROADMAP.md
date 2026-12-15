@@ -1,5 +1,11 @@
 # Framework maintenance backlog
 
+The [resource manager review](RESOURCE-REVIEW.md) tracks observed failures,
+containment tests and release criteria for concurrent experiments.
+
+The [research lead skill plan](LAB-RESEARCH-PLAN.md) tracks portable startup,
+timed recovery, evidence review and acceptance in disposable forks.
+
 This is the disposition of the legacy planning snapshot [b89bc1c](https://github.com/clickbytes/research-boilerplate/commit/b89bc1cff5f1957d637e3f6e5f6d3f055352ec36). The old IDs below refer only to that snapshot. Do not allocate them in a fork or import planning records into a study. The template's own research queue stays independent.
 
 | Legacy ID | Available now | Remaining work or disposition |

@@ -358,12 +358,20 @@ def reproduce(root=ROOT, *, timeout=300):
         temp = Path(temp_name) / "project"
         _copy_project(root, temp)
         for item in spec["commands"]:
-            results.append(_run_command(temp, item, timeout))
+            results.append(_run_command(temp, item, timeout, root))
     ok = bool(results) and all(x.get("ok") for x in results)
     return {"schema": "research-verification/reproduce-1", "ok": ok, "commands": results}
 
 
-def _run_command(root, item, timeout):
+def _limited_run(root, argv, **kwargs):
+    if __package__:
+        from . import resources
+    else:
+        import resources
+    return resources.reproduce(root, argv, **kwargs)
+
+
+def _run_command(root, item, timeout, project=None):
     name = item.get("name", "unnamed")
     if item.get("trusted") is not True:
         return {"name": name, "ok": False, "error": "command is not explicitly trusted"}
@@ -379,10 +387,13 @@ def _run_command(root, item, timeout):
         if mismatches:
             return {"name": name, "ok": False, "error": "input checksum mismatch", "inputs": inputs, "mismatches": mismatches}
         env = os.environ.copy()
-        for key, value in item.get("env", {}).items():
+        declared = item.get("env", {})
+        if not isinstance(declared, dict):
+            raise ValueError("invalid environment")
+        for key, value in declared.items():
             if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) or not isinstance(value, str):
                 raise ValueError("invalid environment entry")
-            env[key] = value
+            env[key.upper() if os.name == "nt" else key] = value
         seed = item.get("seed")
         if seed is not None:
             env["PYTHONHASHSEED"] = str(seed)
@@ -399,14 +410,18 @@ def _run_command(root, item, timeout):
             target = _safe(root, rel)
             if target.is_file():
                 target.unlink()
-        proc = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+        proc = _limited_run(project or root, argv, cwd=cwd, env=env, declared_env=declared,
+                            capture_output=True, text=True, timeout=timeout)
+        if len(proc.stdout) > 4000 or len(proc.stderr) > 4000:
+            proc.resources["output_truncated"] = True
         outputs = _checksums(root, outputs_declared, allow_missing=True)
         output_expected = dict(baseline_outputs)
         output_expected.update(item.get("output_sha256", {}))
         output_mismatch = [p for p, digest in outputs.items() if p in output_expected and digest != output_expected[p]]
         missing_outputs = [p for p in item.get("outputs", []) if p not in outputs]
         return {"name": name, "ok": proc.returncode == 0 and not output_mismatch and not missing_outputs,
-                "command": argv, "returncode": proc.returncode, "seed": seed, "environment": item.get("env", {}),
+                "command": argv, "returncode": proc.returncode, "seed": seed,
+                "environment": proc.resources["effective_threads"], "resources": proc.resources,
                 "inputs": inputs, "outputs": outputs, "output_mismatches": output_mismatch,
                 "missing_outputs": missing_outputs, "stdout": proc.stdout[-4000:], "stderr": proc.stderr[-4000:]}
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
@@ -454,12 +469,15 @@ def _default_reproduce(root, *, timeout):
                 out.append({"claim": rid, "path": path, "test": selector,
                             "ok": False, "error": "evidence selector does not name a test"})
                 continue
-            proc = subprocess.run([sys.executable, "-m", "unittest", module + "." + target], cwd=tmp,
+            proc = _limited_run(root, [sys.executable, "-m", "unittest", module + "." + target], cwd=tmp,
                                   capture_output=True, text=True, timeout=timeout)
             transcript = proc.stdout + "\n" + proc.stderr
+            if len(proc.stdout) > 2000 or len(proc.stderr) > 2000:
+                proc.resources["output_truncated"] = True
             count = re.search(r"Ran (\d+) tests?", transcript)
             ran = int(count.group(1)) if count else 0
             out.append({"claim": rid, "path": path, "test": selector, "returncode": proc.returncode,
+                        "resources": proc.resources,
                         "tests_run": ran, "ok": proc.returncode == 0 and ran == 1,
                         "stdout": proc.stdout[-2000:], "stderr": proc.stderr[-2000:]})
     return {"schema": "research-verification/reproduce-1", "ok": bool(out) and all(x["ok"] for x in out), "tests": out}
@@ -478,7 +496,12 @@ def _emit(report, as_json=False):
         else:
             print("Reproduction: %s" % ("PASS" if report.get("ok") else "FAIL"))
             for item in report.get("commands", report.get("tests", [])):
-                print("- %s: %s" % (item.get("name", item.get("claim", "test")), "PASS" if item.get("ok") else "FAIL"))
+                resources = item.get("resources")
+                detail = ""
+                if resources:
+                    detail = " (%s, %s)" % (resources["source"], resources["outcome"])
+                print("- %s: %s%s" % (item.get("name", item.get("claim", "test")),
+                                      "PASS" if item.get("ok") else "FAIL", detail))
             if report.get("error"):
                 print(report["error"])
 

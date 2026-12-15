@@ -23,7 +23,8 @@ def _framework(path: str) -> bool:
     if path in {"research.py", "build.py", "init.py", "pyproject.toml", ".gitignore", "AGENTS.md", "CLAUDE.md"}:
         return True
     return any(path.startswith(prefix) for prefix in
-               ("tools/", "docs/", "tests/", "templates/", ".github/"))
+               ("tools/", "docs/", "tests/", "templates/", ".github/",
+                ".agents/skills/lab-research/"))
 
 
 def _safe_path(root: Path, name: str) -> Path:

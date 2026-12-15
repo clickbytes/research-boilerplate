@@ -26,7 +26,7 @@ def catalog():
     return {
         "resume": "start work next handoff status changes",
         "read": "stat show find outline get context trace impact review timeline graph contradictions gaps diff",
-        "work": "packet execute record verify iterate finish delegate panel",
+        "work": "packet execute record verify iterate finish delegate resources panel",
         "edit": "init new set sync upgrade",
         "check": "doctor validate check audit reproduce readiness benchmark",
         "publish": "bibliography export editions translation serve publish zenodo",
@@ -35,6 +35,7 @@ def catalog():
 
 
 GUIDES = {
+    "resources": "resources.md",
     "agentflow": "agentflow.md", "delegation": "delegation-cli.md", "upgrade": "upgrade.md",
     "benchmark": "AGENTS-CLI.md", "diagnostics": "AGENTS-CLI.md", "panel": "panel.md",
     "bibliography": "bibliography.md", "audit": "verification.md", "reproduce": "verification.md",
@@ -63,6 +64,7 @@ def discover(argv):
     if not examples:
         examples = [prefix + fallback.get(name, "")]
     effects = {
+        "resources": "local settings, resource ledger and explicit command execution",
         "init": "setup", "new": "research records", "set": "research records",
         "upgrade": "project files with --apply", "doctor": "views and Git hooks with --fix",
         "panel": "local files and optional provider", "bibliography": "optional metadata provider",

@@ -39,6 +39,45 @@ class Upgrade(unittest.TestCase):
         self.git("add", "-A")
         self.git("-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-qm", msg)
 
+    def test_only_the_framework_research_skill_travels_to_the_project(self):
+        skill = ".agents/skills/lab-research/SKILL.md"
+        other = ".agents/skills/unrelated/SKILL.md"
+        self.write(skill, "research workflow\n")
+        self.write(other, "unrelated workflow\n")
+        self.commit("add skills")
+        source = self.git("rev-parse", "HEAD")
+        self.git("switch", "--detach", self.base)
+        preview = upgrade.run(["upgrade", "--source", source])
+        self.assertEqual(preview["updates"], [skill])
+        self.assertFalse((self.root / skill).exists())
+        upgrade.run(["upgrade", "--source", source, "--apply", "--sha", source])
+        self.assertEqual((self.root / skill).read_text(), "research workflow\n")
+        self.assertFalse((self.root / other).exists())
+
+    def test_skill_conflict_and_failed_write_leave_named_project_intact(self):
+        from unittest.mock import patch
+        skill = ".agents/skills/lab-research/SKILL.md"
+        self.write(skill, "upstream\n")
+        self.write("tools/new.py", "new tool\n")
+        self.commit("ship skill")
+        source = self.git("rev-parse", "HEAD")
+        self.git("switch", "--detach", self.base)
+        self.write(skill, "local\n")
+        args = ["upgrade", "--source", source, "--apply", "--sha", source]
+        with self.assertRaisesRegex(ValueError, "conflict"):
+            upgrade.run(args)
+        self.assertEqual((self.root / skill).read_text(), "local\n")
+        (self.root / skill).unlink()
+        write = Path.write_bytes
+        def fail_second(path, data):
+            if path.name == "new.py":
+                raise OSError("synthetic write failure")
+            return write(path, data)
+        with patch.object(Path, "write_bytes", fail_second), self.assertRaises(OSError):
+            upgrade.run(args)
+        self.assertFalse((self.root / skill).exists())
+        self.assertEqual((self.root / "README.md").read_text(), "Study title\n")
+
     def source_change(self):
         self.write("tools/core.py", "ONE\nseparator\nstay\n")
         self.write("tools/new.py", "new framework file\n")
