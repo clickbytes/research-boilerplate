@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Bound local experiments.** [Resource management](resources.md) adds host
+  samples, shared reservations and optional containment for reproduction.
+
 - **Coordinate research in a fork.** The [research lead skill](../.agents/skills/lab-research/SKILL.md)
   uses project handoffs and records. The [improvement graph](LAB-RESEARCH-PLAN.md)
   records local fork tests and review limits. Upgrades include the owned

@@ -1,5 +1,8 @@
 # Framework maintenance backlog
 
+The [resource manager review](RESOURCE-REVIEW.md) tracks observed failures,
+containment tests and release criteria for concurrent experiments.
+
 The [research lead skill plan](LAB-RESEARCH-PLAN.md) tracks portable startup,
 timed recovery, evidence review and acceptance in disposable forks.
 

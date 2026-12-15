@@ -246,6 +246,9 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0
+    if argv[0] == "resources" or argv[:2] == ["--json", "resources"]:
+        import resources
+        return resources.main(argv[1:] if argv[0] == "resources" else ["--json", *argv[2:]])
     import assistant_cli
     if (argv[0] in assistant_cli.RUNNERS or argv[0] in ("discover", "init", "--json")
             or ("--json" in argv and (argv[0] not in assistant_cli.NATIVE or "--recursive" in argv))):

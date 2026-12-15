@@ -14,6 +14,19 @@ Follow local command wrappers. The examples below use Python in UTF-8 mode.
 
 ## Recover the right question
 
+Before compute-heavy work, read [resource policy](../../../docs/resources.md)
+and run `python research.py resources --json`. Inspect configured state,
+project and host budgets. For hard limits run `python research.py resources doctor --json`
+before launching. On resume compare the effective backend, limits and thread
+settings against the prior receipt. Recheck affected controls after changes.
+Respect time, delegation cost
+and local capacity independently. Use the managed runner for experiments
+with resource limits. On HOLD, defer new computation and review evidence
+or plan controls. Recheck before retrying. Never weaken a requested hard
+limit or interpret a resource failure as a scientific refutation. Record
+the effective limits and thread settings with reproducibility evidence.
+Host reservations cover local commands, not remote model workers.
+
 Run these from the project root.
 
 ```sh

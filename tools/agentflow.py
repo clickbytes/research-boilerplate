@@ -65,6 +65,9 @@ def _revision():
         elif path.is_file():
             files.add(path)
 
+    local_limits = root / ".researchgraph" / "resources.json"
+    if local_limits.exists():
+        files.add(local_limits)
     spec = root / "reproduction.json"
     if spec in files:
         manifest = json.loads(spec.read_text(encoding="utf-8"))
